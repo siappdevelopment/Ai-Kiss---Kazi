@@ -2,4 +2,9 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="splash_background">#FFFFFFFF</color>
+    <color name="splash_title">#FF0B1020</color>
+    <color name="splash_loading_text">#FFD9546E</color>
+    <color name="splash_progress_track">#FFB4B9C0</color>
+    <color name="splash_progress_indicator">#FFD9546E</color>
 </resources>
