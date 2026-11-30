@@ -1,6 +1,7 @@
-package com.ai.kiss.videomz.generator
+package com.ai.kiss.videomz.generator.activity
 
 import android.os.Bundle
+import com.ai.kiss.videomz.generator.R
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
