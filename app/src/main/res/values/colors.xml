@@ -4,7 +4,11 @@
     <color name="white">#FFFFFFFF</color>
     <color name="splash_background">#FFFFFFFF</color>
     <color name="splash_title">#FF0B1020</color>
-    <color name="splash_loading_text">#FFD9546E</color>
     <color name="splash_progress_track">#FFB4B9C0</color>
-    <color name="splash_progress_indicator">#FFD9546E</color>
+    <!-- Main app color: change ONLY this value to re-theme the whole app -->
+    <color name="app_color">#FFD9546E</color>
+    <color name="brand_pink_light">#FFFDECEF</color>
+    <color name="lang_card_bg">#FFF4F5F7</color>
+    <color name="lang_text_primary">#FF0B1020</color>
+    <color name="lang_text_secondary">#FF6B7280</color>
 </resources>

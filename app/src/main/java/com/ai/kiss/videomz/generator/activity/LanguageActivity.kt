@@ -1,0 +1,76 @@
+package com.ai.kiss.videomz.generator.activity
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.doAfterTextChanged
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.ai.kiss.videomz.generator.adapter.LanguageAdapter
+import com.ai.kiss.videomz.generator.databinding.ActivityLanguageBinding
+import com.ai.kiss.videomz.generator.repo.LanguageRepo
+import com.ai.kiss.videomz.generator.viewmodel.LanguageViewModel
+
+class LanguageActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityLanguageBinding
+    private val viewModel: LanguageViewModel by viewModels()
+    private lateinit var adapter: LanguageAdapter
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        binding = ActivityLanguageBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
+        ViewCompat.setOnApplyWindowInsetsListener(binding.languageRoot) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
+        adapter = LanguageAdapter(viewModel.selectedCode) { language ->
+            viewModel.selectedCode = language.code
+            adapter.setSelected(language.code)
+        }
+        binding.rvLanguages.layoutManager = LinearLayoutManager(this)
+        binding.rvLanguages.adapter = adapter
+        refreshList()
+
+        binding.etSearch.setText(viewModel.query)
+        binding.etSearch.doAfterTextChanged {
+            viewModel.query = it?.toString().orEmpty()
+            refreshList()
+        }
+
+        binding.btnContinue.setOnClickListener { onContinue() }
+        playEntrance(savedInstanceState == null)
+    }
+
+    private fun refreshList() {
+        val list = viewModel.filtered()
+        adapter.submitList(list)
+        binding.tvEmpty.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
+    }
+
+    private fun onContinue() {
+        LanguageRepo.apply(viewModel.selectedCode)
+        LanguageRepo.markLanguageChosen(this)
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+
+    private fun playEntrance(firstRun: Boolean) {
+        if (!firstRun) return
+        listOf(binding.headerRow, binding.searchCard, binding.rvLanguages)
+            .forEachIndexed { i, v ->
+                v.alpha = 0f
+                v.translationY = 24f
+                v.animate().alpha(1f).translationY(0f).setStartDelay(i * 70L).setDuration(350).start()
+            }
+    }
+}
