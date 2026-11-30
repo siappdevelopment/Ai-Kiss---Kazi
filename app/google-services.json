@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "813239873871",
+    "project_id": "videomz--generator",
+    "storage_bucket": "videomz--generator.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:813239873871:android:c5b7f5f3a49f167bc9953a",
+        "android_client_info": {
+          "package_name": "com.ai.kiss.videomz.generator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC-Z4rOVIx5dVQBKQode2WnfbTsSYKddSM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
