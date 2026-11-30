@@ -1,0 +1,14 @@
+[
+    {
+        "merged": "C:\\Users\\DREAMWORLD\\.gradle\\daemon\\9.6.0\\com.ai.kiss.videomz.generator.app-mergeDebugResources-51:\\layout\\activity_splash.xml",
+        "source": "C:\\Users\\DREAMWORLD\\.gradle\\daemon\\9.6.0\\com.ai.kiss.videomz.generator.app-main-54:\\layout\\activity_splash.xml"
+    },
+    {
+        "merged": "C:\\Users\\DREAMWORLD\\.gradle\\daemon\\9.6.0\\com.ai.kiss.videomz.generator.app-mergeDebugResources-51:\\layout\\activity_main.xml",
+        "source": "C:\\Users\\DREAMWORLD\\.gradle\\daemon\\9.6.0\\com.ai.kiss.videomz.generator.app-main-54:\\layout\\activity_main.xml"
+    },
+    {
+        "merged": "com.ai.kiss.videomz.generator.app-mergeDebugResources-51:/layout/activity_splash.xml",
+        "source": "com.ai.kiss.videomz.generator.app-main-54:/layout/activity_splash.xml"
+    }
+]

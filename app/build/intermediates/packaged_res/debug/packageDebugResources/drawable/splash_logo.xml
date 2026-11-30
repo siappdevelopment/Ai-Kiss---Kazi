@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder Kiss AI logo. Replace by adding drawable-nodpi/splash_logo.png (and delete this file). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="250dp"
+    android:height="250dp"
+    android:viewportWidth="250"
+    android:viewportHeight="250">
+    <path
+        android:fillColor="#FFF3D9CF"
+        android:pathData="M0,0h250v250h-250z" />
+    <path
+        android:fillColor="#FFE0557A"
+        android:pathData="M0,170h250v80h-250z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M125,205 C95,185 80,172 80,155 C80,143 89,135 100,135 C109,135 119,140 125,148 C131,140 141,135 150,135 C161,135 170,143 170,155 C170,172 155,185 125,205z" />
+</vector>

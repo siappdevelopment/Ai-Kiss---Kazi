@@ -1,0 +1,19 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.ai.kiss.videomz.generator.app-mergeDebugResources-50:/values-ldltr-v21/values-ldltr-v21.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\DREAMWORLD\\.gradle\\caches\\9.6.0\\transforms\\86beb1579b06697981b290952359dd07\\transformed\\appcompat-1.8.0\\res\\values-ldltr-v21\\values-ldltr-v21.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endColumns": "112",
+                        "endOffsets": "163"
+                    }
+                }
+            ]
+        }
+    ]
+}

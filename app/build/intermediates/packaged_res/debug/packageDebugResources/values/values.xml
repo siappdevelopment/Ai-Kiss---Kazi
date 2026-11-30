@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <color name="black">#FF000000</color>
+    <color name="splash_background">#FFFFFFFF</color>
+    <color name="splash_loading_text">#FFD9546E</color>
+    <color name="splash_progress_indicator">#FFD9546E</color>
+    <color name="splash_progress_track">#FFB4B9C0</color>
+    <color name="splash_title">#FF0B1020</color>
+    <color name="white">#FFFFFFFF</color>
+    <string name="app_name">KissHugVideo</string>
+    <string name="com.google.firebase.crashlytics.mapping_file_id" tools:ignore="UnusedResources,TypographyDashes" translatable="false">00000000000000000000000000000000</string>
+    <string name="com.google.firebase.crashlytics.version_control_info">""</string>
+    <string name="gcm_defaultSenderId" translatable="false">813239873871</string>
+    <string name="google_api_key" translatable="false">AIzaSyC-Z4rOVIx5dVQBKQode2WnfbTsSYKddSM</string>
+    <string name="google_app_id" translatable="false">1:813239873871:android:c5b7f5f3a49f167bc9953a</string>
+    <string name="google_crash_reporting_api_key" translatable="false">AIzaSyC-Z4rOVIx5dVQBKQode2WnfbTsSYKddSM</string>
+    <string name="google_storage_bucket" translatable="false">videomz--generator.firebasestorage.app</string>
+    <string name="project_id" translatable="false">videomz--generator</string>
+    <string name="splash_ads_notice">This action can contain ads</string>
+    <string name="splash_loading">Loading</string>
+    <string name="splash_title">Kiss AI</string>
+    <style name="Base.Theme.KissHugVideo" parent="Theme.Material3.DayNight.NoActionBar">
+        
+        
+    </style>
+    <style name="Theme.KissHugVideo" parent="Base.Theme.KissHugVideo"/>
+</resources>

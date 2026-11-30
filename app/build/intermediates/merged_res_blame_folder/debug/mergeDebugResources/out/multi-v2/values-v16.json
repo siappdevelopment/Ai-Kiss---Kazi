@@ -1,0 +1,20 @@
+{
+    "logs": [
+        {
+            "outputFile": "com.ai.kiss.videomz.generator.app-mergeDebugResources-50:/values-v16/values-v16.xml",
+            "map": [
+                {
+                    "source": "C:\\Users\\DREAMWORLD\\.gradle\\caches\\9.6.0\\transforms\\86beb1579b06697981b290952359dd07\\transformed\\appcompat-1.8.0\\res\\values-v16\\values-v16.xml",
+                    "from": {
+                        "startLines": "2",
+                        "startColumns": "4",
+                        "startOffsets": "55",
+                        "endLines": "5",
+                        "endColumns": "12",
+                        "endOffsets": "223"
+                    }
+                }
+            ]
+        }
+    ]
+}
