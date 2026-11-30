@@ -25,6 +25,15 @@
             android:name=".activity.LanguageActivity"
             android:exported="false" />
         <activity
+            android:name=".activity.IntroOneActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.IntroTwoActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.IntroThreeActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.MainActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />

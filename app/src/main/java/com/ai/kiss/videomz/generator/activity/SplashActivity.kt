@@ -14,6 +14,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ai.kiss.videomz.generator.databinding.ActivitySplashBinding
 import com.ai.kiss.videomz.generator.repo.LanguageRepo
+import com.ai.kiss.videomz.generator.repo.OnboardingRepo
 
 class SplashActivity : AppCompatActivity() {
 
@@ -81,9 +82,12 @@ class SplashActivity : AppCompatActivity() {
     private fun openNextScreen() {
         if (navigated || isFinishing || isDestroyed) return
         navigated = true
-        // First launch: let the user pick a language, afterwards go straight to the app.
-        val next = if (LanguageRepo.isLanguageChosen(this)) MainActivity::class.java
-        else LanguageActivity::class.java
+        // First launch: language -> intro screens; afterwards straight to the app.
+        val next = when {
+            !LanguageRepo.isLanguageChosen(this) -> LanguageActivity::class.java
+            !OnboardingRepo.isDone(this) -> IntroOneActivity::class.java
+            else -> MainActivity::class.java
+        }
         startActivity(Intent(this, next))
         finish()
     }

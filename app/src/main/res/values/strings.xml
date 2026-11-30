@@ -8,4 +8,12 @@
     <string name="language_search_hint">Search language</string>
     <string name="language_continue">Continue</string>
     <string name="language_no_results">No language found</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_get_started">Get Started</string>
+    <string name="intro_one_title">AI Videos</string>
+    <string name="intro_one_desc">Experience stunning AI-powered video transformations like never before</string>
+    <string name="intro_two_title">AI Photo Magic</string>
+    <string name="intro_two_desc">Turn your photos into creative, eye-catching moments with a single tap</string>
+    <string name="intro_three_title">Create &amp; Share</string>
+    <string name="intro_three_desc">Make romantic kiss and hug videos in seconds and share them with the people you love</string>
 </resources>

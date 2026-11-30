@@ -60,7 +60,7 @@ class LanguageActivity : AppCompatActivity() {
     private fun onContinue() {
         LanguageRepo.apply(viewModel.selectedCode)
         LanguageRepo.markLanguageChosen(this)
-        startActivity(Intent(this, MainActivity::class.java))
+        startActivity(Intent(this, IntroOneActivity::class.java))
         finish()
     }
 

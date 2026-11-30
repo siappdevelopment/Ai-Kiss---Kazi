@@ -9,6 +9,7 @@
     <color name="app_color">#FFD9546E</color>
     <color name="brand_pink_light">#FFFDECEF</color>
     <color name="lang_card_bg">#FFF4F5F7</color>
+    <color name="lang_stroke">#FFC9CDD4</color>
     <color name="lang_text_primary">#FF0B1020</color>
     <color name="lang_text_secondary">#FF6B7280</color>
 </resources>
