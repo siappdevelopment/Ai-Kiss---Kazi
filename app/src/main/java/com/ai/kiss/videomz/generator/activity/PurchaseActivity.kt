@@ -81,6 +81,8 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun selectPlan(plan: PurchasePlan, animate: Boolean) {
         viewModel.selectedPlanId = plan.id
+        // Credits line updates together with the selection (also covers the default plan on start)
+        binding.tvFeatureCredits.text = getString(R.string.purchase_feature_3, plan.credits)
         planViews.forEach { (id, item) ->
             val selected = id == plan.id
             if (animate && selected && !item.root.isSelected) {

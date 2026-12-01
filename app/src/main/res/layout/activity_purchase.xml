@@ -65,9 +65,10 @@
                     style="@style/PurchaseFeature"
                     android:text="@string/purchase_feature_2" />
 
+                <!-- Text is set from the selected plan's credits (PurchaseActivity.selectPlan) -->
                 <TextView
-                    style="@style/PurchaseFeature"
-                    android:text="@string/purchase_feature_3" />
+                    android:id="@+id/tvFeatureCredits"
+                    style="@style/PurchaseFeature" />
             </LinearLayout>
 
             <LinearLayout

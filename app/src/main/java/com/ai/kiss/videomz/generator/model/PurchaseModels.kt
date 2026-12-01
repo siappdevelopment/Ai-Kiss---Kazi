@@ -7,7 +7,9 @@ data class PurchasePlan(
     val id: String,
     @StringRes val nameRes: Int,
     val discount: String?,
-    val price: String
+    val price: String,
+    /** Credits granted by this plan; shown in the "Get N credits" benefit line. */
+    val credits: Int
 )
 
 /** A one-time credit pack row. */

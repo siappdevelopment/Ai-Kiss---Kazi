@@ -19,7 +19,7 @@
     <string name="purchase_title">Enjoy Without Limits</string>
     <string name="purchase_feature_1">Advanced AI video</string>
     <string name="purchase_feature_2">Unlock all templates</string>
-    <string name="purchase_feature_3">Get 700 credits</string>
+    <string name="purchase_feature_3">Get %1$d credits</string>
     <string name="purchase_plan_monthly">Monthly PRO</string>
     <string name="purchase_plan_yearly">Yearly PRO</string>
     <string name="purchase_plan_weekly">Weekly PRO</string>
