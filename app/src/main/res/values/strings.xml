@@ -8,6 +8,8 @@
     <string name="language_search_hint">Search language</string>
     <string name="language_continue">Continue</string>
     <string name="language_no_results">No language found</string>
+    <string name="language_done">Done</string>
+    <string name="language_back">Back</string>
     <string name="intro_next">Next</string>
     <string name="intro_get_started">Get Started</string>
     <string name="intro_one_title">AI Videos</string>

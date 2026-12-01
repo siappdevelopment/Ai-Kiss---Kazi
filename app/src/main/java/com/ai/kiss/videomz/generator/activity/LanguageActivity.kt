@@ -10,6 +10,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.adapter.LanguageAdapter
 import com.ai.kiss.videomz.generator.databinding.ActivityLanguageBinding
 import com.ai.kiss.videomz.generator.repo.LanguageRepo
@@ -48,8 +49,18 @@ class LanguageActivity : AppCompatActivity() {
         }
 
         binding.btnContinue.setOnClickListener { onContinue() }
+        if (fromSettings) {
+            // Opened from Settings: "Done" + a Back button. Back (button or system) leaves without
+            // applying anything; only Done applies the selected language.
+            binding.btnContinue.setText(R.string.language_done)
+            binding.btnBack.visibility = View.VISIBLE
+            binding.btnBack.setOnClickListener { finish() }
+        }
         playEntrance(savedInstanceState == null)
     }
+
+    private val fromSettings: Boolean
+        get() = intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false)
 
     private fun refreshList() {
         val list = viewModel.filtered()
@@ -61,7 +72,7 @@ class LanguageActivity : AppCompatActivity() {
         LanguageRepo.apply(viewModel.selectedCode)
         LanguageRepo.markLanguageChosen(this)
         // Opened from Settings: just go back. First run: continue to the intro screens.
-        if (!intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false)) {
+        if (!fromSettings) {
             startActivity(Intent(this, IntroOneActivity::class.java))
         }
         finish()

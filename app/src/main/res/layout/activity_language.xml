@@ -8,47 +8,55 @@
     android:background="@color/white"
     tools:context=".activity.LanguageActivity">
 
-    <!-- Header: title + subtitle on the left, Continue button at the top right -->
-    <LinearLayout
+    <!--
+        Header. Top bar on one line: [Back] Title [Continue/Done]; the subtitle gets the full width
+        below it. The title is a single line that shrinks to fit, so it never wraps into 2 lines.
+    -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerRow"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="20dp"
-        android:gravity="top"
-        android:orientation="horizontal"
+        android:layout_marginTop="16dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <LinearLayout
+        <!-- Only shown when opened from Settings -->
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_home_see_all"
+            android:contentDescription="@string/language_back"
+            android:padding="12dp"
+            android:src="@drawable/ic_back_arrow"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvTitle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/language_title"
-                android:textColor="@color/lang_text_primary"
-                android:textSize="26sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/language_subtitle"
-                android:textColor="@color/lang_text_secondary"
-                android:textSize="14sp" />
-        </LinearLayout>
+            android:layout_height="44dp"
+            android:layout_marginHorizontal="12dp"
+            android:autoSizeMaxTextSize="26sp"
+            android:autoSizeMinTextSize="16sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:text="@string/language_title"
+            android:textColor="@color/lang_text_primary"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toStartOf="@id/btnContinue"
+            app:layout_constraintStart_toEndOf="@id/btnBack"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_goneMarginStart="0dp" />
 
         <TextView
             android:id="@+id/btnContinue"
             android:layout_width="wrap_content"
             android:layout_height="44dp"
-            android:layout_marginStart="16dp"
             android:background="@drawable/bg_language_button"
             android:gravity="center"
             android:minWidth="88dp"
@@ -56,8 +64,22 @@
             android:text="@string/language_continue"
             android:textColor="@color/white"
             android:textSize="15sp"
-            android:textStyle="bold" />
-    </LinearLayout>
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvSubtitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/language_subtitle"
+            android:textColor="@color/lang_text_secondary"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnContinue" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
         android:id="@+id/searchCard"
