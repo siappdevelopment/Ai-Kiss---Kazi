@@ -23,4 +23,5 @@
     <color name="home_label_bg">#FFF0BECB</color>
     <color name="home_chip_bg">#FFF6F2F5</color>
     <color name="home_nav_bg">#FFFFFFFF</color>
+    <color name="setting_divider">#1A1A1020</color>
 </resources>

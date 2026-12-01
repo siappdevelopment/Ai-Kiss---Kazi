@@ -13,6 +13,7 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityHomeBinding
 import com.ai.kiss.videomz.generator.fragment.ComingSoonFragment
 import com.ai.kiss.videomz.generator.fragment.HomeFragment
+import com.ai.kiss.videomz.generator.fragment.SettingFragment
 
 /**
  * Main host: floating bottom navigation + a fragment container. Each tab's fragment is added once
@@ -73,7 +74,7 @@ class HomeActivity : AppCompatActivity() {
 
     private fun createFragment(tab: String): Fragment = when (tab) {
         TAB_GALLERY -> ComingSoonFragment.newInstance(R.string.home_nav_gallery)
-        TAB_SETTINGS -> ComingSoonFragment.newInstance(R.string.home_nav_settings)
+        TAB_SETTINGS -> SettingFragment()
         else -> HomeFragment()
     }
 

@@ -60,8 +60,15 @@ class LanguageActivity : AppCompatActivity() {
     private fun onContinue() {
         LanguageRepo.apply(viewModel.selectedCode)
         LanguageRepo.markLanguageChosen(this)
-        startActivity(Intent(this, IntroOneActivity::class.java))
+        // Opened from Settings: just go back. First run: continue to the intro screens.
+        if (!intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false)) {
+            startActivity(Intent(this, IntroOneActivity::class.java))
+        }
         finish()
+    }
+
+    companion object {
+        const val EXTRA_FROM_SETTINGS = "extra_from_settings"
     }
 
     private fun playEntrance(firstRun: Boolean) {
