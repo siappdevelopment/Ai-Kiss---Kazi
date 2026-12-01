@@ -1,0 +1,102 @@
+package com.ai.kiss.videomz.generator.fragment
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
+import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.activity.PurchaseActivity
+import com.ai.kiss.videomz.generator.adapter.HomeAdapter
+import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
+import com.ai.kiss.videomz.generator.model.HomeUiState
+import com.ai.kiss.videomz.generator.viewmodel.HomeViewModel
+
+/**
+ * The Home tab: header, quick actions and the category-wise nested template lists.
+ * The data lives in [HomeViewModel] (scoped to this fragment), so tab switches and rotation never
+ * reload it; the view itself is released in [onDestroyView].
+ */
+class HomeFragment : Fragment() {
+
+    private var _binding: FragmentHomeBinding? = null
+    private val binding get() = _binding!!
+    private lateinit var viewModel: HomeViewModel
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        viewModel = ViewModelProvider(this)[HomeViewModel::class.java]
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentHomeBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val listBottom = (104 * resources.displayMetrics.density).toInt()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.homeRoot) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            binding.rvHome.updatePadding(bottom = bars.bottom + listBottom)
+            insets
+        }
+
+        val adapter = HomeAdapter(
+            onQuickAction = { showComingSoon() },
+            onSeeAll = { showComingSoon() },
+            onTemplate = { _, _ -> showComingSoon() }
+        )
+        binding.rvHome.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvHome.adapter = adapter
+        binding.rvHome.setHasFixedSize(true)
+
+        binding.btnRetry.setOnClickListener { viewModel.load() }
+        binding.btnCredits.setOnClickListener {
+            startActivity(
+                Intent(requireContext(), PurchaseActivity::class.java)
+                    .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+            )
+        }
+
+        viewModel.state.observe(viewLifecycleOwner) { render(it, adapter) }
+    }
+
+    private fun render(state: HomeUiState, adapter: HomeAdapter) {
+        binding.progress.visibility = if (state is HomeUiState.Loading) View.VISIBLE else View.GONE
+        binding.rvHome.visibility = if (state is HomeUiState.Success) View.VISIBLE else View.INVISIBLE
+        val showMessage = state is HomeUiState.Empty || state is HomeUiState.Error
+        binding.messageGroup.visibility = if (showMessage) View.VISIBLE else View.GONE
+        binding.btnRetry.visibility = if (state is HomeUiState.Error) View.VISIBLE else View.GONE
+        when (state) {
+            is HomeUiState.Success -> adapter.submitList(state.items)
+            HomeUiState.Empty -> binding.tvMessage.setText(R.string.home_empty)
+            HomeUiState.Error -> binding.tvMessage.setText(R.string.home_error)
+            HomeUiState.Loading -> Unit
+        }
+    }
+
+    private fun showComingSoon() {
+        Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+    }
+
+    override fun onDestroyView() {
+        // Detach the adapter so the nested lists and their listeners are released with the view
+        binding.rvHome.adapter = null
+        _binding = null
+        super.onDestroyView()
+    }
+}

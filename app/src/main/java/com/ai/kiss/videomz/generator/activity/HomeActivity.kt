@@ -1,29 +1,31 @@
 package com.ai.kiss.videomz.generator.activity
 
-import android.content.Intent
 import android.os.Bundle
-import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
-import androidx.core.view.updatePadding
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.fragment.app.Fragment
 import com.ai.kiss.videomz.generator.R
-import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.ActivityHomeBinding
-import com.ai.kiss.videomz.generator.model.HomeUiState
-import com.ai.kiss.videomz.generator.viewmodel.HomeViewModel
+import com.ai.kiss.videomz.generator.fragment.ComingSoonFragment
+import com.ai.kiss.videomz.generator.fragment.HomeFragment
 
+/**
+ * Main host: floating bottom navigation + a fragment container. Each tab's fragment is added once
+ * and then only hidden / shown, so switching tabs never recreates it or reloads its data.
+ */
 class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
-    private val viewModel: HomeViewModel by viewModels()
-    private lateinit var adapter: HomeAdapter
+    private var currentTab = TAB_HOME
+
+    private val backToHome = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = selectTab(TAB_HOME)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,59 +34,66 @@ class HomeActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         val navMargin = (12 * resources.displayMetrics.density).toInt()
-        val listBottom = (104 * resources.displayMetrics.density).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(binding.homeRoot) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.hostRoot) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             binding.navBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
                 bottomMargin = bars.bottom + navMargin
             }
-            binding.rvHome.updatePadding(bottom = bars.bottom + listBottom)
-            insets
+            insets // not consumed: fragments apply their own system-bar padding
         }
 
-        adapter = HomeAdapter(
-            onQuickAction = { showComingSoon() },
-            onSeeAll = { showComingSoon() },
-            onTemplate = { _, _ -> showComingSoon() }
-        )
-        binding.rvHome.layoutManager = LinearLayoutManager(this)
-        binding.rvHome.adapter = adapter
-        binding.rvHome.setHasFixedSize(true)
-
-        binding.btnRetry.setOnClickListener { viewModel.load() }
-        binding.navGallery.setOnClickListener { showComingSoon() }
-        binding.navSettings.setOnClickListener { showComingSoon() }
-        binding.btnCredits.setOnClickListener {
-            startActivity(
-                Intent(this, PurchaseActivity::class.java).putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
-            )
+        currentTab = savedInstanceState?.getString(KEY_TAB) ?: TAB_HOME
+        if (savedInstanceState == null) {
+            // Home is the default tab
+            supportFragmentManager.beginTransaction()
+                .setReorderingAllowed(true)
+                .add(R.id.fragmentContainer, HomeFragment(), TAB_HOME)
+                .commit()
         }
 
-        viewModel.state.observe(this) { render(it) }
+        binding.navHome.setOnClickListener { selectTab(TAB_HOME) }
+        binding.navGallery.setOnClickListener { selectTab(TAB_GALLERY) }
+        binding.navSettings.setOnClickListener { selectTab(TAB_SETTINGS) }
+        onBackPressedDispatcher.addCallback(this, backToHome)
+        updateNav()
     }
 
-    private fun render(state: HomeUiState) {
-        binding.progress.visibility = if (state is HomeUiState.Loading) View.VISIBLE else View.GONE
-        binding.rvHome.visibility = if (state is HomeUiState.Success) View.VISIBLE else View.INVISIBLE
-        val showMessage = state is HomeUiState.Empty || state is HomeUiState.Error
-        binding.messageGroup.visibility = if (showMessage) View.VISIBLE else View.GONE
-        binding.btnRetry.visibility = if (state is HomeUiState.Error) View.VISIBLE else View.GONE
-        when (state) {
-            is HomeUiState.Success -> adapter.submitList(state.items)
-            HomeUiState.Empty -> binding.tvMessage.setText(R.string.home_empty)
-            HomeUiState.Error -> binding.tvMessage.setText(R.string.home_error)
-            HomeUiState.Loading -> Unit
-        }
+    private fun selectTab(tab: String) {
+        if (tab == currentTab) return
+        val fm = supportFragmentManager
+        val transaction = fm.beginTransaction().setReorderingAllowed(true)
+        fm.findFragmentByTag(currentTab)?.let { transaction.hide(it) }
+        val target = fm.findFragmentByTag(tab)
+        if (target == null) transaction.add(R.id.fragmentContainer, createFragment(tab), tab)
+        else transaction.show(target)
+        transaction.commit()
+        currentTab = tab
+        updateNav()
     }
 
-    private fun showComingSoon() {
-        Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+    private fun createFragment(tab: String): Fragment = when (tab) {
+        TAB_GALLERY -> ComingSoonFragment.newInstance(R.string.home_nav_gallery)
+        TAB_SETTINGS -> ComingSoonFragment.newInstance(R.string.home_nav_settings)
+        else -> HomeFragment()
     }
 
-    override fun onDestroy() {
-        // Detach the adapter so the nested lists and their listeners are released with the activity
-        binding.rvHome.adapter = null
-        super.onDestroy()
+    private fun updateNav() {
+        binding.navHome.isSelected = currentTab == TAB_HOME
+        binding.navGallery.isSelected = currentTab == TAB_GALLERY
+        binding.navSettings.isSelected = currentTab == TAB_SETTINGS
+        // Back returns to Home first; on Home it falls through to the normal back behaviour
+        backToHome.isEnabled = currentTab != TAB_HOME
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_TAB, currentTab)
+    }
+
+    private companion object {
+        const val KEY_TAB = "current_tab"
+        const val TAB_HOME = "home"
+        const val TAB_GALLERY = "gallery"
+        const val TAB_SETTINGS = "settings"
     }
 }
