@@ -1,54 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_language_item"
-    android:gravity="center_vertical"
-    android:minHeight="68dp"
-    android:orientation="horizontal"
-    android:paddingHorizontal="16dp"
-    android:paddingVertical="12dp">
+    android:minHeight="56dp"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="10dp">
+
+    <!-- Round flag: the flag fills the whole circle, with a thin ring around it (as in the design) -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivFlag"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:importantForAccessibility="no"
+        android:padding="1dp"
+        android:scaleType="centerCrop"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/LanguageFlagShape"
+        app:strokeColor="@color/app_surf"
+        app:strokeWidth="2dp"
+        tools:src="@color/app_surf" />
 
     <TextView
-        android:id="@+id/tvFlag"
-        android:layout_width="40dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:textSize="28sp"
-        tools:text="🇺🇸" />
-
-    <LinearLayout
+        android:id="@+id/tvNativeName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
+        android:layout_marginHorizontal="12dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/app_fg"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvEnglishName"
+        app:layout_constraintEnd_toStartOf="@id/ivCheck"
+        app:layout_constraintStart_toEndOf="@id/ivFlag"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="English (US)" />
 
-        <TextView
-            android:id="@+id/tvNativeName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/app_fg"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            tools:text="English" />
+    <TextView
+        android:id="@+id/tvEnglishName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textColor="@color/app_text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/tvNativeName"
+        app:layout_constraintStart_toStartOf="@id/tvNativeName"
+        app:layout_constraintTop_toBottomOf="@id/tvNativeName"
+        tools:text="English (US) · Suggested" />
 
-        <TextView
-            android:id="@+id/tvEnglishName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/app_text_secondary"
-            android:textSize="13sp"
-            tools:text="English" />
-    </LinearLayout>
-
+    <!-- Radio -->
     <ImageView
         android:id="@+id/ivCheck"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_language_check" />
+        android:src="@drawable/ic_language_check"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-</LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

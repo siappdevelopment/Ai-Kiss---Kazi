@@ -10,9 +10,16 @@ class LanguageViewModel : ViewModel() {
     var selectedCode: String = LanguageRepo.currentCode()
     var query: String = ""
 
+    /** Language matching the device language, shown first and tagged "Suggested". */
+    val suggestedCode: String? = LanguageRepo.suggestedCode()
+
     fun filtered(): List<AppLanguage> {
         val q = query.trim()
-        if (q.isEmpty()) return LanguageRepo.languages
+        if (q.isEmpty()) {
+            val all = LanguageRepo.languages
+            val suggested = all.firstOrNull { it.code == suggestedCode } ?: return all
+            return listOf(suggested) + all.filter { it !== suggested }
+        }
         return LanguageRepo.languages.filter {
             it.nativeName.contains(q, ignoreCase = true) || it.englishName.contains(q, ignoreCase = true)
         }

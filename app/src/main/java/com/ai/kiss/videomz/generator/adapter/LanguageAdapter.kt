@@ -1,15 +1,23 @@
 package com.ai.kiss.videomz.generator.adapter
 
+import android.graphics.Typeface
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.style.ForegroundColorSpan
+import android.text.style.StyleSpan
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ItemLanguageBinding
 import com.ai.kiss.videomz.generator.model.AppLanguage
 
 class LanguageAdapter(
     private var selectedCode: String,
+    private val suggestedCode: String?,
     private val onSelected: (AppLanguage) -> Unit
 ) : ListAdapter<AppLanguage, LanguageAdapter.Holder>(Diff) {
 
@@ -33,9 +41,9 @@ class LanguageAdapter(
 
     inner class Holder(private val b: ItemLanguageBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(language: AppLanguage, animate: Boolean) {
-            b.tvFlag.text = language.flag
+            b.ivFlag.setImageResource(language.flagRes)
             b.tvNativeName.text = language.nativeName
-            b.tvEnglishName.text = language.englishName
+            b.tvEnglishName.text = secondaryText(language)
             val selected = language.code == selectedCode
             if (animate && selected && !b.root.isSelected) {
                 b.root.animate().scaleX(1.02f).scaleY(1.02f).setDuration(120).withEndAction {
@@ -45,6 +53,22 @@ class LanguageAdapter(
             b.root.isSelected = selected
             b.ivCheck.isSelected = selected
             b.root.setOnClickListener { onSelected(language) }
+        }
+
+        /** "English" or, for the device-matching language, "English · Suggested" (tag emphasised). */
+        private fun secondaryText(language: AppLanguage): CharSequence {
+            if (language.code != suggestedCode) return language.englishName
+            val context = b.root.context
+            val tag = context.getString(R.string.language_suggested)
+            return SpannableStringBuilder(language.englishName).append(" · ").apply {
+                val start = length
+                append(tag)
+                setSpan(StyleSpan(Typeface.BOLD), start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                setSpan(
+                    ForegroundColorSpan(ContextCompat.getColor(context, R.color.app_text_secondary2)),
+                    start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
         }
     }
 

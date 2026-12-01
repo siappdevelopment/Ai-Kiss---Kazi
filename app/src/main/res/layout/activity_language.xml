@@ -8,10 +8,7 @@
     android:background="@color/app_bg"
     tools:context=".activity.LanguageActivity">
 
-    <!--
-        Header. Top bar on one line: [Back] Title [Continue/Done]; the subtitle gets the full width
-        below it. The title is a single line that shrinks to fit, so it never wraps into 2 lines.
-    -->
+    <!-- Header: title + subtitle. A Back button appears before the title only when opened from Settings. -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/headerRow"
         android:layout_width="0dp"
@@ -22,7 +19,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Only shown when opened from Settings -->
         <ImageView
             android:id="@+id/btnBack"
             android:layout_width="44dp"
@@ -35,79 +31,67 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <!-- Fixed 44dp row height (same as the Back button) so it never collapses when Back is hidden -->
         <TextView
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="44dp"
-            android:layout_marginHorizontal="12dp"
-            android:autoSizeMaxTextSize="26sp"
+            android:layout_marginStart="12dp"
+            android:autoSizeMaxTextSize="24sp"
             android:autoSizeMinTextSize="16sp"
             android:autoSizeTextType="uniform"
             android:gravity="center_vertical"
+            android:letterSpacing="-0.02"
             android:maxLines="1"
             android:text="@string/language_title"
             android:textColor="@color/app_fg"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/btnContinue"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/btnBack"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_goneMarginStart="0dp" />
 
         <TextView
-            android:id="@+id/btnContinue"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_language_button"
-            android:gravity="center"
-            android:minWidth="88dp"
-            android:paddingHorizontal="20dp"
-            android:text="@string/language_continue"
-            android:textColor="@color/app_color_on"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
             android:id="@+id/tvSubtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="4dp"
             android:text="@string/language_subtitle"
             android:textColor="@color/app_text_secondary"
-            android:textSize="14sp"
+            android:textSize="13sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnContinue" />
+            app:layout_constraintTop_toBottomOf="@id/tvTitle" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <LinearLayout
+    <!-- Search -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/searchCard"
         android:layout_width="0dp"
-        android:layout_height="52dp"
+        android:layout_height="46dp"
         android:layout_marginHorizontal="20dp"
-        android:layout_marginTop="18dp"
+        android:layout_marginTop="14dp"
         android:background="@drawable/bg_language_search"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingHorizontal="16dp"
+        android:paddingHorizontal="14dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/headerRow">
 
         <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:id="@+id/ivSearch"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
             android:importantForAccessibility="no"
-            android:src="@android:drawable/ic_menu_search"
-            app:tint="@color/app_text_secondary" />
+            android:src="@drawable/ic_search"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <EditText
             android:id="@+id/etSearch"
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
+            android:layout_height="0dp"
+            android:layout_marginStart="8dp"
             android:background="@null"
             android:hint="@string/language_search_hint"
             android:imeOptions="actionDone"
@@ -116,19 +100,24 @@
             android:maxLines="1"
             android:textColor="@color/app_fg"
             android:textColorHint="@color/app_text_secondary"
-            android:textSize="15sp" />
-    </LinearLayout>
+            android:textSize="14sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/ivSearch"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <!-- Language list: fills the space between the search bar and the Continue / Done button -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvLanguages"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="14dp"
+        android:layout_marginTop="10dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
         android:paddingHorizontal="20dp"
-        android:paddingBottom="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:paddingVertical="4dp"
+        app:layout_constraintBottom_toTopOf="@id/btnContinue"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/searchCard" />
@@ -145,5 +134,23 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/rvLanguages" />
+
+    <!-- Continue (first run) / Done (from Settings): full-width pill at the bottom -->
+    <TextView
+        android:id="@+id/btnContinue"
+        android:layout_width="0dp"
+        android:layout_height="54dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_purchase_pill"
+        android:gravity="center"
+        android:text="@string/language_continue"
+        android:textColor="@color/app_color_on"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

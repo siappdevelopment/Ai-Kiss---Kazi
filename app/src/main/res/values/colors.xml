@@ -25,6 +25,8 @@
     <color name="app_fg">#FF151515</color>
     <!-- Secondary text and icons -->
     <color name="app_text_secondary">#FF6B6B76</color>
+    <!-- Emphasised secondary text (e.g. the "Suggested" tag) -->
+    <color name="app_text_secondary2">#FF3F3F46</color>
 
     <!-- Fixed base colors (not themed): only used as ripple masks -->
     <color name="white">#FFFFFFFF</color>

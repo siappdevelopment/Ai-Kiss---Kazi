@@ -34,7 +34,7 @@ class LanguageActivity : AppCompatActivity() {
             insets
         }
 
-        adapter = LanguageAdapter(viewModel.selectedCode) { language ->
+        adapter = LanguageAdapter(viewModel.selectedCode, viewModel.suggestedCode) { language ->
             viewModel.selectedCode = language.code
             adapter.setSelected(language.code)
         }
@@ -84,7 +84,7 @@ class LanguageActivity : AppCompatActivity() {
 
     private fun playEntrance(firstRun: Boolean) {
         if (!firstRun) return
-        listOf(binding.headerRow, binding.searchCard, binding.rvLanguages)
+        listOf(binding.headerRow, binding.searchCard, binding.rvLanguages, binding.btnContinue)
             .forEachIndexed { i, v ->
                 v.alpha = 0f
                 v.translationY = 24f

@@ -31,6 +31,12 @@
         <item name="android:textSize">12sp</item>
     </style>
 
+    <!-- Fully round image (language flags) -->
+    <style name="LanguageFlagShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
     <!-- Rounded template thumbnail (all four corners) -->
     <style name="HomeTemplateShape">
         <item name="cornerFamily">rounded</item>

@@ -11,4 +11,5 @@
     <color name="app_border2">#FF3F3F46</color>
     <color name="app_fg">#FFFFFFFF</color>
     <color name="app_text_secondary">#FFA1A1AA</color>
+    <color name="app_text_secondary2">#FFD4D4D8</color>
 </resources>
