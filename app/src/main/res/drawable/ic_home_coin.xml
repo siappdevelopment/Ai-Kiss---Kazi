@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <path
+        android:fillColor="@color/home_tile_icon_bg"
+        android:pathData="M10,10m-10,0a10,10 0,1 1,20 0a10,10 0,1 1,-20 0" />
+    <path
+        android:fillColor="@color/app_color"
+        android:pathData="M10,4.5 L11.9,8.2 L16,8.8 L13,11.7 L13.7,15.8 L10,13.9 L6.3,15.8 L7,11.7 L4,8.8 L8.1,8.2 z" />
+</vector>

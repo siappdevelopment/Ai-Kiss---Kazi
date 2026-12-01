@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingHorizontal="14dp"
+    android:paddingBottom="8dp">
+
+    <!-- Three equal tiles in a chain -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/tileOne"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="6dp"
+        android:background="@drawable/bg_home_tile"
+        app:layout_constraintDimensionRatio="1:1.05"
+        app:layout_constraintEnd_toStartOf="@id/tileTwo"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivIconOne"
+            style="@style/HomeTileIcon"
+            android:contentDescription="@null"
+            app:layout_constraintBottom_toTopOf="@id/tvLabelOne"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+        <TextView
+            android:id="@+id/tvLabelOne"
+            style="@style/HomeTileLabel"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivIconOne"
+            tools:text="Text to Video" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/tileTwo"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="6dp"
+        android:background="@drawable/bg_home_tile"
+        app:layout_constraintBottom_toBottomOf="@id/tileOne"
+        app:layout_constraintEnd_toStartOf="@id/tileThree"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/tileOne"
+        app:layout_constraintTop_toTopOf="@id/tileOne">
+
+        <ImageView
+            android:id="@+id/ivIconTwo"
+            style="@style/HomeTileIcon"
+            android:contentDescription="@null"
+            app:layout_constraintBottom_toTopOf="@id/tvLabelTwo"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+        <TextView
+            android:id="@+id/tvLabelTwo"
+            style="@style/HomeTileLabel"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivIconTwo"
+            tools:text="Image to Video" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/tileThree"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_marginHorizontal="6dp"
+        android:background="@drawable/bg_home_tile"
+        app:layout_constraintBottom_toBottomOf="@id/tileOne"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_weight="1"
+        app:layout_constraintStart_toEndOf="@id/tileTwo"
+        app:layout_constraintTop_toTopOf="@id/tileOne">
+
+        <ImageView
+            android:id="@+id/ivIconThree"
+            style="@style/HomeTileIcon"
+            android:contentDescription="@null"
+            app:layout_constraintBottom_toTopOf="@id/tvLabelThree"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_chainStyle="packed" />
+
+        <TextView
+            android:id="@+id/tvLabelThree"
+            style="@style/HomeTileLabel"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivIconThree"
+            tools:text="AI Photo" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

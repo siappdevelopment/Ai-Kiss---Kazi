@@ -1,0 +1,46 @@
+package com.ai.kiss.videomz.generator.model
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+
+/** One template card. [thumbnailUrl] is for a future image loader; until then a placeholder is shown. */
+data class Template(
+    val id: String,
+    val name: String,
+    val thumbnailUrl: String? = null
+)
+
+/** A named group of templates shown as one horizontal row. */
+data class TemplateCategory(
+    val id: String,
+    val title: String,
+    val templates: List<Template>
+)
+
+/** The three big action tiles at the top of Home. */
+data class QuickAction(
+    val id: String,
+    @StringRes val labelRes: Int,
+    @DrawableRes val iconRes: Int
+)
+
+/** Rows of the outer (vertical) Home list. */
+sealed interface HomeItem {
+    val key: String
+
+    data class QuickActions(val actions: List<QuickAction>) : HomeItem {
+        override val key: String = "quick_actions"
+    }
+
+    data class Category(val category: TemplateCategory) : HomeItem {
+        override val key: String = "category_${category.id}"
+    }
+}
+
+/** What the Home screen is currently showing. */
+sealed interface HomeUiState {
+    data object Loading : HomeUiState
+    data class Success(val items: List<HomeItem>) : HomeUiState
+    data object Empty : HomeUiState
+    data object Error : HomeUiState
+}

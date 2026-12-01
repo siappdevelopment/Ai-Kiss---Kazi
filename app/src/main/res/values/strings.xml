@@ -37,4 +37,17 @@
     <string name="purchase_nothing_to_restore">No purchases to restore</string>
     <string name="purchase_link_unavailable">Link not available yet</string>
     <string name="purchase_billing_soon">Billing is not connected yet (%1$s)</string>
+    <string name="home_logo">KISS AI</string>
+    <string name="home_credits_zero">0</string>
+    <string name="home_quick_text_to_video">Text to Video</string>
+    <string name="home_quick_image_to_video">Image to Video</string>
+    <string name="home_quick_ai_photo">AI Photo</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_empty">No templates available right now</string>
+    <string name="home_error">Couldn\'t load templates. Please try again.</string>
+    <string name="home_retry">Retry</string>
+    <string name="home_coming_soon">Coming soon</string>
+    <string name="home_nav_home">Home</string>
+    <string name="home_nav_gallery">Gallery</string>
+    <string name="home_nav_settings">Settings</string>
 </resources>

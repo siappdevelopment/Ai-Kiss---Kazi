@@ -86,7 +86,7 @@ class SplashActivity : AppCompatActivity() {
         val next = when {
             !LanguageRepo.isLanguageChosen(this) -> LanguageActivity::class.java
             !OnboardingRepo.isDone(this) -> IntroOneActivity::class.java
-            else -> MainActivity::class.java
+            else -> HomeActivity::class.java
         }
         startActivity(Intent(this, next))
         finish()

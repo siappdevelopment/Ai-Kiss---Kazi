@@ -128,8 +128,13 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun openMain() {
+        if (intent.getBooleanExtra(EXTRA_FROM_HOME, false)) {
+            // Opened from Home: go back to it as it was (no recreation, scroll position kept)
+            finish()
+            return
+        }
         startActivity(
-            Intent(this, MainActivity::class.java)
+            Intent(this, HomeActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         )
         finish()
@@ -171,4 +176,9 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        /** Set when Home opened this screen: closing then just returns to the existing Home. */
+        const val EXTRA_FROM_HOME = "extra_from_home"
+    }
 }
