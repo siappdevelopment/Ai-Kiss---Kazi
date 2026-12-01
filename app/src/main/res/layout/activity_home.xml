@@ -18,61 +18,142 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Floating bottom navigation -->
+    <!--
+        Bottom navigation as in the design: a full-width bar, icon above a label for each tab.
+        The selected tab (isSelected on the tab view) turns icon + label to the accent color.
+    -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/navBar"
         android:layout_width="0dp"
-        android:layout_height="64dp"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginBottom="12dp"
-        android:background="@drawable/bg_home_nav"
-        android:elevation="8dp"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_home_navbar"
+        android:paddingTop="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
-        <ImageView
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/navHome"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_home_nav_item"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/home_nav_home"
-            android:padding="12dp"
-            android:src="@drawable/ic_nav_home"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/navGallery"
-            app:layout_constraintHorizontal_chainStyle="spread"
+            app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/nav_icon_tint" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
+            <ImageView
+                android:id="@+id/ivNavHome"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_home"
+                app:layout_constraintBottom_toTopOf="@id/tvNavHome"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed"
+                app:tint="@color/nav_icon_tint" />
+
+            <TextView
+                android:id="@+id/tvNavHome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:duplicateParentState="true"
+                android:text="@string/home_nav_home"
+                android:textColor="@color/nav_icon_tint"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivNavHome" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/navGallery"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_home_nav_item"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/my_works_title"
-            android:padding="12dp"
-            android:src="@drawable/ic_nav_gallery"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/navSettings"
+            app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toEndOf="@id/navHome"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/nav_icon_tint" />
+            app:layout_constraintTop_toTopOf="parent">
 
-        <ImageView
+            <ImageView
+                android:id="@+id/ivNavGallery"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_folder"
+                app:layout_constraintBottom_toTopOf="@id/tvNavGallery"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed"
+                app:tint="@color/nav_icon_tint" />
+
+            <TextView
+                android:id="@+id/tvNavGallery"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:duplicateParentState="true"
+                android:text="@string/my_works_title"
+                android:textColor="@color/nav_icon_tint"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivNavGallery" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/navSettings"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_home_nav_item"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/home_nav_settings"
-            android:padding="12dp"
-            android:src="@drawable/ic_nav_settings"
-            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toEndOf="@id/navGallery"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tint="@color/nav_icon_tint" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivNavSettings"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_settings"
+                app:layout_constraintBottom_toTopOf="@id/tvNavSettings"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed"
+                app:tint="@color/nav_icon_tint" />
+
+            <TextView
+                android:id="@+id/tvNavSettings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:duplicateParentState="true"
+                android:text="@string/home_nav_settings"
+                android:textColor="@color/nav_icon_tint"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivNavSettings" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

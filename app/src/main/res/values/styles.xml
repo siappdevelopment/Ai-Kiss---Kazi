@@ -12,12 +12,12 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-    <!-- Home quick-action tile: circular icon + label -->
+    <!-- Home tool tile: 40dp rounded-square icon + label -->
     <style name="HomeTileIcon">
-        <item name="android:layout_width">44dp</item>
-        <item name="android:layout_height">44dp</item>
-        <item name="android:background">@drawable/bg_home_tile_icon</item>
-        <item name="android:padding">11dp</item>
+        <item name="android:layout_width">40dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:background">@drawable/bg_home_tool_icon</item>
+        <item name="android:padding">9dp</item>
     </style>
 
     <style name="HomeTileLabel">
@@ -29,6 +29,13 @@
         <item name="android:maxLines">2</item>
         <item name="android:textColor">@color/app_fg</item>
         <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Template card corners (radius 18) -->
+    <style name="TemplateCardShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">18dp</item>
     </style>
 
     <!-- Fully round image (language flags) -->

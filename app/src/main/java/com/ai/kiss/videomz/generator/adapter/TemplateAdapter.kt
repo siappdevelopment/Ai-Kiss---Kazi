@@ -1,6 +1,7 @@
 package com.ai.kiss.videomz.generator.adapter
 
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -10,14 +11,10 @@ import com.ai.kiss.videomz.generator.databinding.ItemTemplateBinding
 import com.ai.kiss.videomz.generator.model.Template
 import kotlin.math.abs
 
-/** Inner (horizontal) list: the templates of one category. */
+/** Inner (horizontal) list: the template cards of one category. */
 class TemplateAdapter(
     private val onClick: (Template) -> Unit
 ) : ListAdapter<Template, TemplateAdapter.Holder>(Diff) {
-
-    init {
-        setHasStableIds(false)
-    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         Holder(ItemTemplateBinding.inflate(LayoutInflater.from(parent.context), parent, false))
@@ -27,6 +24,8 @@ class TemplateAdapter(
     inner class Holder(private val b: ItemTemplateBinding) : RecyclerView.ViewHolder(b.root) {
         fun bind(template: Template) {
             b.tvName.text = template.name
+            b.tvPro.visibility = if (template.isPro) View.VISIBLE else View.GONE
+            b.ivPlay.visibility = if (template.isVideo) View.VISIBLE else View.GONE
             // Placeholder artwork until real thumbnails are loaded (3 variants so rows are not identical)
             b.ivThumb.setImageResource(PLACEHOLDERS[abs(template.id.hashCode()) % PLACEHOLDERS.size])
             b.root.setOnClickListener { onClick(template) }

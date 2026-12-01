@@ -8,43 +8,11 @@
     android:background="@color/app_bg"
     tools:context=".fragment.HomeFragment">
 
-    <!-- Header: logo (left) + credits chip (right) -->
-    <TextView
-        android:id="@+id/tvLogo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="14dp"
-        android:text="@string/app_name"
-        android:textColor="@color/app_color"
-        android:textSize="22sp"
-        android:textStyle="bold|italic"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/btnCredits"
-        android:layout_width="wrap_content"
-        android:layout_height="34dp"
-        android:layout_marginEnd="20dp"
-        android:background="@drawable/bg_home_credit_chip"
-        android:drawableEnd="@drawable/ic_home_coin"
-        android:drawablePadding="8dp"
-        android:gravity="center"
-        android:minWidth="64dp"
-        android:paddingHorizontal="14dp"
-        android:text="@string/home_credits_zero"
-        android:textColor="@color/app_fg"
-        android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="@id/tvLogo"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tvLogo" />
-
+    <!-- The whole page (header, hero, tools, categories) scrolls together, like in the design -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvHome"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
         android:paddingBottom="104dp"
@@ -52,7 +20,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvLogo" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Loading / empty / error states -->
     <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -64,7 +32,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvLogo" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/tvMessage"
@@ -78,7 +46,7 @@
         app:layout_constraintBottom_toTopOf="@id/btnRetry"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvLogo"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_chainStyle="packed"
         tools:text="Couldn't load templates" />
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon 'camera' taken from the design (24x24, 2px round line style); tint it with app:tint -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/app_fg"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M 4 8 h 3 l 2 -3 h 6 l 2 3 h 3 v 12 H 4 z M 12 17 a 4 4 0 1 0 0 -8 4 4 0 0 0 0 8 z" />
+</vector>

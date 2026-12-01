@@ -7,7 +7,11 @@ import androidx.annotation.StringRes
 data class Template(
     val id: String,
     val name: String,
-    val thumbnailUrl: String? = null
+    val thumbnailUrl: String? = null,
+    /** Shows the PRO badge on the card. */
+    val isPro: Boolean = false,
+    /** Shows the play badge on the card. */
+    val isVideo: Boolean = false
 )
 
 /** A named group of templates shown as one horizontal row. */
@@ -24,9 +28,24 @@ data class QuickAction(
     @DrawableRes val iconRes: Int
 )
 
+/** One slide of the hero banner. */
+data class HeroBanner(
+    @StringRes val titleRes: Int,
+    @StringRes val descriptionRes: Int
+)
+
 /** Rows of the outer (vertical) Home list. */
 sealed interface HomeItem {
     val key: String
+
+    /** Logo + title, credits chip and the premium (crown) button. */
+    data object Header : HomeItem {
+        override val key: String = "header"
+    }
+
+    data class Hero(val banners: List<HeroBanner>) : HomeItem {
+        override val key: String = "hero"
+    }
 
     data class QuickActions(val actions: List<QuickAction>) : HomeItem {
         override val key: String = "quick_actions"

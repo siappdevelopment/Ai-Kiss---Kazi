@@ -46,7 +46,7 @@
     <string name="home_quick_text_to_video">Text to Video</string>
     <string name="home_quick_image_to_video">Image to Video</string>
     <string name="home_quick_ai_photo">AI Photo</string>
-    <string name="home_see_all">See all</string>
+    <string name="home_see_all">See All</string>
     <string name="home_empty">No templates available right now</string>
     <string name="home_error">Couldn\'t load templates. Please try again.</string>
     <string name="home_retry">Retry</string>
@@ -75,4 +75,14 @@
     <string name="my_works_saved_info">- CONTENT SAVED FOR 7 DAYS -</string>
     <string name="my_works_empty">No works yet, create one!</string>
     <string name="my_works_error">Couldn\'t load your works. Please try again.</string>
+    <string name="home_title">Home</string>
+    <string name="home_premium">Premium</string>
+    <string name="home_try_now">Try Now</string>
+    <string name="home_badge_pro">PRO</string>
+    <string name="home_hero_1_title">Bring Your Love to Life</string>
+    <string name="home_hero_1_desc">Create magical moments with AI.</string>
+    <string name="home_hero_2_title">Make Every Photo Move</string>
+    <string name="home_hero_2_desc">Turn still photos into short videos.</string>
+    <string name="home_hero_3_title">Dress, Dance, Restyle</string>
+    <string name="home_hero_3_desc">New looks and moves in one tap.</string>
 </resources>

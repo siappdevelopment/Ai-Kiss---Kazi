@@ -1,18 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Design category: margin-top 22; header padding 0 12 10; title 17sp; "See All >" 13sp; cards gap 10 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingTop="18dp">
+    android:paddingTop="22dp">
 
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
+        android:layout_marginStart="12dp"
         android:layout_marginEnd="12dp"
         android:ellipsize="end"
+        android:letterSpacing="-0.01"
         android:maxLines="1"
         android:textColor="@color/app_fg"
         android:textSize="17sp"
@@ -21,31 +23,54 @@
         app:layout_constraintEnd_toStartOf="@id/btnSeeAll"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/btnSeeAll"
-        tools:text="Kissing video" />
+        tools:text="Kissing Videos" />
 
-    <ImageView
+    <!-- "See All" + chevron (14), min height 32 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/btnSeeAll"
-        android:layout_width="34dp"
-        android:layout_height="34dp"
-        android:layout_marginEnd="20dp"
-        android:background="@drawable/bg_home_see_all"
-        android:contentDescription="@string/home_see_all"
-        android:padding="9dp"
-        android:src="@drawable/ic_home_arrow"
+        android:layout_width="wrap_content"
+        android:layout_height="32dp"
+        android:layout_marginEnd="12dp"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent">
+
+        <TextView
+            android:id="@+id/tvSeeAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/home_see_all"
+            android:textColor="@color/app_text_secondary"
+            android:textSize="13sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/ivChevron"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:id="@+id/ivChevron"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginStart="2dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_d_chev"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/tvSeeAll"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/app_text_secondary" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- Inner horizontal list -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvTemplates"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginTop="10dp"
         android:clipToPadding="false"
         android:orientation="horizontal"
         android:overScrollMode="never"
-        android:paddingStart="20dp"
-        android:paddingEnd="8dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="2dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnSeeAll" />

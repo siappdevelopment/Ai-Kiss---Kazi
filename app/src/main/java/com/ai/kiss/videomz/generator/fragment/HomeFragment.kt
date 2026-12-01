@@ -47,7 +47,8 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val listBottom = (104 * resources.displayMetrics.density).toInt()
+        // Design: page padding-bottom 96 (the bottom bar is 74 high and overlaps the end of the list)
+        val listBottom = (96 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(binding.homeRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
@@ -56,6 +57,9 @@ class HomeFragment : Fragment() {
         }
 
         val adapter = HomeAdapter(
+            onCredits = { openPurchase() },
+            onPremium = { openPurchase() },
+            onTryNow = { showComingSoon() },
             onQuickAction = { showComingSoon() },
             onSeeAll = { showComingSoon() },
             onTemplate = { _, _ -> showComingSoon() }
@@ -65,12 +69,6 @@ class HomeFragment : Fragment() {
         binding.rvHome.setHasFixedSize(true)
 
         binding.btnRetry.setOnClickListener { viewModel.load() }
-        binding.btnCredits.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), PurchaseActivity::class.java)
-                    .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
-            )
-        }
 
         viewModel.state.observe(viewLifecycleOwner) { render(it, adapter) }
     }
@@ -87,6 +85,14 @@ class HomeFragment : Fragment() {
             HomeUiState.Error -> binding.tvMessage.setText(R.string.home_error)
             HomeUiState.Loading -> Unit
         }
+    }
+
+    /** Credits chip and the crown both open the purchase screen (it returns here when closed). */
+    private fun openPurchase() {
+        startActivity(
+            Intent(requireContext(), PurchaseActivity::class.java)
+                .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+        )
     }
 
     private fun showComingSoon() {

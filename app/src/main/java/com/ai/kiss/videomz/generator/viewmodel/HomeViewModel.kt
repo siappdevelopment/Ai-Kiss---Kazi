@@ -37,6 +37,8 @@ class HomeViewModel : ViewModel() {
                     HomeUiState.Empty
                 } else {
                     val items = buildList<HomeItem> {
+                        add(HomeItem.Header)
+                        add(HomeItem.Hero(HomeRepo.heroBanners))
                         add(HomeItem.QuickActions(HomeRepo.quickActions))
                         categories.forEach { add(HomeItem.Category(it)) }
                     }

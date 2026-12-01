@@ -4,17 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:paddingHorizontal="14dp"
-    android:paddingBottom="8dp">
+    android:paddingHorizontal="7dp"
+    android:paddingTop="0dp">
 
     <!-- Three equal tiles in a chain -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/tileOne"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginHorizontal="6dp"
+        android:layout_height="96dp"
+        android:layout_marginHorizontal="5dp"
         android:background="@drawable/bg_home_tile"
-        app:layout_constraintDimensionRatio="1:1.05"
         app:layout_constraintEnd_toStartOf="@id/tileTwo"
         app:layout_constraintHorizontal_weight="1"
         app:layout_constraintStart_toStartOf="parent"
@@ -44,7 +43,7 @@
         android:id="@+id/tileTwo"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="6dp"
+        android:layout_marginHorizontal="5dp"
         android:background="@drawable/bg_home_tile"
         app:layout_constraintBottom_toBottomOf="@id/tileOne"
         app:layout_constraintEnd_toStartOf="@id/tileThree"
@@ -76,7 +75,7 @@
         android:id="@+id/tileThree"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginHorizontal="6dp"
+        android:layout_marginHorizontal="5dp"
         android:background="@drawable/bg_home_tile"
         app:layout_constraintBottom_toBottomOf="@id/tileOne"
         app:layout_constraintEnd_toEndOf="parent"

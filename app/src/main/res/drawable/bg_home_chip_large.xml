@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Credits chip of the Home header: 38dp tall pill on the card color -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/app_card" />
+    <corners android:radius="19dp" />
+</shape>

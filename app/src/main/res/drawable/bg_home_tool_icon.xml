@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon holder of the three tool tiles: 40dp rounded square (radius 12) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/app_surf" />
+    <corners android:radius="12dp" />
+</shape>

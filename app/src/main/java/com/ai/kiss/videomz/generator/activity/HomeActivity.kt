@@ -1,13 +1,13 @@
 package com.ai.kiss.videomz.generator.activity
 
+import android.graphics.Typeface
 import android.os.Bundle
-import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityHomeBinding
@@ -34,12 +34,10 @@ class HomeActivity : AppCompatActivity() {
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val navMargin = (12 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(binding.hostRoot) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.navBar.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                bottomMargin = bars.bottom + navMargin
-            }
+            // The full-width bar extends behind the system navigation bar; keep its items above it
+            binding.navBar.updatePadding(bottom = bars.bottom + (6 * resources.displayMetrics.density).toInt())
             insets // not consumed: fragments apply their own system-bar padding
         }
 
@@ -79,9 +77,18 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun updateNav() {
-        binding.navHome.isSelected = currentTab == TAB_HOME
-        binding.navGallery.isSelected = currentTab == TAB_GALLERY
-        binding.navSettings.isSelected = currentTab == TAB_SETTINGS
+        // Design: selected tab = foreground color, icon scaled 1.12, label bold (700 vs 500)
+        listOf(
+            Triple(binding.navHome, binding.ivNavHome, binding.tvNavHome) to TAB_HOME,
+            Triple(binding.navGallery, binding.ivNavGallery, binding.tvNavGallery) to TAB_GALLERY,
+            Triple(binding.navSettings, binding.ivNavSettings, binding.tvNavSettings) to TAB_SETTINGS
+        ).forEach { (views, tab) ->
+            val selected = currentTab == tab
+            views.first.isSelected = selected
+            views.second.animate().scaleX(if (selected) 1.12f else 1f).scaleY(if (selected) 1.12f else 1f)
+                .setDuration(200).start()
+            views.third.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+        }
         // Back returns to Home first; on Home it falls through to the normal back behaviour
         backToHome.isEnabled = currentTab != TAB_HOME
     }
