@@ -29,7 +29,7 @@
         android:gravity="center"
         android:maxLines="1"
         android:paddingHorizontal="6dp"
-        android:textColor="@color/home_text"
+        android:textColor="@color/app_fg"
         android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="@id/ivThumb"
         app:layout_constraintEnd_toEndOf="@id/ivThumb"

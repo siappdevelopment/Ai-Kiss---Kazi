@@ -27,7 +27,7 @@
                 android:id="@+id/tvPlanName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="@color/white"
+                android:textColor="@color/app_fg"
                 android:textSize="22sp"
                 android:textStyle="bold"
                 tools:text="Monthly PRO" />
@@ -40,7 +40,7 @@
                 android:background="@drawable/bg_purchase_badge"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="3dp"
-                android:textColor="@color/white"
+                android:textColor="@color/app_color_on"
                 android:textSize="12sp"
                 android:visibility="gone"
                 tools:text="-50%"
@@ -52,7 +52,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:textColor="@color/purchase_text_secondary"
+            android:textColor="@color/app_text_secondary"
             android:textSize="16sp"
             tools:text="₹6,800.00/Month" />
     </LinearLayout>

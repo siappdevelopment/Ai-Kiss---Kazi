@@ -5,7 +5,7 @@
     android:id="@+id/hostRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/app_bg"
     tools:context=".activity.HomeActivity">
 
     <!-- Hosts the tab fragments (Home is the default) -->

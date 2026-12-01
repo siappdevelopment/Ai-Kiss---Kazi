@@ -11,34 +11,34 @@
             <gradient
                 android:endX="320"
                 android:endY="360"
-                android:startColor="#FF3A1B3F"
+                android:startColor="@color/app_surf"
                 android:startX="0"
                 android:startY="0"
-                android:endColor="@color/app_color" />
+                android:endColor="@color/app_border" />
         </aapt:attr>
     </path>
     <!-- big heart -->
     <path
-        android:fillColor="#FFFFFFFF"
+        android:fillColor="@color/app_bg"
         android:pathData="M160,270 C96,222 64,184 64,146 C64,116 86,96 112,96 C134,96 152,107 160,126 C168,107 186,96 208,96 C234,96 256,116 256,146 C256,184 224,222 160,270 z" />
     <path
         android:fillColor="@color/app_color"
         android:pathData="M160,238 C124,210 106,188 106,166 C106,150 118,140 132,140 C145,140 155,146 160,157 C165,146 175,140 188,140 C202,140 214,150 214,166 C214,188 196,210 160,238 z" />
     <!-- small hearts -->
     <path
-        android:fillColor="#66FFFFFF"
+        android:fillColor="@color/app_border2"
         android:pathData="M64,92 C46,78 38,68 38,58 C38,50 44,45 51,45 C57,45 62,48 64,53 C66,48 71,45 77,45 C84,45 90,50 90,58 C90,68 82,78 64,92 z" />
     <path
-        android:fillColor="#99FFFFFF"
+        android:fillColor="@color/app_border2"
         android:pathData="M262,328 C248,317 242,309 242,301 C242,295 247,291 252,291 C257,291 260,293 262,297 C264,293 267,291 272,291 C277,291 282,295 282,301 C282,309 276,317 262,328 z" />
     <path
-        android:fillColor="#66FFFFFF"
+        android:fillColor="@color/app_border2"
         android:pathData="M72,330 C62,322 57,316 57,310 C57,305 61,302 65,302 C69,302 71,304 72,307 C73,304 75,302 79,302 C83,302 87,305 87,310 C87,316 82,322 72,330 z" />
     <!-- sparkles -->
     <path
-        android:fillColor="#FFFFFFFF"
+        android:fillColor="@color/app_bg"
         android:pathData="M268,52 Q268,68 284,68 Q268,68 268,84 Q268,68 252,68 Q268,68 268,52 z" />
     <path
-        android:fillColor="#CCFFFFFF"
+        android:fillColor="@color/app_border2"
         android:pathData="M150,40 Q150,50 160,50 Q150,50 150,60 Q150,50 140,50 Q150,50 150,40 z" />
 </vector>

@@ -9,7 +9,7 @@
         android:id="@+id/ivThumb"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:background="@color/home_tile_bg"
+        android:background="@color/app_card"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
         app:layout_constraintDimensionRatio="3:4"

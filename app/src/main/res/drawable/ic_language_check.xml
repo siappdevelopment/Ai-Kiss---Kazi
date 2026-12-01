@@ -11,7 +11,7 @@
                 android:pathData="M13,13m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0" />
             <path
                 android:pathData="M7.5,13.5L11.2,17.2L18.5,9.5"
-                android:strokeColor="#FFFFFFFF"
+                android:strokeColor="@color/app_color_on"
                 android:strokeWidth="2.4"
                 android:strokeLineCap="round"
                 android:strokeLineJoin="round" />
@@ -25,7 +25,7 @@
             android:viewportHeight="26">
             <path
                 android:pathData="M13,13m-11.2,0a11.2,11.2 0,1 1,22.4 0a11.2,11.2 0,1 1,-22.4 0"
-                android:strokeColor="#FFC9CDD4"
+                android:strokeColor="@color/app_border2"
                 android:strokeWidth="1.8" />
         </vector>
     </item>

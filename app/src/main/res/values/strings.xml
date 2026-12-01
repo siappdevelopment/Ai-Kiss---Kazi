@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">KissHugVideo</string>
     <string name="splash_title">Kiss AI</string>
+    <string name="splash_tagline">Bring Your Moments to Life</string>
     <string name="splash_loading">Loading</string>
     <string name="splash_ads_notice">This action can contain ads</string>
     <string name="language_title">Choose Language</string>

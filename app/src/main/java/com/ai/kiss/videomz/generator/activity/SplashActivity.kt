@@ -2,12 +2,12 @@ package com.ai.kiss.videomz.generator.activity
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
-import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
-import android.view.animation.AccelerateDecelerateInterpolator
+import android.view.View
 import android.view.animation.LinearInterpolator
+import android.view.animation.PathInterpolator
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,11 +16,15 @@ import com.ai.kiss.videomz.generator.databinding.ActivitySplashBinding
 import com.ai.kiss.videomz.generator.repo.LanguageRepo
 import com.ai.kiss.videomz.generator.repo.OnboardingRepo
 
+/**
+ * Splash following the design: a rounded logo tile scales/fades in, then the title and the tagline
+ * fade in one after the other, while a thin progress line fills; then the app moves on.
+ * All colors come from the splash_* resources, which switch between the light and dark theme.
+ */
 class SplashActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivitySplashBinding
     private var progressAnimator: ValueAnimator? = null
-    private var pulseAnimator: ObjectAnimator? = null
     private var navigated = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -39,32 +43,27 @@ class SplashActivity : AppCompatActivity() {
     }
 
     private fun startAnimations() {
-        // Logo + title: gentle fade / scale in
+        // Logo tile: scale 0.8 -> 1 and fade in over 0.9s with an ease-out curve
         binding.ivLogo.apply {
             alpha = 0f
-            scaleX = 0.9f
-            scaleY = 0.9f
+            scaleX = 0.8f
+            scaleY = 0.8f
             animate().alpha(1f).scaleX(1f).scaleY(1f)
-                .setDuration(600).setInterpolator(AccelerateDecelerateInterpolator()).start()
+                .setStartDelay(START_DELAY_MS).setDuration(900)
+                .setInterpolator(PathInterpolator(0.2f, 0.8f, 0.2f, 1f)).start()
         }
-        binding.tvTitle.apply {
-            alpha = 0f
-            animate().alpha(1f).setStartDelay(250).setDuration(500).start()
-        }
+        // Title and tagline fade in after the logo, one after the other
+        fadeIn(binding.tvTitle, START_DELAY_MS + 200)
+        fadeIn(binding.tvTagline, START_DELAY_MS + 400)
 
-        // "Loading" text pulse
-        pulseAnimator = ObjectAnimator.ofFloat(binding.tvLoading, "alpha", 1f, 0.4f).apply {
-            duration = 700
-            repeatMode = ValueAnimator.REVERSE
-            repeatCount = ValueAnimator.INFINITE
-            start()
-        }
-
-        // Progress bar fills smoothly, then move to next screen
-        progressAnimator = ValueAnimator.ofInt(0, 100).apply {
+        // Progress line fills linearly over 2s of the 2.3s splash, then navigate
+        progressAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = SPLASH_DURATION_MS
             interpolator = LinearInterpolator()
-            addUpdateListener { binding.progressBar.setProgressCompat(it.animatedValue as Int, false) }
+            addUpdateListener {
+                val fill = minOf(1f, (it.animatedValue as Float) * SPLASH_DURATION_MS / PROGRESS_DURATION_MS)
+                binding.progressBar.setProgressCompat((fill * 100).toInt(), false)
+            }
             addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false
                 override fun onAnimationCancel(animation: Animator) {
@@ -77,6 +76,11 @@ class SplashActivity : AppCompatActivity() {
             })
             start()
         }
+    }
+
+    private fun fadeIn(view: View, delay: Long) {
+        view.alpha = 0f
+        view.animate().alpha(1f).setStartDelay(delay).setDuration(1000).start()
     }
 
     private fun openNextScreen() {
@@ -94,11 +98,12 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         progressAnimator?.cancel()
-        pulseAnimator?.cancel()
         super.onDestroy()
     }
 
     companion object {
-        private const val SPLASH_DURATION_MS = 2500L
+        private const val START_DELAY_MS = 60L
+        private const val SPLASH_DURATION_MS = 2300L
+        private const val PROGRESS_DURATION_MS = 2000f
     }
 }

@@ -1,8 +1,20 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!--
+        Base application theme (DayNight: follows the system light / dark setting). Its colors are the
+        app palette (values/colors.xml + values-night/colors.xml), so Material components (dialogs,
+        progress bars, ripples) also switch with the theme.
+    -->
     <style name="Base.Theme.KissHugVideo" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/app_color</item>
+        <item name="colorOnPrimary">@color/app_color_on</item>
+        <item name="colorSurface">@color/app_bg</item>
+        <item name="colorOnSurface">@color/app_fg</item>
+        <item name="colorSurfaceContainer">@color/app_card</item>
+        <item name="colorSurfaceContainerHigh">@color/app_card</item>
+        <item name="colorOnSurfaceVariant">@color/app_text_secondary</item>
+        <item name="colorOutline">@color/app_border2</item>
+        <item name="android:colorBackground">@color/app_bg</item>
+        <item name="android:windowBackground">@color/app_bg</item>
     </style>
 
     <style name="Theme.KissHugVideo" parent="Base.Theme.KissHugVideo" />
@@ -15,15 +27,12 @@
         <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
     </style>
 
-    <!-- Intro screens: explicit light window background so no dark frame shows before the layout draws -->
+    <!-- Onboarding / purchase screens: same theme plus the slide transition -->
     <style name="Theme.KissHugVideo.Intro" parent="Theme.KissHugVideo">
-        <item name="android:windowBackground">@color/white</item>
         <item name="android:windowAnimationStyle">@style/Animation.KissHugVideo.Slide</item>
     </style>
 
-    <!-- Purchase screen is dark: black window background avoids a white flash while it opens -->
     <style name="Theme.KissHugVideo.Purchase" parent="Theme.KissHugVideo">
-        <item name="android:windowBackground">@color/black</item>
         <item name="android:windowAnimationStyle">@style/Animation.KissHugVideo.Slide</item>
     </style>
 </resources>

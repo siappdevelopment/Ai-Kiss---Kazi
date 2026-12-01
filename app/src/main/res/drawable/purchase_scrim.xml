@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Themed overlay over the purchase background image (its transparency is set on the view) -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <gradient
-        android:angle="270"
-        android:centerColor="#99000000"
-        android:centerY="0.45"
-        android:endColor="#F2000000"
-        android:startColor="#40000000" />
+    <solid android:color="@color/app_bg" />
 </shape>

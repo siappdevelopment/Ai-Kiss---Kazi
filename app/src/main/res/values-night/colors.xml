@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DARK values of the single app palette. Same names as values/colors.xml (see the notes there). -->
+<resources>
+    <color name="app_color">#FFFFFFFF</color>
+    <color name="app_color_on">#FF151515</color>
+    <color name="app_bg">#FF111111</color>
+    <color name="app_card">#FF1C1C1C</color>
+    <color name="app_surf">#FF242424</color>
+    <color name="app_sel">#FF2A2A2A</color>
+    <color name="app_border">#FF303030</color>
+    <color name="app_border2">#FF3F3F46</color>
+    <color name="app_fg">#FFFFFFFF</color>
+    <color name="app_text_secondary">#FFA1A1AA</color>
+</resources>

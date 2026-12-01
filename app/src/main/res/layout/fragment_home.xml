@@ -5,7 +5,7 @@
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/app_bg"
     tools:context=".fragment.HomeFragment">
 
     <!-- Header: logo (left) + credits chip (right) -->
@@ -34,7 +34,7 @@
         android:minWidth="64dp"
         android:paddingHorizontal="14dp"
         android:text="@string/home_credits_zero"
-        android:textColor="@color/home_text"
+        android:textColor="@color/app_fg"
         android:textSize="14sp"
         app:layout_constraintBottom_toBottomOf="@id/tvLogo"
         app:layout_constraintEnd_toEndOf="parent"
@@ -72,7 +72,7 @@
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="32dp"
         android:gravity="center"
-        android:textColor="@color/lang_text_secondary"
+        android:textColor="@color/app_text_secondary"
         android:textSize="16sp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/btnRetry"
@@ -92,7 +92,7 @@
         android:minWidth="120dp"
         android:paddingHorizontal="24dp"
         android:text="@string/home_retry"
-        android:textColor="@color/white"
+        android:textColor="@color/app_color_on"
         android:textSize="15sp"
         android:textStyle="bold"
         android:visibility="gone"

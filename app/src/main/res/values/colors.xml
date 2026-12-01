@@ -1,27 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    THE ONLY COLOR PALETTE OF THE APP (LIGHT theme). The matching DARK values are in values-night/colors.xml.
+    Every screen, icon and drawable uses these names, so changing a value here (and its night twin)
+    re-colors the whole app. Do NOT add per-screen colors; use one of these.
+-->
 <resources>
-    <color name="black">#FF000000</color>
+    <!-- Main accent: buttons, selected states, progress, active icons -->
+    <color name="app_color">#FF151515</color>
+    <!-- Text / icons drawn ON the accent (e.g. button label) -->
+    <color name="app_color_on">#FFFFFFFF</color>
+    <!-- Screen background -->
+    <color name="app_bg">#FFFFFFFF</color>
+    <!-- Cards, list rows, chips, bottom navigation -->
+    <color name="app_card">#FFF4F4F6</color>
+    <!-- Icon circles, nav selected circle, labels -->
+    <color name="app_surf">#FFE9E9ED</color>
+    <!-- Selected row / card fill -->
+    <color name="app_sel">#FFF1F1F4</color>
+    <!-- Dividers and thin strokes -->
+    <color name="app_border">#FFE2E2E7</color>
+    <!-- Stronger strokes, inactive indicators, unselected radio -->
+    <color name="app_border2">#FFCFCFD6</color>
+    <!-- Primary text and icons -->
+    <color name="app_fg">#FF151515</color>
+    <!-- Secondary text and icons -->
+    <color name="app_text_secondary">#FF6B6B76</color>
+
+    <!-- Fixed base colors (not themed): only used as ripple masks -->
     <color name="white">#FFFFFFFF</color>
-    <color name="splash_background">#FFFFFFFF</color>
-    <color name="splash_title">#FF0B1020</color>
-    <color name="splash_progress_track">#FFB4B9C0</color>
-    <!-- Main app color: change ONLY this value to re-theme the whole app -->
-    <color name="app_color">#FFD9546E</color>
-    <color name="brand_pink_light">#FFFDECEF</color>
-    <color name="lang_card_bg">#FFF4F5F7</color>
-    <color name="lang_stroke">#FFC9CDD4</color>
-    <color name="lang_text_primary">#FF0B1020</color>
-    <color name="lang_text_secondary">#FF6B7280</color>
-    <color name="purchase_text_secondary">#B3FFFFFF</color>
-    <color name="purchase_text_feature">#E6FFFFFF</color>
-    <color name="purchase_card">#1FFFFFFF</color>
-    <color name="purchase_card_selected">#33FFFFFF</color>
-    <color name="purchase_stroke">#26FFFFFF</color>
-    <color name="home_text">#FF1A1020</color>
-    <color name="home_tile_bg">#FFF6F2F5</color>
-    <color name="home_tile_icon_bg">#FFF2C6D2</color>
-    <color name="home_label_bg">#FFF0BECB</color>
-    <color name="home_chip_bg">#FFF6F2F5</color>
-    <color name="home_nav_bg">#FFFFFFFF</color>
-    <color name="setting_divider">#1A1A1020</color>
 </resources>

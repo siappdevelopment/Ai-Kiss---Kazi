@@ -10,16 +10,16 @@
             <gradient
                 android:endX="0"
                 android:endY="128"
-                android:startColor="#FF5A2A55"
+                android:startColor="@color/app_surf"
                 android:startX="96"
                 android:startY="0"
-                android:endColor="@color/app_color" />
+                android:endColor="@color/app_border" />
         </aapt:attr>
     </path>
     <path
-        android:fillColor="#55FFFFFF"
+        android:fillColor="@color/app_border2"
         android:pathData="M48,64m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0" />
     <path
-        android:fillColor="#99FFFFFF"
+        android:fillColor="@color/app_border2"
         android:pathData="M42,55 L42,73 L58,64 z" />
 </vector>

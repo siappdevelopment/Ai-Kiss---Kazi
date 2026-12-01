@@ -5,7 +5,7 @@
     android:id="@+id/languageRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white"
+    android:background="@color/app_bg"
     tools:context=".activity.LanguageActivity">
 
     <!--
@@ -46,7 +46,7 @@
             android:gravity="center_vertical"
             android:maxLines="1"
             android:text="@string/language_title"
-            android:textColor="@color/lang_text_primary"
+            android:textColor="@color/app_fg"
             android:textStyle="bold"
             app:layout_constraintEnd_toStartOf="@id/btnContinue"
             app:layout_constraintStart_toEndOf="@id/btnBack"
@@ -62,7 +62,7 @@
             android:minWidth="88dp"
             android:paddingHorizontal="20dp"
             android:text="@string/language_continue"
-            android:textColor="@color/white"
+            android:textColor="@color/app_color_on"
             android:textSize="15sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
@@ -74,7 +74,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:text="@string/language_subtitle"
-            android:textColor="@color/lang_text_secondary"
+            android:textColor="@color/app_text_secondary"
             android:textSize="14sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -100,7 +100,7 @@
             android:layout_height="22dp"
             android:importantForAccessibility="no"
             android:src="@android:drawable/ic_menu_search"
-            app:tint="@color/lang_text_secondary" />
+            app:tint="@color/app_text_secondary" />
 
         <EditText
             android:id="@+id/etSearch"
@@ -114,8 +114,8 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
-            android:textColor="@color/lang_text_primary"
-            android:textColorHint="@color/lang_text_secondary"
+            android:textColor="@color/app_fg"
+            android:textColorHint="@color/app_text_secondary"
             android:textSize="15sp" />
     </LinearLayout>
 
@@ -138,7 +138,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/language_no_results"
-        android:textColor="@color/lang_text_secondary"
+        android:textColor="@color/app_text_secondary"
         android:textSize="15sp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="@id/rvLanguages"

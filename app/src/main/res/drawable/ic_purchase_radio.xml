@@ -9,10 +9,10 @@
             <path
                 android:fillColor="#00000000"
                 android:pathData="M14,14m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"
-                android:strokeColor="#FFFFFFFF"
+                android:strokeColor="@color/app_fg"
                 android:strokeWidth="2.4" />
             <path
-                android:fillColor="#FFFFFFFF"
+                android:fillColor="@color/app_fg"
                 android:pathData="M14,14m-6.5,0a6.5,6.5 0,1 1,13 0a6.5,6.5 0,1 1,-13 0" />
         </vector>
     </item>
@@ -25,7 +25,7 @@
             <path
                 android:fillColor="#00000000"
                 android:pathData="M14,14m-12,0a12,12 0,1 1,24 0a12,12 0,1 1,-24 0"
-                android:strokeColor="#80FFFFFF"
+                android:strokeColor="@color/app_border2"
                 android:strokeWidth="2" />
         </vector>
     </item>

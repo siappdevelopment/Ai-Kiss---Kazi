@@ -1,7 +1,4 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.KissHugVideo" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
-    </style>
+<resources>
+    <!-- Intentionally empty: Base.Theme.KissHugVideo (values/themes.xml) is a DayNight theme and all of
+         its colors come from the palette, which switches automatically in values-night/colors.xml. -->
 </resources>

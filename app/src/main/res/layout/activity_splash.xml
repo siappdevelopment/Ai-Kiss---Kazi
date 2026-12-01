@@ -5,77 +5,66 @@
     android:id="@+id/splashRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/splash_background"
+    android:background="@color/app_bg"
     tools:context=".activity.SplashActivity">
 
-    <!-- Logo: ~62% of screen width, square, centered slightly above middle -->
+    <!-- Logo tile: 96dp rounded square (accent) with a heart -->
     <ImageView
         android:id="@+id/ivLogo"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_width="96dp"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_splash_logo"
         android:contentDescription="@string/splash_title"
-        android:scaleType="centerCrop"
-        android:src="@drawable/splash_logo"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintDimensionRatio="1:1"
+        android:padding="24dp"
+        android:src="@drawable/ic_splash_heart"
+        app:layout_constraintBottom_toTopOf="@id/tvTitle"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.5"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.40"
-        app:layout_constraintWidth_percent="0.62" />
+        app:layout_constraintVertical_chainStyle="packed" />
 
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="14dp"
+        android:letterSpacing="-0.02"
         android:text="@string/splash_title"
-        android:textColor="@color/splash_title"
-        android:textSize="24sp"
-        android:textStyle="bold|italic"
+        android:textColor="@color/app_fg"
+        android:textSize="30sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvTagline"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/ivLogo" />
 
     <TextView
-        android:id="@+id/tvLoading"
+        android:id="@+id/tvTagline"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp"
-        android:text="@string/splash_loading"
-        android:textColor="@color/app_color"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toTopOf="@id/progressBar"
+        android:layout_marginTop="14dp"
+        android:text="@string/splash_tagline"
+        android:textColor="@color/app_text_secondary"
+        android:textSize="13sp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
 
+    <!-- Thin progress line near the bottom: 120dp x 3dp -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressBar"
-        android:layout_width="0dp"
+        android:layout_width="120dp"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="14dp"
+        android:layout_marginBottom="90dp"
         android:max="100"
         android:progress="0"
         app:indicatorColor="@color/app_color"
-        app:layout_constraintBottom_toTopOf="@id/tvAdsNotice"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintWidth_percent="0.68"
-        app:trackColor="@color/splash_progress_track"
-        app:trackCornerRadius="2dp"
-        app:trackThickness="4dp" />
-
-    <TextView
-        android:id="@+id/tvAdsNotice"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:text="@string/splash_ads_notice"
-        android:textColor="@color/black"
-        android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:trackColor="@color/app_border"
+        app:trackCornerRadius="2dp"
+        app:trackThickness="3dp" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

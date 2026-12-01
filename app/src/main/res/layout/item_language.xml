@@ -30,7 +30,7 @@
             android:id="@+id/tvNativeName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/lang_text_primary"
+            android:textColor="@color/app_fg"
             android:textSize="17sp"
             android:textStyle="bold"
             tools:text="English" />
@@ -39,7 +39,7 @@
             android:id="@+id/tvEnglishName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="@color/lang_text_secondary"
+            android:textColor="@color/app_text_secondary"
             android:textSize="13sp"
             tools:text="English" />
     </LinearLayout>
