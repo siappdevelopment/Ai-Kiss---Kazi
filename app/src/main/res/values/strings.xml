@@ -85,4 +85,18 @@
     <string name="home_hero_2_desc">Turn still photos into short videos.</string>
     <string name="home_hero_3_title">Dress, Dance, Restyle</string>
     <string name="home_hero_3_desc">New looks and moves in one tap.</string>
+    <string name="my_work_screen_title">My Work</string>
+    <string name="my_works_filter_all">All</string>
+    <string name="my_works_filter_videos">Videos</string>
+    <string name="my_works_filter_photos">Photos</string>
+    <string name="my_works_info">Creations are saved on our servers for 7 days. Download the ones you want to keep.</string>
+    <string name="my_works_empty_title">Your Creativity Starts Here</string>
+    <string name="my_works_empty_desc">Create your first AI photo or video and find it here.</string>
+    <string name="my_works_create_now">Create Now</string>
+    <string name="my_works_type_video">Video</string>
+    <string name="my_works_type_photo">Photo</string>
+    <string name="my_works_download">Download</string>
+    <string name="my_works_delete">Delete</string>
+    <string name="my_works_delete_title">Delete this creation?</string>
+    <string name="my_works_delete_message">This cannot be undone.</string>
 </resources>

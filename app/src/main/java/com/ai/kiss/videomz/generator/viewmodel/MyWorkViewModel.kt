@@ -25,6 +25,18 @@ class MyWorkViewModel(application: Application) : AndroidViewModel(application) 
         load(silent = false)
     }
 
+    /** Selected filter chip (kept across rotation): FILTER_ALL, FILTER_VIDEOS or FILTER_PHOTOS. */
+    var filter: Int = FILTER_ALL
+
+    /** Deletes the file off the main thread, then reloads the list silently. */
+    fun delete(item: com.ai.kiss.videomz.generator.model.WorkItem) {
+        executor.execute {
+            WorkRepo.delete(item)
+            loading = false
+            load(silent = true)
+        }
+    }
+
     fun refresh() = load(silent = true)
 
     fun retry() = load(silent = false)
@@ -47,5 +59,11 @@ class MyWorkViewModel(application: Application) : AndroidViewModel(application) 
 
     override fun onCleared() {
         executor.shutdownNow()
+    }
+
+    companion object {
+        const val FILTER_ALL = 0
+        const val FILTER_VIDEOS = 1
+        const val FILTER_PHOTOS = 2
     }
 }

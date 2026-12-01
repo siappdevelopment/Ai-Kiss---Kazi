@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The whole page (title, chips, banner, empty state, grid) is one list so it scrolls together, like the design -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,68 +9,19 @@
     android:background="@color/app_bg"
     tools:context=".fragment.MyWorkFragment">
 
-    <!-- Toolbar: centered title + coin balance (right) -->
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/my_works_title"
-        android:textColor="@color/app_fg"
-        android:textSize="22sp"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/btnCredits"
-        android:layout_width="wrap_content"
-        android:layout_height="34dp"
-        android:layout_marginEnd="20dp"
-        android:background="@drawable/bg_home_credit_chip"
-        android:drawableEnd="@drawable/ic_home_coin"
-        android:drawablePadding="8dp"
-        android:gravity="center"
-        android:minWidth="64dp"
-        android:paddingHorizontal="14dp"
-        android:text="@string/home_credits_zero"
-        android:textColor="@color/app_fg"
-        android:textSize="14sp"
-        app:layout_constraintBottom_toBottomOf="@id/tvTitle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/tvTitle" />
-
-    <!-- Retention info pill -->
-    <TextView
-        android:id="@+id/tvInfo"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:background="@drawable/bg_work_info_chip"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="7dp"
-        android:text="@string/my_works_saved_info"
-        android:textColor="@color/app_fg"
-        android:textSize="12sp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvWorks"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
         android:clipToPadding="false"
         android:overScrollMode="never"
-        android:paddingHorizontal="14dp"
-        android:paddingBottom="104dp"
+        android:paddingHorizontal="7dp"
+        android:paddingBottom="96dp"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvInfo" />
+        app:layout_constraintTop_toTopOf="parent" />
 
     <!-- Loading -->
     <com.google.android.material.progressindicator.CircularProgressIndicator
@@ -78,22 +30,6 @@
         android:layout_height="wrap_content"
         android:indeterminate="true"
         app:indicatorColor="@color/app_color"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <!-- Empty state, centered on the screen -->
-    <TextView
-        android:id="@+id/tvEmpty"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
-        android:gravity="center"
-        android:text="@string/my_works_empty"
-        android:textColor="@color/app_fg"
-        android:textSize="15sp"
-        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

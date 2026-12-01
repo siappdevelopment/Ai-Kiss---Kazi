@@ -1,48 +1,129 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Design work card: radius 18, 170dp media, type badge top-left, date + download + delete below.
+     Item padding 5 + list padding 7 = 12 at the screen edge and 10 between cards. -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:padding="6dp">
+    android:padding="5dp">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/ivThumb"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/card"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@color/app_card"
-        android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        app:layout_constraintDimensionRatio="3:4"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_work_card"
+        android:clipToOutline="true"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:shapeAppearanceOverlay="@style/HomeTemplateShape" />
+        app:layout_constraintTop_toTopOf="parent">
 
-    <!-- Shown when the thumbnail could not be loaded -->
-    <ImageView
-        android:id="@+id/ivBroken"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_work_broken"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/ivThumb"
-        app:layout_constraintEnd_toEndOf="@id/ivThumb"
-        app:layout_constraintStart_toStartOf="@id/ivThumb"
-        app:layout_constraintTop_toTopOf="@id/ivThumb" />
+        <ImageView
+            android:id="@+id/ivThumb"
+            android:layout_width="0dp"
+            android:layout_height="170dp"
+            android:background="@color/app_surf"
+            android:contentDescription="@null"
+            android:scaleType="centerCrop"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Video badge -->
-    <ImageView
-        android:id="@+id/ivPlay"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_margin="8dp"
-        android:background="@drawable/bg_purchase_close"
-        android:importantForAccessibility="no"
-        android:padding="8dp"
-        android:src="@drawable/ic_work_play"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/ivThumb"
-        app:layout_constraintEnd_toEndOf="@id/ivThumb" />
+        <!-- Shown when the thumbnail could not be loaded -->
+        <ImageView
+            android:id="@+id/ivBroken"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_work_broken"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/ivThumb"
+            app:layout_constraintEnd_toEndOf="@id/ivThumb"
+            app:layout_constraintStart_toStartOf="@id/ivThumb"
+            app:layout_constraintTop_toTopOf="@id/ivThumb" />
+
+        <!-- Type badge: icon 11 + label 10sp bold, padding 4 8, radius 10 -->
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/badgeType"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="8dp"
+            android:background="@drawable/bg_work_badge"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivType"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:importantForAccessibility="no"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@android:color/white"
+                tools:src="@drawable/ic_d_video" />
+
+            <TextView
+                android:id="@+id/tvType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:textColor="@android:color/white"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/ivType"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="Video" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <!-- Bottom row: padding 8 10; date 11sp; 32dp touch targets with 16dp icons -->
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/app_text_secondary"
+            android:textSize="11sp"
+            app:layout_constraintBottom_toBottomOf="@id/btnDownload"
+            app:layout_constraintEnd_toStartOf="@id/btnDownload"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/btnDownload"
+            tools:text="Today" />
+
+        <ImageView
+            android:id="@+id/btnDownload"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/my_works_download"
+            android:padding="8dp"
+            android:src="@drawable/ic_d_download"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnDelete"
+            app:layout_constraintTop_toBottomOf="@id/ivThumb"
+            app:tint="@color/app_fg" />
+
+        <ImageView
+            android:id="@+id/btnDelete"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/my_works_delete"
+            android:padding="8dp"
+            android:src="@drawable/ic_d_trash"
+            app:layout_constraintBottom_toBottomOf="@id/btnDownload"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@id/btnDownload"
+            app:tint="@color/app_danger" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

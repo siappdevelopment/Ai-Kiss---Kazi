@@ -11,20 +11,34 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.activity.HomeActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.adapter.WorkAdapter
+import com.ai.kiss.videomz.generator.adapter.WorkHeaderAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentMyWorkBinding
 import com.ai.kiss.videomz.generator.model.MyWorkUiState
+import com.ai.kiss.videomz.generator.model.WorkItem
 import com.ai.kiss.videomz.generator.viewmodel.MyWorkViewModel
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
-/** The My Works tab: the user's saved creations in a grid, or an empty-state message. */
+/**
+ * The My Work tab (design): one scrolling page with title + credits, filter chips, info banner,
+ * the empty state, and a 2-column grid of saved creations.
+ */
 class MyWorkFragment : Fragment() {
 
     private var _binding: FragmentMyWorkBinding? = null
     private val binding get() = _binding!!
     private lateinit var viewModel: MyWorkViewModel
+
+    private var headerAdapter: WorkHeaderAdapter? = null
+    private var workAdapter: WorkAdapter? = null
+
+    /** Latest full list from disk; the filter chips narrow it down for the grid. */
+    private var allWorks: List<WorkItem> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,39 +57,91 @@ class MyWorkFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val listBottom = (104 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(binding.workRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
-            binding.rvWorks.updatePadding(bottom = bars.bottom + listBottom)
+            // Design: page padding-bottom 96 (the bottom bar overlaps the end of the list)
+            binding.rvWorks.updatePadding(bottom = bars.bottom + (96 * resources.displayMetrics.density).toInt())
             insets
         }
 
-        val adapter = WorkAdapter {
-            // Opening / previewing a creation is not built yet
-            Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+        val header = WorkHeaderAdapter(
+            onCredits = { openPurchase() },
+            onFilter = { setFilter(it) },
+            onCreateNow = { (activity as? HomeActivity)?.showHomeTab() }
+        )
+        val works = WorkAdapter(
+            onClick = { comingSoon() },     // opening / previewing a creation is not built yet
+            onDownload = { comingSoon() },
+            onDelete = { confirmDelete(it) }
+        )
+        headerAdapter = header
+        workAdapter = works
+
+        // Header row spans both columns; cards take one column each
+        val layoutManager = GridLayoutManager(requireContext(), 2)
+        layoutManager.spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int) = if (position == 0) 2 else 1
         }
-        binding.rvWorks.layoutManager = GridLayoutManager(requireContext(), 2)
-        binding.rvWorks.adapter = adapter
+        binding.rvWorks.layoutManager = layoutManager
+        binding.rvWorks.adapter = ConcatAdapter(header, works)
         binding.rvWorks.setHasFixedSize(true)
+        // Root cause of the flicker: selecting a chip re-binds the header row, and the default change
+        // animation cross-fades the whole row (chips, banner, empty state). Updates must be instant.
+        (binding.rvWorks.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)
+            ?.supportsChangeAnimations = false
 
         binding.btnRetry.setOnClickListener { viewModel.retry() }
-        binding.btnCredits.setOnClickListener {
-            startActivity(
-                Intent(requireContext(), PurchaseActivity::class.java)
-                    .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
-            )
-        }
-
-        viewModel.state.observe(viewLifecycleOwner) { render(it, adapter) }
+        viewModel.state.observe(viewLifecycleOwner) { render(it) }
     }
 
-    private fun render(state: MyWorkUiState, adapter: WorkAdapter) {
+    private fun render(state: MyWorkUiState) {
         binding.progress.visibility = if (state is MyWorkUiState.Loading) View.VISIBLE else View.GONE
-        binding.rvWorks.visibility = if (state is MyWorkUiState.Success) View.VISIBLE else View.INVISIBLE
-        binding.tvEmpty.visibility = if (state is MyWorkUiState.Empty) View.VISIBLE else View.GONE
+        // The header (title, chips, banner, empty state) also shows when there are no works
+        val showList = state is MyWorkUiState.Success || state is MyWorkUiState.Empty
+        binding.rvWorks.visibility = if (showList) View.VISIBLE else View.INVISIBLE
         binding.groupError.visibility = if (state is MyWorkUiState.Error) View.VISIBLE else View.GONE
-        if (state is MyWorkUiState.Success) adapter.submitList(state.works)
+        when (state) {
+            is MyWorkUiState.Success -> allWorks = state.works
+            MyWorkUiState.Empty -> allWorks = emptyList()
+            else -> return
+        }
+        applyFilter()
+    }
+
+    private fun setFilter(filter: Int) {
+        viewModel.filter = filter
+        applyFilter()
+    }
+
+    private fun applyFilter() {
+        val filtered = when (viewModel.filter) {
+            MyWorkViewModel.FILTER_VIDEOS -> allWorks.filter { it.isVideo }
+            MyWorkViewModel.FILTER_PHOTOS -> allWorks.filter { !it.isVideo }
+            else -> allWorks
+        }
+        workAdapter?.submitList(filtered)
+        headerAdapter?.update(viewModel.filter, showEmpty = allWorks.isEmpty())
+    }
+
+    private fun confirmDelete(item: WorkItem) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.my_works_delete_title)
+            .setMessage(R.string.my_works_delete_message)
+            .setPositiveButton(R.string.my_works_delete) { _, _ -> viewModel.delete(item) }
+            .setNegativeButton(R.string.setting_cancel, null)
+            .show()
+    }
+
+    private fun openPurchase() {
+        startActivity(
+            Intent(requireContext(), PurchaseActivity::class.java)
+                .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+        )
+    }
+
+    private fun comingSoon() {
+        Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
     }
 
     /** The tab is hidden/shown (not recreated) by HomeActivity: pick up new creations when shown again. */
@@ -86,6 +152,8 @@ class MyWorkFragment : Fragment() {
 
     override fun onDestroyView() {
         binding.rvWorks.adapter = null
+        headerAdapter = null
+        workAdapter = null
         _binding = null
         super.onDestroyView()
     }

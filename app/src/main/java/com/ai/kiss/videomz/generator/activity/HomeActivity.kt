@@ -57,6 +57,9 @@ class HomeActivity : AppCompatActivity() {
         updateNav()
     }
 
+    /** Lets a tab (e.g. the empty My Work screen's "Create Now") switch to Home. */
+    fun showHomeTab() = selectTab(TAB_HOME)
+
     private fun selectTab(tab: String) {
         if (tab == currentTab) return
         val fm = supportFragmentManager

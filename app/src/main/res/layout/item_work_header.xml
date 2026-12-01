@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- My Works top block (design): title row, filter chips, info banner and the empty state -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Title row: padding 8 12 -->
+    <TextView
+        android:id="@+id/tvTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
+        android:letterSpacing="-0.02"
+        android:maxLines="1"
+        android:text="@string/my_work_screen_title"
+        android:textColor="@color/app_fg"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/btnCredits"
+        app:layout_constraintEnd_toStartOf="@id/btnCredits"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnCredits" />
+
+    <!-- Credits chip: 36 high, padding 0 12 0 8, coin 18, gap 6 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/btnCredits"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_home_chip_large"
+        android:paddingStart="8dp"
+        android:paddingEnd="12dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivCoin"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_d_coin"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/app_text_secondary2" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/home_credits_zero"
+            android:textColor="@color/app_fg"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/ivCoin"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Filter chips: padding 6 12, gap 8, 34 high, radius 17 -->
+    <TextView
+        android:id="@+id/chipAll"
+        style="@style/WorkChip"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/my_works_filter_all"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnCredits" />
+
+    <TextView
+        android:id="@+id/chipVideos"
+        style="@style/WorkChip"
+        android:layout_marginStart="8dp"
+        android:text="@string/my_works_filter_videos"
+        app:layout_constraintBottom_toBottomOf="@id/chipAll"
+        app:layout_constraintStart_toEndOf="@id/chipAll"
+        app:layout_constraintTop_toTopOf="@id/chipAll" />
+
+    <TextView
+        android:id="@+id/chipPhotos"
+        style="@style/WorkChip"
+        android:layout_marginStart="8dp"
+        android:text="@string/my_works_filter_photos"
+        app:layout_constraintBottom_toBottomOf="@id/chipAll"
+        app:layout_constraintStart_toEndOf="@id/chipVideos"
+        app:layout_constraintTop_toTopOf="@id/chipAll" />
+
+    <!-- Info banner: margin 8 12, padding 10 12, radius 14, info icon 16 + 12sp text -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/bannerInfo"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="14dp"
+        android:background="@drawable/bg_work_info"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="10dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/chipAll">
+
+        <ImageView
+            android:id="@+id/ivInfo"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_d_info"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/app_text_secondary2" />
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:lineSpacingMultiplier="1.15"
+            android:text="@string/my_works_info"
+            android:textColor="@color/app_text_secondary"
+            android:textSize="12sp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toEndOf="@id/ivInfo"
+            app:layout_constraintTop_toTopOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Empty state: padding 50 32, 96 tile (r28) with layers icon 40, 22sp title, 14sp text, 50 high button -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/groupEmpty"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="32dp"
+        android:paddingTop="50dp"
+        android:paddingBottom="50dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/bannerInfo">
+
+        <ImageView
+            android:id="@+id/ivEmpty"
+            android:layout_width="96dp"
+            android:layout_height="96dp"
+            android:background="@drawable/bg_work_empty_tile"
+            android:importantForAccessibility="no"
+            android:padding="28dp"
+            android:src="@drawable/ic_d_layers"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvEmptyTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:letterSpacing="-0.02"
+            android:text="@string/my_works_empty_title"
+            android:textColor="@color/app_fg"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/ivEmpty" />
+
+        <TextView
+            android:id="@+id/tvEmptyDesc"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:lineSpacingMultiplier="1.15"
+            android:text="@string/my_works_empty_desc"
+            android:textColor="@color/app_text_secondary"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvEmptyTitle" />
+
+        <TextView
+            android:id="@+id/btnCreateNow"
+            android:layout_width="wrap_content"
+            android:layout_height="50dp"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_purchase_pill"
+            android:gravity="center"
+            android:paddingHorizontal="32dp"
+            android:text="@string/my_works_create_now"
+            android:textColor="@color/app_color_on"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvEmptyDesc" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

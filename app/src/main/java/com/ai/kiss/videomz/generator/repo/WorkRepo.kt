@@ -17,6 +17,9 @@ object WorkRepo {
 
     fun worksDir(context: Context): File = File(context.filesDir, DIR_NAME)
 
+    /** Deletes one saved creation. Returns false when the file could not be removed. */
+    fun delete(item: WorkItem): Boolean = java.io.File(item.path).delete()
+
     /** Blocking disk listing, newest first: call it off the main thread. */
     fun listWorks(context: Context): List<WorkItem> {
         val dir = worksDir(context)
