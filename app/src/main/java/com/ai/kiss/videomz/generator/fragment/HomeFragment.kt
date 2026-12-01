@@ -29,6 +29,7 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
     private lateinit var viewModel: HomeViewModel
+    private var homeAdapter: HomeAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,7 +67,10 @@ class HomeFragment : Fragment() {
         )
         binding.rvHome.layoutManager = LinearLayoutManager(requireContext())
         binding.rvHome.adapter = adapter
+        homeAdapter = adapter
         binding.rvHome.setHasFixedSize(true)
+        // Keep a few off-screen rows (hero, tools, categories) alive so scrolling back is instant
+        binding.rvHome.setItemViewCacheSize(6)
 
         binding.btnRetry.setOnClickListener { viewModel.load() }
 
@@ -99,7 +103,25 @@ class HomeFragment : Fragment() {
         Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
     }
 
+    // Auto-slide only runs while Home is really visible: resumed AND not hidden by another tab
+    override fun onResume() {
+        super.onResume()
+        homeAdapter?.setAutoSlide(!isHidden)
+    }
+
+    override fun onPause() {
+        homeAdapter?.setAutoSlide(false)
+        super.onPause()
+    }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        homeAdapter?.setAutoSlide(!hidden && isResumed)
+    }
+
     override fun onDestroyView() {
+        homeAdapter?.setAutoSlide(false)
+        homeAdapter = null
         // Detach the adapter so the nested lists and their listeners are released with the view
         binding.rvHome.adapter = null
         _binding = null

@@ -2,7 +2,11 @@ package com.ai.kiss.videomz.generator.adapter
 
 import android.os.Parcelable
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
+import androidx.recyclerview.widget.PagerSnapHelper
+import kotlin.math.abs
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -41,6 +45,9 @@ class HomeAdapter(
     /** Which hero slide is showing; kept here so it survives the hero row being recycled. */
     private var heroIndex = 0
 
+    private var autoSlideEnabled = false
+    private var heroHolder: HeroHolder? = null
+
     override fun getItemViewType(position: Int) = when (getItem(position)) {
         HomeItem.Header -> TYPE_HEADER
         is HomeItem.Hero -> TYPE_HERO
@@ -67,8 +74,18 @@ class HomeAdapter(
         }
     }
 
+    /** Turned on by the fragment while Home is visible (resumed and not hidden), off otherwise. */
+    fun setAutoSlide(enabled: Boolean) {
+        autoSlideEnabled = enabled
+        if (enabled) heroHolder?.scheduleAutoSlide() else heroHolder?.stopAutoSlide()
+    }
+
     override fun onViewRecycled(holder: RecyclerView.ViewHolder) {
         if (holder is CategoryHolder) holder.saveScroll()
+        if (holder is HeroHolder) {
+            holder.stopAutoSlide()
+            if (heroHolder === holder) heroHolder = null
+        }
         super.onViewRecycled(holder)
     }
 
@@ -81,28 +98,112 @@ class HomeAdapter(
 
     /** Hero banner: tap anywhere (or a dot) to change the slide; "Try Now" opens the create flow. */
     private inner class HeroHolder(private val b: ItemHomeHeroBinding) : RecyclerView.ViewHolder(b.root) {
-        private var banners: List<com.ai.kiss.videomz.generator.model.HeroBanner> = emptyList()
+        private var count = 0
         private val dots = listOf(b.dotOne, b.dotTwo, b.dotThree)
+        private val slideAdapter = HeroSlideAdapter { onTryNow() }
+        private val layoutManager = LinearLayoutManager(b.root.context, LinearLayoutManager.HORIZONTAL, false)
+        private val snapHelper = PagerSnapHelper()
 
         init {
-            b.heroCard.setOnClickListener { show((heroIndex + 1) % banners.size.coerceAtLeast(1)) }
-            b.btnTryNow.setOnClickListener { onTryNow() }
-            dots.forEachIndexed { i, dot -> dot.setOnClickListener { show(i) } }
+            b.rvHero.layoutManager = layoutManager
+            b.rvHero.adapter = slideAdapter
+            b.rvHero.setHasFixedSize(true)
+            b.rvHero.itemAnimator = null
+            snapHelper.attachToRecyclerView(b.rvHero)
+
+            // Root cause of the broken swipe: a horizontal list inside the vertical Home list lets the
+            // parent steal the gesture on any small vertical drift. Once the finger moves mostly
+            // sideways, tell the parents not to intercept for the rest of that gesture.
+            b.rvHero.addOnItemTouchListener(HorizontalSwipeGuard())
+
+            // Dots follow the snapped page (only touches the views when the page actually changes)
+            b.rvHero.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                    // During an auto-slide the dots were already switched to the target page
+                    if (autoTargetPage >= 0 || count == 0) return
+                    val page = currentPosition()?.rem(count) ?: return
+                    if (page != heroIndex) show(page)
+                }
+            })
+            dots.forEachIndexed { i, dot ->
+                dot.setOnClickListener {
+                    val position = currentPosition() ?: return@setOnClickListener
+                    // Nearest virtual position that shows page i
+                    b.rvHero.smoothScrollToPosition(position - position % count + i)
+                }
+            }
+
+            // Auto-slide: pause while the user drags, then count 3s again from wherever they stopped
+            b.rvHero.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                    when (newState) {
+                        RecyclerView.SCROLL_STATE_DRAGGING -> {
+                            autoTargetPage = -1
+                            stopAutoSlide()
+                        }
+                        RecyclerView.SCROLL_STATE_IDLE -> {
+                            autoTargetPage = -1
+                            // Make sure the dots match the card the carousel really stopped on
+                            currentPosition()?.rem(count.coerceAtLeast(1))?.let { if (it != heroIndex) show(it) }
+                            scheduleAutoSlide()
+                        }
+                    }
+                }
+            })
+            // Runs only while the row is on screen (no timer for a row that scrolled away or was detached)
+            b.root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) = scheduleAutoSlide()
+                override fun onViewDetachedFromWindow(v: View) = stopAutoSlide()
+            })
+        }
+
+        /** Page the current auto-slide is heading to, or -1 when no auto-slide is in progress. */
+        private var autoTargetPage = -1
+
+        /** Position (in the virtual list) of the card the carousel is snapped to / closest to. */
+        private fun currentPosition(): Int? =
+            snapHelper.findSnapView(layoutManager)?.let(layoutManager::getPosition)
+
+        private val autoSlide = Runnable {
+            val position = currentPosition()
+            if (count > 1 && position != null) {
+                // Always one card FORWARD: after the last card the next virtual page is the first card,
+                // so there is no sliding back through the middle cards. Dots switch right away.
+                autoTargetPage = (position + 1) % count
+                show(autoTargetPage)
+                b.rvHero.smoothScrollToPosition(position + 1)
+            }
+            scheduleAutoSlide()
+        }
+
+        /** Always cancels first, so there is never more than one pending callback. */
+        fun scheduleAutoSlide() {
+            b.rvHero.removeCallbacks(autoSlide)
+            if (autoSlideEnabled && count > 1 && b.root.isAttachedToWindow) {
+                b.rvHero.postDelayed(autoSlide, AUTO_SLIDE_MS)
+            }
+        }
+
+        fun stopAutoSlide() {
+            b.rvHero.removeCallbacks(autoSlide)
         }
 
         fun bind(item: HomeItem.Hero) {
-            banners = item.banners
-            show(heroIndex.coerceIn(0, banners.lastIndex))
+            heroHolder = this
+            count = item.banners.size
+            val page = heroIndex.coerceIn(0, (count - 1).coerceAtLeast(0))
+            slideAdapter.setBanners(item.banners)
+            // Come back to the page the user was on (the row may have been recycled)
+            layoutManager.scrollToPositionWithOffset(slideAdapter.startPositionFor(page), 0)
+            show(page)
         }
 
         private fun show(index: Int) {
-            if (banners.isEmpty()) return
+            if (count == 0) return
             heroIndex = index
-            b.tvHeroTitle.setText(banners[index].titleRes)
-            b.tvHeroDesc.setText(banners[index].descriptionRes)
             val density = b.root.resources.displayMetrics.density
             dots.forEachIndexed { i, dot ->
-                dot.visibility = if (i < banners.size) View.VISIBLE else View.GONE
+                dot.visibility = if (i < count) View.VISIBLE else View.GONE
                 dot.isSelected = i == index
                 // Active dot is a 20dp pill, the others 6dp circles
                 dot.layoutParams = dot.layoutParams.also { it.width = ((if (i == index) 20 else 6) * density).toInt() }
@@ -162,12 +263,43 @@ class HomeAdapter(
         }
     }
 
+    /**
+     * Keeps a horizontal swipe on the carousel from being taken over by the vertical parent list:
+     * as soon as the gesture is clearly horizontal, parents are told not to intercept it.
+     */
+    private class HorizontalSwipeGuard : RecyclerView.SimpleOnItemTouchListener() {
+        private var startX = 0f
+        private var startY = 0f
+
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    startX = e.x
+                    startY = e.y
+                    // Until the direction is known, do not let the parent grab the gesture
+                    rv.parent?.requestDisallowInterceptTouchEvent(true)
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    val dx = abs(e.x - startX)
+                    val dy = abs(e.y - startY)
+                    val slop = ViewConfiguration.get(rv.context).scaledTouchSlop
+                    // Clearly vertical: hand the gesture back so the page can scroll
+                    if (dy > slop && dy > dx) rv.parent?.requestDisallowInterceptTouchEvent(false)
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL ->
+                    rv.parent?.requestDisallowInterceptTouchEvent(false)
+            }
+            return false
+        }
+    }
+
     private object Diff : DiffUtil.ItemCallback<HomeItem>() {
         override fun areItemsTheSame(a: HomeItem, b: HomeItem) = a.key == b.key
         override fun areContentsTheSame(a: HomeItem, b: HomeItem) = a == b
     }
 
     private companion object {
+        const val AUTO_SLIDE_MS = 3000L
         const val TYPE_HEADER = 0
         const val TYPE_HERO = 1
         const val TYPE_QUICK = 2

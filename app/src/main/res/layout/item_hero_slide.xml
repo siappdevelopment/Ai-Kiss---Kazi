@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One hero page (same design as before: 200dp, radius 20). Side margin 6 + list padding 6 = 12 at the screen edge. -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="200dp"
+    android:layout_marginHorizontal="6dp"
+    android:background="@drawable/bg_home_hero"
+    android:clipToOutline="true">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/avatarLeft"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_margin="14dp"
+        android:importantForAccessibility="no"
+        android:padding="1dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/hero_avatar_left"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/LanguageFlagShape"
+        app:strokeColor="@android:color/white"
+        app:strokeWidth="2dp" />
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/avatarRight"
+        android:layout_width="52dp"
+        android:layout_height="52dp"
+        android:layout_margin="14dp"
+        android:importantForAccessibility="no"
+        android:padding="1dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/hero_avatar_right"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/LanguageFlagShape"
+        app:strokeColor="@android:color/white"
+        app:strokeWidth="2dp" />
+
+    <ImageView
+        android:id="@+id/ivHeroPlay"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginTop="34dp"
+        android:background="@drawable/bg_home_hero_play"
+        android:importantForAccessibility="no"
+        android:padding="10dp"
+        android:src="@drawable/ic_d_play"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@android:color/white" />
+
+    <TextView
+        android:id="@+id/tvHeroTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="12dp"
+        android:letterSpacing="-0.02"
+        android:lineSpacingMultiplier="1.1"
+        android:textColor="@color/app_fg"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvHeroDesc"
+        app:layout_constraintEnd_toStartOf="@id/btnTryNow"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/avatarLeft"
+        app:layout_constraintVertical_bias="1"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="Bring Your Love to Life" />
+
+    <TextView
+        android:id="@+id/tvHeroDesc"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="16dp"
+        android:textColor="@color/app_text_secondary2"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/tvHeroTitle"
+        app:layout_constraintStart_toStartOf="@id/tvHeroTitle"
+        app:layout_constraintTop_toBottomOf="@id/tvHeroTitle"
+        tools:text="Create magical moments with AI." />
+
+    <TextView
+        android:id="@+id/btnTryNow"
+        android:layout_width="wrap_content"
+        android:layout_height="38dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="16dp"
+        android:background="@drawable/bg_purchase_pill"
+        android:gravity="center"
+        android:paddingHorizontal="18dp"
+        android:text="@string/home_try_now"
+        android:textColor="@color/app_color_on"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>
