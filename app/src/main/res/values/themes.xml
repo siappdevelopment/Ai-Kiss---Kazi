@@ -6,4 +6,24 @@
     </style>
 
     <style name="Theme.KissHugVideo" parent="Base.Theme.KissHugVideo" />
+
+    <!-- Slide transition for onboarding: forward and back, opaque windows (no fade / no black gap) -->
+    <style name="Animation.KissHugVideo.Slide" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:activityOpenExitAnimation">@anim/slide_out_left</item>
+        <item name="android:activityCloseEnterAnimation">@anim/slide_in_left</item>
+        <item name="android:activityCloseExitAnimation">@anim/slide_out_right</item>
+    </style>
+
+    <!-- Intro screens: explicit light window background so no dark frame shows before the layout draws -->
+    <style name="Theme.KissHugVideo.Intro" parent="Theme.KissHugVideo">
+        <item name="android:windowBackground">@color/white</item>
+        <item name="android:windowAnimationStyle">@style/Animation.KissHugVideo.Slide</item>
+    </style>
+
+    <!-- Purchase screen is dark: black window background avoids a white flash while it opens -->
+    <style name="Theme.KissHugVideo.Purchase" parent="Theme.KissHugVideo">
+        <item name="android:windowBackground">@color/black</item>
+        <item name="android:windowAnimationStyle">@style/Animation.KissHugVideo.Slide</item>
+    </style>
 </resources>

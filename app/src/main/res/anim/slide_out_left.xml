@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Forward: old screen moves left a little (parallax) and stays opaque under the incoming one -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
     android:interpolator="@android:interpolator/decelerate_cubic">
     <translate
-        android:duration="320"
+        android:duration="300"
         android:fromXDelta="0"
-        android:toXDelta="-25%p" />
-    <alpha
-        android:duration="320"
-        android:fromAlpha="1"
-        android:toAlpha="0" />
+        android:toXDelta="-30%p" />
 </set>

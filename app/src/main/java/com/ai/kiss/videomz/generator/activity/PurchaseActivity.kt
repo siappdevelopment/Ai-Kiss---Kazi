@@ -134,17 +134,17 @@ class PurchaseActivity : AppCompatActivity() {
     }
 
     private fun playEntrance() {
-        binding.topBar.alpha = 0f
-        binding.topBar.animate().alpha(1f).setDuration(400).start()
+        // Content stays visible while the screen slides in (no alpha 0 / long delays) so the
+        // page never looks blank during the transition.
         val parts = listOf(
             binding.tvTitle, binding.featuresContainer, binding.plansContainer,
             binding.tvAutoRenew, binding.btnContinue, binding.moreGroup
         )
         parts.forEachIndexed { i, v ->
-            v.alpha = 0f
-            v.translationY = dp(28).toFloat()
+            v.alpha = 0.4f
+            v.translationY = dp(20).toFloat()
             v.animate().alpha(1f).translationY(0f)
-                .setStartDelay(120L + i * 80L).setDuration(420).start()
+                .setStartDelay(i * 50L).setDuration(400).start()
         }
     }
 

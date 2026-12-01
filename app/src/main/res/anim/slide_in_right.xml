@@ -1,12 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Forward: new screen slides in from the right, fully opaque (no alpha, so no see-through gap) -->
 <set xmlns:android="http://schemas.android.com/apk/res/android"
     android:interpolator="@android:interpolator/decelerate_cubic">
     <translate
-        android:duration="320"
-        android:fromXDelta="25%p"
+        android:duration="300"
+        android:fromXDelta="100%p"
         android:toXDelta="0" />
-    <alpha
-        android:duration="320"
-        android:fromAlpha="0"
-        android:toAlpha="1" />
 </set>

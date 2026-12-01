@@ -9,7 +9,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.ActivityOptionsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.ai.kiss.videomz.generator.R
@@ -55,25 +54,23 @@ abstract class BaseIntroActivity : AppCompatActivity() {
         if (savedInstanceState == null) playEntrance()
     }
 
-    /** Goes to the next onboarding page with a slide transition (this page stays in the back stack). */
+    /**
+     * Goes to the next onboarding page. The slide animation (forward AND back) comes from the
+     * activity theme's windowAnimationStyle, so no per-call transition options are needed.
+     * This page stays in the back stack, so Back returns to it without re-creating anything.
+     */
     protected fun openNext(target: Class<out AppCompatActivity>) {
-        val options = ActivityOptionsCompat.makeCustomAnimation(
-            this, R.anim.slide_in_right, R.anim.slide_out_left
-        )
-        startActivity(Intent(this, target), options.toBundle())
+        startActivity(Intent(this, target))
     }
 
-    /** Marks onboarding as done and opens the purchase screen, clearing the intro pages. */
+    /**
+     * Marks onboarding as done and opens the purchase screen. No CLEAR_TASK here: that flag turns
+     * the change into a task-level transition (black gap). The intro pages are cleared when the
+     * purchase screen opens Main with CLEAR_TASK.
+     */
     protected fun finishOnboarding() {
         OnboardingRepo.markDone(this)
-        val options = ActivityOptionsCompat.makeCustomAnimation(
-            this, R.anim.slide_in_right, R.anim.slide_out_left
-        )
-        startActivity(
-            Intent(this, PurchaseActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
-            options.toBundle()
-        )
+        startActivity(Intent(this, PurchaseActivity::class.java))
     }
 
     private fun setupIndicators() {
@@ -108,17 +105,18 @@ abstract class BaseIntroActivity : AppCompatActivity() {
     }
 
     private fun playEntrance() {
+        // Content stays visible while the screen slides in (no alpha 0 / start delay), otherwise the
+        // page looks blank during the transition. Only scale / small shifts are animated.
         binding.ivIntro.apply {
-            alpha = 0f
-            scaleX = 0.92f
-            scaleY = 0.92f
-            animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(450).start()
+            scaleX = 0.94f
+            scaleY = 0.94f
+            animate().scaleX(1f).scaleY(1f).setDuration(450).start()
         }
         listOf(binding.tvTitle, binding.tvDescription, binding.bottomRow).forEachIndexed { i, v ->
-            v.alpha = 0f
-            v.translationY = dp(24).toFloat()
+            v.alpha = 0.4f
+            v.translationY = dp(16).toFloat()
             v.animate().alpha(1f).translationY(0f)
-                .setStartDelay(150L + i * 90L).setDuration(380).start()
+                .setStartDelay(i * 60L).setDuration(380).start()
         }
     }
 
