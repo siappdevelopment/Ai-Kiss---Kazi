@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- One "check + text" benefit line on the purchase screen -->
+    <style name="PurchaseFeature">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:drawableStart">@drawable/ic_check_circle</item>
+        <item name="android:drawablePadding">10dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/purchase_text_feature</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

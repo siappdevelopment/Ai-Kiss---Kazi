@@ -63,14 +63,14 @@ abstract class BaseIntroActivity : AppCompatActivity() {
         startActivity(Intent(this, target), options.toBundle())
     }
 
-    /** Marks onboarding as done and opens the main screen, clearing the intro pages. */
+    /** Marks onboarding as done and opens the purchase screen, clearing the intro pages. */
     protected fun finishOnboarding() {
         OnboardingRepo.markDone(this)
         val options = ActivityOptionsCompat.makeCustomAnimation(
             this, R.anim.slide_in_right, R.anim.slide_out_left
         )
         startActivity(
-            Intent(this, MainActivity::class.java)
+            Intent(this, PurchaseActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
             options.toBundle()
         )

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder background. Replace with drawable-nodpi/purchase_bg.jpg (the couple photo) and delete this file. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="360dp"
+    android:height="640dp"
+    android:viewportWidth="360"
+    android:viewportHeight="640">
+    <path android:pathData="M0,0 H360 V640 H0 z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="360"
+                android:endY="640"
+                android:startColor="#FF3A1B3F"
+                android:startX="0"
+                android:startY="0"
+                android:endColor="@color/app_color" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#33FFFFFF"
+        android:pathData="M180,330 C80,250 30,190 30,130 C30,85 65,55 105,55 C140,55 168,72 180,102 C192,72 220,55 255,55 C295,55 330,85 330,130 C330,190 280,250 180,330 z" />
+    <path
+        android:fillColor="#22FFFFFF"
+        android:pathData="M290,250 C250,218 230,194 230,170 C230,152 244,140 260,140 C274,140 285,147 290,159 C295,147 306,140 320,140 C336,140 350,152 350,170 C350,194 330,218 290,250 z" />
+</vector>

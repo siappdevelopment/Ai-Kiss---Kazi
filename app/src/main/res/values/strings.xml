@@ -16,4 +16,25 @@
     <string name="intro_two_desc">Turn your photos into creative, eye-catching moments with a single tap</string>
     <string name="intro_three_title">Create &amp; Share</string>
     <string name="intro_three_desc">Make romantic kiss and hug videos in seconds and share them with the people you love</string>
+    <string name="purchase_title">Enjoy Without Limits</string>
+    <string name="purchase_feature_1">Advanced AI video</string>
+    <string name="purchase_feature_2">Unlock all templates</string>
+    <string name="purchase_feature_3">Get 700 credits</string>
+    <string name="purchase_plan_monthly">Monthly PRO</string>
+    <string name="purchase_plan_yearly">Yearly PRO</string>
+    <string name="purchase_plan_weekly">Weekly PRO</string>
+    <string name="purchase_auto_renew">Auto-renewable, cancel anytime</string>
+    <string name="purchase_continue">Continue</string>
+    <string name="purchase_or">OR</string>
+    <string name="purchase_credit_packs">One-time credit packs</string>
+    <string name="purchase_credit_packs_sub">No subscription — pay once, credits never expire.</string>
+    <string name="purchase_credits_format">%1$d Credits</string>
+    <string name="purchase_buy">Buy</string>
+    <string name="purchase_restore">Restore</string>
+    <string name="purchase_close">Close</string>
+    <string name="purchase_user_agreement">User Agreement</string>
+    <string name="purchase_privacy">Privacy Policy</string>
+    <string name="purchase_nothing_to_restore">No purchases to restore</string>
+    <string name="purchase_link_unavailable">Link not available yet</string>
+    <string name="purchase_billing_soon">Billing is not connected yet (%1$s)</string>
 </resources>
