@@ -11,8 +11,8 @@ import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityHomeBinding
-import com.ai.kiss.videomz.generator.fragment.ComingSoonFragment
 import com.ai.kiss.videomz.generator.fragment.HomeFragment
+import com.ai.kiss.videomz.generator.fragment.MyWorkFragment
 import com.ai.kiss.videomz.generator.fragment.SettingFragment
 
 /**
@@ -73,7 +73,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun createFragment(tab: String): Fragment = when (tab) {
-        TAB_GALLERY -> ComingSoonFragment.newInstance(R.string.home_nav_gallery)
+        TAB_GALLERY -> MyWorkFragment()
         TAB_SETTINGS -> SettingFragment()
         else -> HomeFragment()
     }

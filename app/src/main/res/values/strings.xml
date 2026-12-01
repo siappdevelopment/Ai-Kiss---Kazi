@@ -69,4 +69,8 @@
     <string name="setting_cancel">Cancel</string>
     <string name="setting_redeem_empty">Please enter a code</string>
     <string name="setting_redeem_unavailable">Code redemption isn\'t available yet</string>
+    <string name="my_works_title">My Works</string>
+    <string name="my_works_saved_info">- CONTENT SAVED FOR 7 DAYS -</string>
+    <string name="my_works_empty">No works yet, create one!</string>
+    <string name="my_works_error">Couldn\'t load your works. Please try again.</string>
 </resources>
