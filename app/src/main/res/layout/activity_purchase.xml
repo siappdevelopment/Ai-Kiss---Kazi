@@ -97,7 +97,6 @@
                 android:background="@drawable/bg_purchase_pill"
                 android:drawableEnd="@drawable/ic_arrow_right"
                 android:drawablePadding="8dp"
-                android:foreground="?attr/selectableItemBackground"
                 android:gravity="center"
                 android:paddingHorizontal="40dp"
                 android:text="@string/purchase_continue"
