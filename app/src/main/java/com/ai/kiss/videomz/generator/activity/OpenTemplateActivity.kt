@@ -17,6 +17,7 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityOpenTemplateBinding
 import com.ai.kiss.videomz.generator.databinding.ViewPhotoSlotBinding
 import com.ai.kiss.videomz.generator.model.Template
+import com.ai.kiss.videomz.generator.view.ConfirmSheet
 import com.ai.kiss.videomz.generator.viewmodel.OpenTemplateViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -228,16 +229,20 @@ class OpenTemplateActivity : AppCompatActivity() {
             renderConsent()
             renderCta()
         } else {
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.tpl_consent_title)
-                .setMessage(R.string.tpl_consent_body)
-                .setPositiveButton(R.string.tpl_i_confirm) { _, _ ->
+            // Same behaviour as before (confirm = consent given, cancel = nothing); new bottom-sheet look
+            ConfirmSheet.show(
+                context = this,
+                icon = R.drawable.ic_d_shield,
+                title = R.string.tpl_consent_title,
+                message = R.string.tpl_consent_body,
+                primary = R.string.tpl_i_confirm,
+                onPrimary = {
                     viewModel.consent = true
                     renderConsent()
                     renderCta()
-                }
-                .setNegativeButton(R.string.setting_cancel, null)
-                .show()
+                },
+                secondary = R.string.setting_cancel
+            )
         }
     }
 
