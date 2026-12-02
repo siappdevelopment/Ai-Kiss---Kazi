@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
@@ -63,7 +64,9 @@ class HomeFragment : Fragment() {
             onTryNow = { showComingSoon() },
             onQuickAction = { showComingSoon() },
             onSeeAll = { showComingSoon() },
-            onTemplate = { _, _ -> showComingSoon() }
+            onTemplate = { _, template ->
+                startActivity(OpenTemplateActivity.newIntent(requireContext(), template))
+            }
         )
         binding.rvHome.layoutManager = LinearLayoutManager(requireContext())
         binding.rvHome.adapter = adapter

@@ -11,7 +11,11 @@ data class Template(
     /** Shows the PRO badge on the card. */
     val isPro: Boolean = false,
     /** Shows the play badge on the card. */
-    val isVideo: Boolean = false
+    val isVideo: Boolean = false,
+    /** Real preview image (drawable) when the design has one for this template; 0 = use the placeholder. */
+    @DrawableRes val thumbRes: Int = 0,
+    /** The template needs two photos (couple) instead of one. */
+    val twoPhotos: Boolean = false
 )
 
 /** A named group of templates shown as one horizontal row. */

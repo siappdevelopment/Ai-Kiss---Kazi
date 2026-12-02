@@ -27,30 +27,48 @@ object HomeRepo {
 
     /** Blocking call: run it on a background thread. */
     fun loadCategories(): List<TemplateCategory> = listOf(
-        category("kissing_videos", "Kissing Videos", video = true,
+        category("kissing_videos", "Kissing Videos", video = true, two = true,
             "French Kiss", "Sweet Kiss", "Hug", "Forehead Kiss", "Cheek Kiss", "Sunset Kiss"),
-        category("romantic_moments", "Romantic Moments", video = true,
+        category("romantic_moments", "Romantic Moments", video = true, two = true,
             "Ride", "Soak", "Elevate", "Romantic Date", "Sunset Together", "Wedding Moments"),
-        category("clothes_changer", "Clothes Changer", video = false,
+        category("clothes_changer", "Clothes Changer", video = false, two = false,
             "Casual Style", "Formal Look", "Party Outfit", "Wedding Look", "Street Fashion", "Luxury Style"),
-        category("dance", "Dance", video = true,
+        category("dance", "Dance", video = true, two = false,
             "Shake", "Twist", "Sway", "Freestyle", "Couple Dance", "Slow Dance"),
-        category("hairstyle", "Hairstyle Transformations", video = false,
+        category("hairstyle", "Hairstyle Transformations", video = false, two = false,
             "Fluffy", "Bangs", "Curly Hair", "Long Hair", "Short Hair", "Wavy Hair"),
-        category("creative_styles", "Creative Styles", video = false,
+        category("creative_styles", "Creative Styles", video = false, two = false,
             "Storybook Illustration", "Toonix", "Figure", "Anime", "Comic Art", "Cinematic Portrait"),
-        category("kiss_me", "Kiss Me", video = true,
+        category("kiss_me", "Kiss Me", video = true, two = true,
             "Kiss Me", "Cheek Kiss", "Romantic Surprise"),
-        category("animate_photos", "AI Animate Photos", video = true,
+        category("animate_photos", "AI Animate Photos", video = true, two = false,
             "Live Photo", "Old Memories", "Smile Animation", "Moving Portrait")
     )
 
+    /** Template images that exist in the design (the others keep the placeholder). */
+    private val THUMBS = mapOf(
+        "French Kiss" to R.drawable.tpl_french_kiss, "Sweet Kiss" to R.drawable.tpl_sweet_kiss,
+        "Hug" to R.drawable.tpl_hug, "Cheek Kiss" to R.drawable.tpl_kissme,
+        "Ride" to R.drawable.tpl_ride, "Soak" to R.drawable.tpl_soak, "Elevate" to R.drawable.tpl_elevate,
+        "Casual Style" to R.drawable.tpl_casual, "Formal Look" to R.drawable.tpl_formal,
+        "Street Fashion" to R.drawable.tpl_party, "Shake" to R.drawable.tpl_shake,
+        "Twist" to R.drawable.tpl_twist, "Sway" to R.drawable.tpl_sway, "Fluffy" to R.drawable.tpl_fluffy,
+        "Bangs" to R.drawable.tpl_bangs, "Storybook Illustration" to R.drawable.tpl_ghibli,
+        "Toonix" to R.drawable.tpl_toonix, "Figure" to R.drawable.tpl_figure,
+        "Kiss Me" to R.drawable.tpl_kissme, "Live Photo" to R.drawable.tpl_livephoto
+    )
+
     /** Every third template of a category is PRO, like in the design. */
-    private fun category(id: String, title: String, video: Boolean, vararg names: String) = TemplateCategory(
+    private fun category(
+        id: String, title: String, video: Boolean, two: Boolean = false, vararg names: String
+    ) = TemplateCategory(
         id = id,
         title = title,
         templates = names.mapIndexed { index, name ->
-            Template(id = "${id}_$index", name = name, isPro = index % 3 == 2, isVideo = video)
+            Template(
+                id = "${id}_$index", name = name, isPro = index % 3 == 2, isVideo = video,
+                thumbRes = THUMBS[name] ?: 0, twoPhotos = two
+            )
         }
     )
 }

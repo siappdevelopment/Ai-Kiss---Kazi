@@ -37,6 +37,9 @@
             android:theme="@style/Theme.KissHugVideo.Intro"
             android:exported="false" />
         <activity
+            android:name=".activity.OpenTemplateActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.PurchaseActivity"
             android:theme="@style/Theme.KissHugVideo.Purchase"
             android:exported="false" />

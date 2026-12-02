@@ -1,0 +1,484 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Template detail, exactly as the design: top bar (8 12), scrolling content (4 12 16, gap 16), bottom CTA bar (10 12 16) -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/templateRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/app_bg"
+    tools:context=".activity.OpenTemplateActivity">
+
+    <!-- Top bar: back 44 circle, title 19sp 700, credits chip 36 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/topBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_card"
+            android:contentDescription="@string/language_back"
+            android:padding="12dp"
+            android:src="@drawable/ic_d_back"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/app_fg" />
+
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="8dp"
+            android:ellipsize="end"
+            android:letterSpacing="-0.01"
+            android:maxLines="1"
+            android:textColor="@color/app_fg"
+            android:textSize="19sp"
+            android:textStyle="bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/btnCredits"
+            app:layout_constraintStart_toEndOf="@id/btnBack"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="French Kiss" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/btnCredits"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_home_chip_large"
+            android:paddingStart="8dp"
+            android:paddingEnd="12dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivCoin"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_coin"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/app_text_secondary2" />
+
+            <TextView
+                android:id="@+id/tvCredits"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textColor="@color/app_fg"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/ivCoin"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="0" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:fillViewport="true"
+        android:overScrollMode="never"
+        android:scrollbars="none"
+        app:layout_constraintBottom_toTopOf="@id/ctaBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/topBar">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="16dp">
+
+            <!-- Preview card: 230 high, radius 20, bottom fade, play 52, progress line + "Preview" -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivPreview"
+                android:layout_width="0dp"
+                android:layout_height="230dp"
+                android:background="@color/app_card"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:shapeAppearanceOverlay="@style/PreviewShape" />
+
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guidePreviewFade"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                app:layout_constraintGuide_begin="104dp" />
+
+            <View
+                android:id="@+id/previewFade"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/bg_preview_fade"
+                app:layout_constraintBottom_toBottomOf="@id/ivPreview"
+                app:layout_constraintEnd_toEndOf="@id/ivPreview"
+                app:layout_constraintStart_toStartOf="@id/ivPreview"
+                app:layout_constraintTop_toTopOf="@id/guidePreviewFade" />
+
+            <ImageView
+                android:id="@+id/btnPlay"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_hero_play_overlay"
+                android:contentDescription="@string/tpl_preview"
+                android:padding="15dp"
+                android:src="@drawable/ic_d_play"
+                app:layout_constraintBottom_toBottomOf="@id/ivPreview"
+                app:layout_constraintEnd_toEndOf="@id/ivPreview"
+                app:layout_constraintStart_toStartOf="@id/ivPreview"
+                app:layout_constraintTop_toTopOf="@id/ivPreview"
+                app:tint="@android:color/white" />
+
+            <TextView
+                android:id="@+id/tvPreviewLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="14dp"
+                android:layout_marginBottom="12dp"
+                android:text="@string/tpl_preview"
+                android:textColor="@color/app_text_secondary2"
+                android:textSize="11sp"
+                app:layout_constraintBottom_toBottomOf="@id/ivPreview"
+                app:layout_constraintEnd_toEndOf="@id/ivPreview" />
+
+            <com.google.android.material.progressindicator.LinearProgressIndicator
+                android:id="@+id/previewProgress"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="8dp"
+                android:max="100"
+                android:progress="0"
+                app:indicatorColor="@color/app_color"
+                app:layout_constraintBottom_toBottomOf="@id/tvPreviewLabel"
+                app:layout_constraintEnd_toStartOf="@id/tvPreviewLabel"
+                app:layout_constraintStart_toStartOf="@id/ivPreview"
+                app:layout_constraintTop_toTopOf="@id/tvPreviewLabel"
+                app:trackColor="@color/preview_track"
+                app:trackCornerRadius="2dp"
+                app:trackThickness="3dp" />
+
+            <!-- Flow: photo -> photo -> result, 44 x 56 (radius 10), gap 10, caption 11sp -->
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivPhotoA"
+                android:layout_width="44dp"
+                android:layout_height="56dp"
+                android:layout_marginTop="12dp"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/hero_avatar_left"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivPreview"
+                app:shapeAppearanceOverlay="@style/FlowThumbShape" />
+
+            <ImageView
+                android:id="@+id/ivArrowOne"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="10dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_arrow"
+                app:layout_constraintBottom_toBottomOf="@id/ivPhotoA"
+                app:layout_constraintStart_toEndOf="@id/ivPhotoA"
+                app:layout_constraintTop_toTopOf="@id/ivPhotoA"
+                app:tint="@color/app_text_secondary" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivPhotoB"
+                android:layout_width="44dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                android:src="@drawable/hero_avatar_right"
+                app:layout_constraintBottom_toBottomOf="@id/ivPhotoA"
+                app:layout_constraintStart_toEndOf="@id/ivArrowOne"
+                app:layout_constraintTop_toTopOf="@id/ivPhotoA"
+                app:shapeAppearanceOverlay="@style/FlowThumbShape" />
+
+            <ImageView
+                android:id="@+id/ivArrowTwo"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="10dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_arrow"
+                app:layout_constraintBottom_toBottomOf="@id/ivPhotoA"
+                app:layout_constraintStart_toEndOf="@id/ivPhotoB"
+                app:layout_constraintTop_toTopOf="@id/ivPhotoA"
+                app:tint="@color/app_text_secondary" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/ivPhotoC"
+                android:layout_width="44dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="@null"
+                android:scaleType="centerCrop"
+                app:layout_constraintBottom_toBottomOf="@id/ivPhotoA"
+                app:layout_constraintStart_toEndOf="@id/ivArrowTwo"
+                app:layout_constraintTop_toTopOf="@id/ivPhotoA"
+                app:shapeAppearanceOverlay="@style/FlowThumbShape" />
+
+            <TextView
+                android:id="@+id/tvFlowCaption"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:lineSpacingMultiplier="1.1"
+                android:text="@string/tpl_flow_caption"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="11sp"
+                app:layout_constraintBottom_toBottomOf="@id/ivPhotoA"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/ivPhotoC"
+                app:layout_constraintTop_toTopOf="@id/ivPhotoA" />
+
+            <TextView
+                android:id="@+id/tvHeadline"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:letterSpacing="-0.02"
+                android:text="@string/tpl_headline"
+                android:textColor="@color/app_fg"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivPhotoA" />
+
+            <TextView
+                android:id="@+id/tvDescription"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:lineSpacingMultiplier="1.1"
+                android:text="@string/tpl_description"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="14sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvHeadline" />
+
+            <!-- Your photos: head 15sp, slots grid (2 columns, gap 10), guidelines link -->
+            <TextView
+                android:id="@+id/tvSlotsHead"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/tpl_photos_head"
+                android:textColor="@color/app_fg"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvDescription" />
+
+            <include
+                android:id="@+id/slotA"
+                layout="@layout/view_photo_slot"
+                android:layout_width="0dp"
+                android:layout_height="170dp"
+                android:layout_marginTop="8dp"
+                app:layout_constraintEnd_toStartOf="@id/slotB"
+                app:layout_constraintHorizontal_chainStyle="spread"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvSlotsHead" />
+
+            <include
+                android:id="@+id/slotB"
+                layout="@layout/view_photo_slot"
+                android:layout_width="0dp"
+                android:layout_height="170dp"
+                android:layout_marginStart="10dp"
+                app:layout_constraintBottom_toBottomOf="@id/slotA"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintHorizontal_weight="1"
+                app:layout_constraintStart_toEndOf="@id/slotA"
+                app:layout_constraintTop_toTopOf="@id/slotA"
+                app:layout_goneMarginStart="0dp" />
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/btnGuidelines"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="32dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/slotA">
+
+                <ImageView
+                    android:id="@+id/ivInfo"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_info"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="@color/app_text_secondary2" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/tpl_guidelines"
+                    android:textColor="@color/app_text_secondary2"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/ivInfo"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- Consent: padding 12, radius 16, checkbox 22 (radius 7), text 12sp -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/consentCard"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_work_info_card16"
+                android:padding="12dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnGuidelines">
+
+                <ImageView
+                    android:id="@+id/ivConsent"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:background="@drawable/bg_checkbox"
+                    android:importantForAccessibility="no"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_d_check"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="@color/app_color_on" />
+
+                <TextView
+                    android:id="@+id/tvConsent"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:lineSpacingMultiplier="1.1"
+                    android:text="@string/tpl_consent"
+                    android:textColor="@color/app_text_secondary2"
+                    android:textSize="12sp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/ivConsent"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+
+    <!-- Bottom CTA bar: padding 10 12 16, button 54 high, radius 27 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/ctaBar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/app_bg"
+        android:paddingStart="12dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="16dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/btnGenerate"
+            android:layout_width="0dp"
+            android:layout_height="54dp"
+            android:background="@drawable/bg_cta_button"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivSparkles"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_sparkles"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/tvGenerate"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/cta_content" />
+
+            <TextView
+                android:id="@+id/tvGenerate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:duplicateParentState="true"
+                android:textColor="@color/cta_content"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/ivCostCoin"
+                app:layout_constraintStart_toEndOf="@id/ivSparkles"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="Generate Video" />
+
+            <ImageView
+                android:id="@+id/ivCostCoin"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:layout_marginStart="10dp"
+                android:alpha="0.9"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_coin"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/tvCost"
+                app:layout_constraintStart_toEndOf="@id/tvGenerate"
+                app:layout_constraintTop_toTopOf="parent"
+                app:tint="@color/cta_content" />
+
+            <TextView
+                android:id="@+id/tvCost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:alpha="0.9"
+                android:duplicateParentState="true"
+                android:textColor="@color/cta_content"
+                android:textSize="14sp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/ivCostCoin"
+                app:layout_constraintTop_toTopOf="parent"
+                tools:text="30" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

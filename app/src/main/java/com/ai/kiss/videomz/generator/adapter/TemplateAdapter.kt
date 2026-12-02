@@ -27,7 +27,10 @@ class TemplateAdapter(
             b.tvPro.visibility = if (template.isPro) View.VISIBLE else View.GONE
             b.ivPlay.visibility = if (template.isVideo) View.VISIBLE else View.GONE
             // Placeholder artwork until real thumbnails are loaded (3 variants so rows are not identical)
-            b.ivThumb.setImageResource(PLACEHOLDERS[abs(template.id.hashCode()) % PLACEHOLDERS.size])
+            b.ivThumb.setImageResource(
+                if (template.thumbRes != 0) template.thumbRes
+                else PLACEHOLDERS[abs(template.id.hashCode()) % PLACEHOLDERS.size]
+            )
             b.root.setOnClickListener { onClick(template) }
         }
     }
