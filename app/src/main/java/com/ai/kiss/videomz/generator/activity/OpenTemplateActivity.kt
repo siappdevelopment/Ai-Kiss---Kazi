@@ -130,6 +130,33 @@ class OpenTemplateActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Fills the slot like centerCrop but keeps the TOP of the photo, so portrait photos do not lose
+     * the head (centerCrop trims equally from the top and the bottom). Re-applied when the size changes.
+     */
+    private fun applyTopCrop(view: android.widget.ImageView) {
+        view.scaleType = android.widget.ImageView.ScaleType.MATRIX
+        val update = {
+            val drawable = view.drawable
+            val vw = view.width - view.paddingLeft - view.paddingRight
+            val vh = view.height - view.paddingTop - view.paddingBottom
+            if (drawable != null && vw > 0 && vh > 0 &&
+                drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0
+            ) {
+                val scale = maxOf(vw / drawable.intrinsicWidth.toFloat(), vh / drawable.intrinsicHeight.toFloat())
+                view.imageMatrix = android.graphics.Matrix().apply {
+                    setScale(scale, scale)
+                    postTranslate((vw - drawable.intrinsicWidth * scale) / 2f, 0f)
+                }
+            }
+        }
+        update()
+        if (view.getTag(R.id.ivPhoto) == null) {
+            view.setTag(R.id.ivPhoto, true)
+            view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> update() }
+        }
+    }
+
     private fun pick(index: Int) {
         viewModel.pendingSlot = index
         pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
@@ -145,7 +172,12 @@ class OpenTemplateActivity : AppCompatActivity() {
         val filled = uri != null
         slot.root.isSelected = filled
         slot.ivPhoto.visibility = if (filled) View.VISIBLE else View.GONE
-        if (filled) slot.ivPhoto.setImageURI(uri) else slot.ivPhoto.setImageDrawable(null)
+        if (filled) {
+            slot.ivPhoto.setImageURI(uri)
+            applyTopCrop(slot.ivPhoto)
+        } else {
+            slot.ivPhoto.setImageDrawable(null)
+        }
         val emptyState = if (filled) View.GONE else View.VISIBLE
         slot.ivPlus.visibility = emptyState
         slot.tvLabel.visibility = emptyState
