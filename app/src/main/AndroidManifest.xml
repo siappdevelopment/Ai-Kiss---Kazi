@@ -40,6 +40,9 @@
             android:name=".activity.OpenTemplateActivity"
             android:exported="false" />
         <activity
+            android:name=".activity.TempCategoryActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.PurchaseActivity"
             android:theme="@style/Theme.KissHugVideo.Purchase"
             android:exported="false" />

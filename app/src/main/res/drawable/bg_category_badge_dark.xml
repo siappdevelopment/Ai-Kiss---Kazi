@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FREE badge on an image (image overlay: same translucent black in light and dark) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="#8C000000" />
+    <corners android:radius="9dp" />
+</shape>

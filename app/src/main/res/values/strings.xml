@@ -161,4 +161,12 @@
     <string name="intro_original">Original</string>
     <string name="intro_t3_selected">Clothes Changer: photo selected</string>
     <string name="intro_t3_done">Outfit changed</string>
+    <string name="category_search_hint">Search templates</string>
+    <string name="category_filter_all">All</string>
+    <string name="category_filter_popular">Popular</string>
+    <string name="category_filter_new">New</string>
+    <string name="category_filter_free">Free</string>
+    <string name="category_filter_pro">Pro</string>
+    <string name="category_badge_free">FREE</string>
+    <string name="category_badge_new">NEW</string>
 </resources>

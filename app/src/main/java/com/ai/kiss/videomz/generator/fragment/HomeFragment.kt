@@ -16,6 +16,7 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
+import com.ai.kiss.videomz.generator.activity.TempCategoryActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
 import com.ai.kiss.videomz.generator.model.HomeUiState
@@ -64,7 +65,9 @@ class HomeFragment : Fragment() {
             onPremium = { openPurchase() },
             onTryNow = { showComingSoon() },
             onQuickAction = { showComingSoon() },
-            onSeeAll = { showComingSoon() },
+            onSeeAll = { category ->
+                startActivity(TempCategoryActivity.newIntent(requireContext(), category.id))
+            },
             onTemplate = { _, template ->
                 startActivity(OpenTemplateActivity.newIntent(requireContext(), template))
             }

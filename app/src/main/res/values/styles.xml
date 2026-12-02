@@ -32,6 +32,12 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- Category grid card corners (radius 20) -->
+    <style name="CategoryCardShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">20dp</item>
+    </style>
+
     <!-- Template card corners (radius 18) -->
     <style name="TemplateCardShape">
         <item name="cornerFamily">rounded</item>
