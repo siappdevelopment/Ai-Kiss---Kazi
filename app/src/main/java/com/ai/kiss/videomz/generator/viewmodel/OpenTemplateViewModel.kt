@@ -14,7 +14,10 @@ class OpenTemplateViewModel : ViewModel() {
     var previewProgress = 0
     var previewPlaying = false
 
-    /** Slot (0 = first, 1 = second) waiting for the photo picker's result. */
+    /** File the camera is currently writing to (kept across rotation while the camera app is open). */
+    var cameraUri: Uri? = null
+
+    /** Slot (0 = first, 1 = second) waiting for the photo picker's / camera's result. */
     var pendingSlot = -1
 
     /** TODO: replace with the real credit balance once billing exists. */

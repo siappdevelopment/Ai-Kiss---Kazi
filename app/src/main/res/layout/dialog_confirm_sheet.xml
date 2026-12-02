@@ -63,6 +63,19 @@
         app:layout_constraintTop_toBottomOf="@id/ivIcon"
         tools:text="Only upload photos of adults who have given permission." />
 
+    <!-- Optional option rows (e.g. photo source): 10 below the message, 6 apart. Filled in code. -->
+    <LinearLayout
+        android:id="@+id/optionsContainer"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:orientation="vertical"
+        android:showDividers="middle"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvMessage" />
+
     <TextView
         android:id="@+id/btnPrimary"
         android:layout_width="0dp"
@@ -75,7 +88,8 @@
         android:textStyle="bold"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvMessage"
+        app:layout_constraintTop_toBottomOf="@id/optionsContainer"
+        app:layout_goneMarginTop="16dp"
         tools:text="I Confirm" />
 
     <TextView
@@ -91,6 +105,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/btnPrimary"
+        app:layout_goneMarginTop="16dp"
         tools:text="Cancel" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

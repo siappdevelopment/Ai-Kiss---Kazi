@@ -127,4 +127,9 @@
     <string name="tpl_no_credits_body">This needs %1$d credits and you have %2$d.</string>
     <string name="tpl_get_credits">Get Credits</string>
     <string name="tpl_upgrade_pro">Upgrade to Pro</string>
+    <string name="tpl_source_title">Select Photo Source</string>
+    <string name="tpl_source_body">Use the system Photo Picker. Only the photos you choose are shared with Kiss AI.</string>
+    <string name="tpl_choose_picker">Choose from Photo Picker</string>
+    <string name="tpl_take_photo">Take a photo</string>
+    <string name="tpl_no_camera">No camera app available</string>
 </resources>

@@ -2,16 +2,26 @@ package com.ai.kiss.videomz.generator.view
 
 import android.content.Context
 import android.graphics.Color
+import android.view.LayoutInflater
+import android.view.View
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.ai.kiss.videomz.generator.databinding.DialogConfirmSheetBinding
+import com.ai.kiss.videomz.generator.databinding.ItemSheetOptionBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 
+/** One tappable row of a sheet (icon + label). */
+data class SheetOption(
+    @DrawableRes val icon: Int,
+    @StringRes val label: Int,
+    val onClick: () -> Unit
+)
+
 /**
- * The design's confirm dialog: a bottom sheet with a handle, an icon + title, a message and a
- * primary and secondary button. Reusable for the other design dialogs (credits, guidelines ...).
+ * The design's bottom sheet: handle, icon + title, message, optional option rows, an optional
+ * primary button and a secondary (cancel) button. Used for the consent and photo-source dialogs.
  */
 object ConfirmSheet {
 
@@ -20,22 +30,49 @@ object ConfirmSheet {
         @DrawableRes icon: Int,
         @StringRes title: Int,
         @StringRes message: Int,
-        @StringRes primary: Int,
-        onPrimary: () -> Unit,
-        @StringRes secondary: Int
+        @StringRes primary: Int? = null,
+        onPrimary: () -> Unit = {},
+        @StringRes secondary: Int,
+        options: List<SheetOption> = emptyList(),
+        onDismiss: (() -> Unit)? = null
     ): BottomSheetDialog {
         val dialog = BottomSheetDialog(context)
-        val b = DialogConfirmSheetBinding.inflate(android.view.LayoutInflater.from(context))
+        val inflater = LayoutInflater.from(context)
+        val b = DialogConfirmSheetBinding.inflate(inflater)
         b.ivIcon.setImageResource(icon)
         b.tvTitle.setText(title)
         b.tvMessage.setText(message)
-        b.btnPrimary.setText(primary)
         b.btnSecondary.setText(secondary)
-        b.btnPrimary.setOnClickListener {
-            dialog.dismiss()
-            onPrimary()
-        }
         b.btnSecondary.setOnClickListener { dialog.dismiss() }
+
+        // Primary button is optional (the photo-source sheet only has options + cancel)
+        if (primary == null) {
+            b.btnPrimary.visibility = View.GONE
+        } else {
+            b.btnPrimary.setText(primary)
+            b.btnPrimary.setOnClickListener {
+                dialog.dismiss()
+                onPrimary()
+            }
+        }
+
+        // Option rows: 6dp apart
+        if (options.isNotEmpty()) {
+            b.optionsContainer.visibility = View.VISIBLE
+            val gap = (6 * context.resources.displayMetrics.density).toInt()
+            options.forEachIndexed { index, option ->
+                val row = ItemSheetOptionBinding.inflate(inflater, b.optionsContainer, false)
+                row.ivIcon.setImageResource(option.icon)
+                row.tvLabel.setText(option.label)
+                row.root.setOnClickListener {
+                    dialog.dismiss()
+                    option.onClick()
+                }
+                (row.root.layoutParams as android.widget.LinearLayout.LayoutParams).topMargin =
+                    if (index == 0) 0 else gap
+                b.optionsContainer.addView(row.root)
+            }
+        }
 
         dialog.setContentView(b.root)
         // The layout draws the rounded sheet itself; dim the screen like the design (65% black)
@@ -44,6 +81,7 @@ object ConfirmSheet {
         dialog.window?.setDimAmount(0.65f)
         dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
+        onDismiss?.let { callback -> dialog.setOnDismissListener { callback() } }
         dialog.show()
         return dialog
     }

@@ -18,6 +18,7 @@ import com.ai.kiss.videomz.generator.databinding.ActivityOpenTemplateBinding
 import com.ai.kiss.videomz.generator.databinding.ViewPhotoSlotBinding
 import com.ai.kiss.videomz.generator.model.Template
 import com.ai.kiss.videomz.generator.view.ConfirmSheet
+import com.ai.kiss.videomz.generator.view.SheetOption
 import com.ai.kiss.videomz.generator.viewmodel.OpenTemplateViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -37,6 +38,18 @@ class OpenTemplateActivity : AppCompatActivity() {
         val slot = viewModel.pendingSlot
         viewModel.pendingSlot = -1
         if (uri != null && slot >= 0) {
+            viewModel.setPhoto(slot, uri)
+            renderSlots()
+            renderCta()
+        }
+    }
+
+    private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
+        val slot = viewModel.pendingSlot
+        val uri = viewModel.cameraUri
+        viewModel.pendingSlot = -1
+        viewModel.cameraUri = null
+        if (saved && uri != null && slot >= 0) {
             viewModel.setPhoto(slot, uri)
             renderSlots()
             renderCta()
@@ -158,9 +171,36 @@ class OpenTemplateActivity : AppCompatActivity() {
         }
     }
 
+    /** Tapping a slot (or Replace) first asks where the photo comes from, for exactly that slot. */
     private fun pick(index: Int) {
         viewModel.pendingSlot = index
-        pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        ConfirmSheet.show(
+            context = this,
+            icon = R.drawable.ic_d_image,
+            title = R.string.tpl_source_title,
+            message = R.string.tpl_source_body,
+            secondary = R.string.setting_cancel,
+            options = listOf(
+                SheetOption(R.drawable.ic_d_image, R.string.tpl_choose_picker) {
+                    pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                },
+                SheetOption(R.drawable.ic_d_camera, R.string.tpl_take_photo) { launchCamera() }
+            )
+        )
+    }
+
+    private fun launchCamera() {
+        try {
+            val folder = java.io.File(cacheDir, "captures").apply { mkdirs() }
+            val file = java.io.File.createTempFile("capture_", ".jpg", folder)
+            val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
+            viewModel.cameraUri = uri
+            takePhoto.launch(uri)
+        } catch (e: android.content.ActivityNotFoundException) {
+            Toast.makeText(this, R.string.tpl_no_camera, Toast.LENGTH_SHORT).show()
+        } catch (e: java.io.IOException) {
+            Toast.makeText(this, R.string.tpl_no_camera, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun renderSlots() {
