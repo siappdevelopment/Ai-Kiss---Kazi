@@ -1,58 +1,67 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Credit pack row (design): 70dp, radius 18, selected = selection fill + accent border -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    android:background="@drawable/bg_credit_pack"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:padding="14dp">
+    android:layout_height="70dp"
+    android:background="@drawable/bg_premium_plan"
+    android:clickable="true"
+    android:focusable="true"
+    android:paddingHorizontal="16dp">
 
     <ImageView
-        android:layout_width="42dp"
-        android:layout_height="42dp"
+        android:id="@+id/ivPackIcon"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_credit_icon"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_star_circle" />
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tvCredits"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/app_fg"
-            android:textSize="17sp"
-            android:textStyle="bold"
-            tools:text="100 Credits" />
-
-        <TextView
-            android:id="@+id/tvPackPrice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:textColor="@color/app_color"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:text="₹1,700.00" />
-    </LinearLayout>
+        android:padding="10dp"
+        android:src="@drawable/ic_d_coin"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@color/app_text_secondary2" />
 
     <TextView
-        android:id="@+id/btnBuy"
-        android:layout_width="wrap_content"
-        android:layout_height="40dp"
-        android:background="@drawable/bg_purchase_pill"
-        android:gravity="center"
-        android:minWidth="76dp"
-        android:paddingHorizontal="20dp"
-        android:text="@string/purchase_buy"
-        android:textColor="@color/app_color_on"
-        android:textSize="15sp"
-        android:textStyle="bold" />
+        android:id="@+id/tvCredits"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="11dp"
+        android:layout_marginEnd="8dp"
+        android:textColor="@color/app_fg"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvVideos"
+        app:layout_constraintEnd_toStartOf="@id/tvPackPrice"
+        app:layout_constraintStart_toEndOf="@id/ivPackIcon"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="100 credits" />
 
-</LinearLayout>
+    <TextView
+        android:id="@+id/tvVideos"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/app_text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="@id/tvCredits"
+        app:layout_constraintStart_toStartOf="@id/tvCredits"
+        app:layout_constraintTop_toBottomOf="@id/tvCredits"
+        tools:text="3 videos" />
+
+    <TextView
+        android:id="@+id/tvPackPrice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/app_fg"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:text="₹1,700.00" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

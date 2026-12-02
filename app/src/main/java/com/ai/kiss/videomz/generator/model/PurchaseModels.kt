@@ -20,9 +20,16 @@ data class PurchasePlan(
     val bestValue: Boolean = false
 )
 
-/** A one-time credit pack row (kept for the future Credits screen). */
+/** A one-time credit pack row of the Credits screen. */
 data class CreditPack(
     val id: String,
     val credits: Int,
     val price: String
-)
+) {
+    /** Videos this pack pays for (a video costs 30 credits). */
+    val videos: Int get() = credits / CREDITS_PER_VIDEO
+
+    companion object {
+        const val CREDITS_PER_VIDEO = 30
+    }
+}

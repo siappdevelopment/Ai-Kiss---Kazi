@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
+import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
 import com.ai.kiss.videomz.generator.model.HomeUiState
@@ -59,7 +60,7 @@ class HomeFragment : Fragment() {
         }
 
         val adapter = HomeAdapter(
-            onCredits = { openPurchase() },
+            onCredits = { openCredits() },
             onPremium = { openPurchase() },
             onTryNow = { showComingSoon() },
             onQuickAction = { showComingSoon() },
@@ -94,7 +95,16 @@ class HomeFragment : Fragment() {
         }
     }
 
-    /** Credits chip and the crown both open the purchase screen (it returns here when closed). */
+    /** The credits chip opens the Credits screen (it returns here when closed). */
+    private fun openCredits() {
+        startActivity(
+            Intent(requireContext(), PurchaseCreditActivity::class.java)
+                // A fast double tap must not stack two Credits screens
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        )
+    }
+
+    /** The crown opens the Premium screen (it returns here when closed). */
     private fun openPurchase() {
         startActivity(
             Intent(requireContext(), PurchaseActivity::class.java)

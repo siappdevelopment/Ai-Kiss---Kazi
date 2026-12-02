@@ -100,7 +100,10 @@ class OpenTemplateActivity : AppCompatActivity() {
         binding.btnBack.setOnClickListener { finish() }
         binding.btnCredits.setOnClickListener {
             startActivity(
-                Intent(this, PurchaseActivity::class.java).putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+                Intent(this, PurchaseCreditActivity::class.java)
+                    .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
+                    // A fast double tap must not stack two Credits screens
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             )
         }
         binding.btnPlay.setOnClickListener { togglePreview() }

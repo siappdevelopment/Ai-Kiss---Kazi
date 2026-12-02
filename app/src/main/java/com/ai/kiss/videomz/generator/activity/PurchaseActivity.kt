@@ -139,7 +139,7 @@ class PurchaseActivity : AppCompatActivity() {
             val plan = PurchaseRepo.plans.first { it.id == viewModel.selectedPlanId }
             startPurchase(getString(plan.nameRes))
         }
-        // The one-time credits list belongs to the Credits screen, which is not built yet
+        // The one-time credits list lives on the Credits screen, opened only from the Home credits chip
         binding.btnBuyCredits.setOnClickListener {
             Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
         }

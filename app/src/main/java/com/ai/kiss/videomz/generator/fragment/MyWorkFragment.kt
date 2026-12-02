@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.HomeActivity
-import com.ai.kiss.videomz.generator.activity.PurchaseActivity
+import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
 import com.ai.kiss.videomz.generator.adapter.WorkAdapter
 import com.ai.kiss.videomz.generator.adapter.WorkHeaderAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentMyWorkBinding
@@ -66,7 +66,7 @@ class MyWorkFragment : Fragment() {
         }
 
         val header = WorkHeaderAdapter(
-            onCredits = { openPurchase() },
+            onCredits = { openCredits() },
             onFilter = { setFilter(it) },
             onCreateNow = { (activity as? HomeActivity)?.showHomeTab() }
         )
@@ -133,10 +133,12 @@ class MyWorkFragment : Fragment() {
             .show()
     }
 
-    private fun openPurchase() {
+    /** The credits chip opens the Credits screen. */
+    private fun openCredits() {
         startActivity(
-            Intent(requireContext(), PurchaseActivity::class.java)
-                .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+            Intent(requireContext(), PurchaseCreditActivity::class.java)
+                // A fast double tap must not stack two Credits screens
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
     }
 

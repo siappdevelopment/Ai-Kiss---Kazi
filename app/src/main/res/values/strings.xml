@@ -147,4 +147,10 @@
     <string name="purchase_or_buy_credits">Or buy one-time credits</string>
     <string name="purchase_terms">Terms of Use</string>
     <string name="purchase_banner_credits">You need %1$d credits for this creation and have %2$d. Pro adds credits every billing period.</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_current_balance">Current balance</string>
+    <string name="credits_info">Video generation uses 30 credits. Photo generation uses 20. Credits from packs do not expire.</string>
+    <string name="credits_pack_title">%1$d credits</string>
+    <string name="credits_pack_videos">%1$d videos</string>
+    <string name="credits_buy">Buy %1$s · %2$s</string>
 </resources>

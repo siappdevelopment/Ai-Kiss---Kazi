@@ -13,6 +13,9 @@ object PurchaseRepo {
     /** The design opens with the yearly plan selected. */
     const val DEFAULT_PLAN_ID = "yearly"
 
+    /** The Credits screen opens with the 500 credits pack selected. */
+    const val DEFAULT_CREDIT_PACK_ID = "credits_500"
+
     /** Benefits listed under the title, in order. */
     val benefits: List<Int> = listOf(
         R.string.purchase_benefit_1,
@@ -36,7 +39,6 @@ object PurchaseRepo {
         CreditPack("credits_100", 100, "₹1,700.00"),
         CreditPack("credits_500", 500, "₹6,800.00"),
         CreditPack("credits_1000", 1000, "₹11,800.00"),
-        CreditPack("credits_2000", 2000, "₹20,300.00"),
-        CreditPack("credits_4000", 4000, "₹33,900.00")
+        CreditPack("credits_2000", 2000, "₹20,300.00")
     )
 }

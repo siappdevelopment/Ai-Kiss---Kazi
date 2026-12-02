@@ -44,6 +44,10 @@
             android:theme="@style/Theme.KissHugVideo.Purchase"
             android:exported="false" />
         <activity
+            android:name=".activity.PurchaseCreditActivity"
+            android:theme="@style/Theme.KissHugVideo.Purchase"
+            android:exported="false" />
+        <activity
             android:name=".activity.HomeActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
