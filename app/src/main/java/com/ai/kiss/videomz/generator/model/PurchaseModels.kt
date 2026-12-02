@@ -2,17 +2,25 @@ package com.ai.kiss.videomz.generator.model
 
 import androidx.annotation.StringRes
 
-/** A subscription plan row. [price] is display text only until real billing data is connected. */
+/**
+ * A subscription plan row of the Premium screen. [price] and [discount] are display text only until
+ * real billing data is connected.
+ */
 data class PurchasePlan(
     val id: String,
     @StringRes val nameRes: Int,
+    /** e.g. "-87%"; null = no discount badge. */
     val discount: String?,
     val price: String,
-    /** Credits granted by this plan; shown in the "Get N credits" benefit line. */
-    val credits: Int
+    /** "per week" / "per month" / "per year". */
+    @StringRes val perRes: Int,
+    /** Credits granted by this plan; shown as "N credits included". */
+    val credits: Int,
+    /** Shows the "Best Value" tag on top of the row. */
+    val bestValue: Boolean = false
 )
 
-/** A one-time credit pack row. */
+/** A one-time credit pack row (kept for the future Credits screen). */
 data class CreditPack(
     val id: String,
     val credits: Int,

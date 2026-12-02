@@ -20,13 +20,13 @@
     <string name="intro_two_desc">Turn your photos into creative, eye-catching moments with a single tap</string>
     <string name="intro_three_title">Create &amp; Share</string>
     <string name="intro_three_desc">Make romantic kiss and hug videos in seconds and share them with the people you love</string>
-    <string name="purchase_title">Enjoy Without Limits</string>
+    <string name="purchase_title">Unlock Your AI Creativity</string>
     <string name="purchase_feature_1">Advanced AI video</string>
     <string name="purchase_feature_2">Unlock all templates</string>
     <string name="purchase_feature_3">Get %1$d credits</string>
-    <string name="purchase_plan_monthly">Monthly PRO</string>
-    <string name="purchase_plan_yearly">Yearly PRO</string>
-    <string name="purchase_plan_weekly">Weekly PRO</string>
+    <string name="purchase_plan_monthly">Monthly Pro</string>
+    <string name="purchase_plan_yearly">Yearly Pro</string>
+    <string name="purchase_plan_weekly">Weekly Pro</string>
     <string name="purchase_auto_renew">Auto-renewable, cancel anytime</string>
     <string name="purchase_continue">Continue</string>
     <string name="purchase_or">OR</string>
@@ -132,4 +132,19 @@
     <string name="tpl_choose_picker">Choose from Photo Picker</string>
     <string name="tpl_take_photo">Take a photo</string>
     <string name="tpl_no_camera">No camera app available</string>
+    <string name="purchase_subtitle">Create more magical moments with Kiss AI Pro.</string>
+    <string name="purchase_benefit_1">Access Premium AI Templates</string>
+    <string name="purchase_benefit_2">More AI generation credits</string>
+    <string name="purchase_benefit_3">HD video export</string>
+    <string name="purchase_benefit_4">Priority video generation</string>
+    <string name="purchase_benefit_5">Ad-free experience</string>
+    <string name="purchase_per_week">per week</string>
+    <string name="purchase_per_month">per month</string>
+    <string name="purchase_per_year">per year</string>
+    <string name="purchase_credits_included">%1$d credits included</string>
+    <string name="purchase_best_value">Best Value</string>
+    <string name="purchase_note">Auto-renews until cancelled. Cancel anytime in Google Play.</string>
+    <string name="purchase_or_buy_credits">Or buy one-time credits</string>
+    <string name="purchase_terms">Terms of Use</string>
+    <string name="purchase_banner_credits">You need %1$d credits for this creation and have %2$d. Pro adds credits every billing period.</string>
 </resources>

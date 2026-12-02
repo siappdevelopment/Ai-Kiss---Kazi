@@ -1,68 +1,110 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Premium plan row (design): padding 12 14, radius 18, border 1.5, radio 22, name 15sp 700, price 16sp 800 -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="12dp"
-    android:background="@drawable/bg_purchase_plan"
-    android:gravity="center_vertical"
-    android:minHeight="84dp"
-    android:orientation="horizontal"
-    android:paddingHorizontal="22dp"
-    android:paddingVertical="16dp">
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/tvPlanName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/app_fg"
-                android:textSize="22sp"
-                android:textStyle="bold"
-                tools:text="Monthly PRO" />
-
-            <TextView
-                android:id="@+id/tvBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:background="@drawable/bg_purchase_badge"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="3dp"
-                android:textColor="@color/app_color_on"
-                android:textSize="12sp"
-                android:visibility="gone"
-                tools:text="-50%"
-                tools:visibility="visible" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/tvPlanPrice"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/app_text_secondary"
-            android:textSize="16sp"
-            tools:text="₹6,800.00/Month" />
-    </LinearLayout>
+    android:background="@drawable/bg_premium_plan"
+    android:clipChildren="false"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="12dp">
 
     <ImageView
         android:id="@+id/ivRadio"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
-        android:layout_marginStart="12dp"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
         android:importantForAccessibility="no"
-        android:src="@drawable/ic_purchase_radio" />
+        android:src="@drawable/ic_premium_radio"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
-</LinearLayout>
+    <TextView
+        android:id="@+id/tvPlanName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:textColor="@color/app_fg"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvPlanSub"
+        app:layout_constraintStart_toEndOf="@id/ivRadio"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="Yearly Pro" />
+
+    <TextView
+        android:id="@+id/tvDiscount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/bg_premium_discount"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="2dp"
+        android:textColor="@color/app_color_on"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/tvPlanName"
+        app:layout_constraintStart_toEndOf="@id/tvPlanName"
+        app:layout_constraintTop_toTopOf="@id/tvPlanName"
+        tools:text="-87%"
+        tools:visibility="visible" />
+
+    <TextView
+        android:id="@+id/tvPlanSub"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="@color/app_text_secondary"
+        android:textSize="12sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="@id/tvPlanName"
+        app:layout_constraintTop_toBottomOf="@id/tvPlanName"
+        tools:text="6000 credits included" />
+
+    <TextView
+        android:id="@+id/tvPrice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/app_fg"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/tvPer"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="₹2,250.00" />
+
+    <TextView
+        android:id="@+id/tvPer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/app_text_secondary"
+        android:textSize="11sp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvPrice"
+        tools:text="per year" />
+
+    <!-- "Best Value" tag: right 14, sits 9 above the row's top edge -->
+    <TextView
+        android:id="@+id/tvBestValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="0dp"
+        android:background="@drawable/bg_premium_best"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="3dp"
+        android:text="@string/purchase_best_value"
+        android:textColor="@color/app_color_on"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:translationY="-21dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        tools:visibility="visible" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

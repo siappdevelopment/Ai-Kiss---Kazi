@@ -5,17 +5,31 @@ import com.ai.kiss.videomz.generator.model.CreditPack
 import com.ai.kiss.videomz.generator.model.PurchasePlan
 
 /**
- * Plans and credit packs shown on the purchase screen.
+ * Plans and credit packs of the purchase screens (the values of the design).
  * TODO: replace the static prices with product details from Google Play Billing when it is added.
  */
 object PurchaseRepo {
 
-    const val DEFAULT_PLAN_ID = "monthly"
+    /** The design opens with the yearly plan selected. */
+    const val DEFAULT_PLAN_ID = "yearly"
 
+    /** Benefits listed under the title, in order. */
+    val benefits: List<Int> = listOf(
+        R.string.purchase_benefit_1,
+        R.string.purchase_benefit_2,
+        R.string.purchase_benefit_3,
+        R.string.purchase_benefit_4,
+        R.string.purchase_benefit_5
+    )
+
+    // Discounts are relative to paying the weekly price every week: 100 - 100 * price / (weekly * weeks)
     val plans: List<PurchasePlan> = listOf(
-        PurchasePlan("monthly", R.string.purchase_plan_monthly, "-50%", "₹6,800.00/Month", credits = 700),
-        PurchasePlan("yearly", R.string.purchase_plan_yearly, "-80%", "₹16,900.00/Year", credits = 8400),
-        PurchasePlan("weekly", R.string.purchase_plan_weekly, null, "₹1,700.00/Week", credits = 150)
+        PurchasePlan("weekly", R.string.purchase_plan_weekly, null, "₹340.00", R.string.purchase_per_week, credits = 100),
+        PurchasePlan("monthly", R.string.purchase_plan_monthly, "-19%", "₹1,100.00", R.string.purchase_per_month, credits = 500),
+        PurchasePlan(
+            "yearly", R.string.purchase_plan_yearly, "-87%", "₹2,250.00", R.string.purchase_per_year,
+            credits = 6000, bestValue = true
+        )
     )
 
     val creditPacks: List<CreditPack> = listOf(

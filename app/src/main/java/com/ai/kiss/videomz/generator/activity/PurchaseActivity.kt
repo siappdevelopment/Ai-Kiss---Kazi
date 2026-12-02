@@ -6,23 +6,31 @@ import android.animation.ValueAnimator
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityPurchaseBinding
-import com.ai.kiss.videomz.generator.databinding.ItemCreditPackBinding
+import com.ai.kiss.videomz.generator.databinding.ItemBenefitBinding
 import com.ai.kiss.videomz.generator.databinding.ItemPurchasePlanBinding
 import com.ai.kiss.videomz.generator.model.PurchasePlan
 import com.ai.kiss.videomz.generator.repo.PurchaseRepo
 import com.ai.kiss.videomz.generator.viewmodel.PurchaseViewModel
 
-/** Shown once after the intro screens. Close / Back continues to the main screen. */
+/**
+ * Premium screen (design "Premium"): photo header, benefits, the three plans and Continue.
+ * Shown once after the intro screens, and from Home / Settings / "Not enough credits".
+ * Close / Back returns to where the user came from. The design keeps this screen dark in both themes.
+ */
 class PurchaseActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityPurchaseBinding
@@ -31,26 +39,34 @@ class PurchaseActivity : AppCompatActivity() {
     private var pulseAnimator: ObjectAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The Premium design is always dark (its own dark palette), whatever the app theme is
+        delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityPurchaseBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        val extraBottom = (24 * resources.displayMetrics.density).toInt()
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets ->
+        val density = resources.displayMetrics.density
+        ViewCompat.setOnApplyWindowInsetsListener(binding.purchaseRoot) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.topBar.updatePadding(top = bars.top + dp(8), left = bars.left + dp(16), right = bars.right + dp(16))
-            binding.content.updatePadding(bottom = bars.bottom + extraBottom)
+            // Design: content starts 150dp from the top, 24dp at the bottom
+            binding.content.updatePadding(
+                top = bars.top + (150 * density).toInt(),
+                bottom = bars.bottom + (24 * density).toInt()
+            )
+            binding.btnClose.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                topMargin = bars.top + (8 * density).toInt()
+                marginStart = bars.left + (12 * density).toInt()
+            }
+            binding.btnRestore.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+                marginEnd = bars.right + (12 * density).toInt()
+            }
             insets
         }
 
-        // Title starts about 27% down the screen, like the reference
-        binding.topSpacer.layoutParams = binding.topSpacer.layoutParams.apply {
-            height = (resources.displayMetrics.heightPixels * 0.27f).toInt()
-        }
-
+        buildBenefits()
         buildPlans()
-        buildCreditPacks()
+        showCreditsBannerIfNeeded()
         setupClicks()
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -61,61 +77,73 @@ class PurchaseActivity : AppCompatActivity() {
         startContinuePulse()
     }
 
+    private fun buildBenefits() {
+        val inflater = LayoutInflater.from(this)
+        PurchaseRepo.benefits.forEachIndexed { index, textRes ->
+            val row = ItemBenefitBinding.inflate(inflater, binding.featuresContainer, false)
+            row.tvBenefit.setText(textRes)
+            // 7dp between the lines
+            (row.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (index == 0) 0 else dp(7)
+            binding.featuresContainer.addView(row.root)
+        }
+    }
+
     private fun buildPlans() {
         val inflater = LayoutInflater.from(this)
-        PurchaseRepo.plans.forEach { plan ->
+        PurchaseRepo.plans.forEachIndexed { index, plan ->
             val item = ItemPurchasePlanBinding.inflate(inflater, binding.plansContainer, false)
             item.tvPlanName.setText(plan.nameRes)
-            item.tvPlanPrice.text = plan.price
+            item.tvPlanSub.text = getString(R.string.purchase_credits_included, plan.credits)
+            item.tvPrice.text = plan.price
+            item.tvPer.setText(plan.perRes)
             if (plan.discount != null) {
-                item.tvBadge.text = plan.discount
-                item.tvBadge.visibility = android.view.View.VISIBLE
+                item.tvDiscount.text = plan.discount
+                item.tvDiscount.visibility = View.VISIBLE
             }
-            item.root.setOnClickListener { selectPlan(plan, animate = true) }
+            item.tvBestValue.visibility = if (plan.bestValue) View.VISIBLE else View.GONE
+            item.root.setOnClickListener { selectPlan(plan) }
+            // 8dp between the rows
+            (item.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (index == 0) 0 else dp(8)
             binding.plansContainer.addView(item.root)
             planViews[plan.id] = item
         }
-        PurchaseRepo.plans.firstOrNull { it.id == viewModel.selectedPlanId }
-            ?.let { selectPlan(it, animate = false) }
+        PurchaseRepo.plans.firstOrNull { it.id == viewModel.selectedPlanId }?.let { selectPlan(it) }
     }
 
-    private fun selectPlan(plan: PurchasePlan, animate: Boolean) {
+    private fun selectPlan(plan: PurchasePlan) {
         viewModel.selectedPlanId = plan.id
-        // Credits line updates together with the selection (also covers the default plan on start)
-        binding.tvFeatureCredits.text = getString(R.string.purchase_feature_3, plan.credits)
         planViews.forEach { (id, item) ->
             val selected = id == plan.id
-            if (animate && selected && !item.root.isSelected) {
-                item.root.animate().scaleX(1.02f).scaleY(1.02f).setDuration(110).withEndAction {
-                    item.root.animate().scaleX(1f).scaleY(1f).setDuration(110).start()
-                }.start()
-            }
             item.root.isSelected = selected
             item.ivRadio.isSelected = selected
         }
     }
 
-    private fun buildCreditPacks() {
-        val inflater = LayoutInflater.from(this)
-        PurchaseRepo.creditPacks.forEach { pack ->
-            val item = ItemCreditPackBinding.inflate(inflater, binding.packsContainer, false)
-            item.tvCredits.text = getString(R.string.purchase_credits_format, pack.credits)
-            item.tvPackPrice.text = pack.price
-            item.btnBuy.setOnClickListener { startPurchase(item.tvCredits.text.toString()) }
-            binding.packsContainer.addView(item.root)
-        }
+    /** "You need N credits ..." notice, only when the screen was opened because of missing credits. */
+    private fun showCreditsBannerIfNeeded() {
+        val needed = intent.getIntExtra(EXTRA_NEEDED_CREDITS, -1)
+        if (needed < 0) return
+        val current = intent.getIntExtra(EXTRA_CURRENT_CREDITS, 0)
+        binding.tvBanner.text = getString(R.string.purchase_banner_credits, needed, current)
+        binding.bannerCredits.visibility = View.VISIBLE
     }
 
     private fun setupClicks() {
         binding.btnClose.setOnClickListener { openMain() }
-        binding.btnRestore.setOnClickListener {
+        val restore = View.OnClickListener {
             Toast.makeText(this, R.string.purchase_nothing_to_restore, Toast.LENGTH_SHORT).show()
         }
+        binding.btnRestore.setOnClickListener(restore)
+        binding.tvRestorePurchases.setOnClickListener(restore)
         binding.btnContinue.setOnClickListener {
             val plan = PurchaseRepo.plans.first { it.id == viewModel.selectedPlanId }
             startPurchase(getString(plan.nameRes))
         }
-        val linkClick = android.view.View.OnClickListener {
+        // The one-time credits list belongs to the Credits screen, which is not built yet
+        binding.btnBuyCredits.setOnClickListener {
+            Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+        }
+        val linkClick = View.OnClickListener {
             Toast.makeText(this, R.string.purchase_link_unavailable, Toast.LENGTH_SHORT).show()
         }
         binding.tvUserAgreement.setOnClickListener(linkClick)
@@ -129,7 +157,7 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun openMain() {
         if (intent.getBooleanExtra(EXTRA_FROM_HOME, false)) {
-            // Opened from Home: go back to it as it was (no recreation, scroll position kept)
+            // Opened from another screen: go back to it as it was (no recreation, scroll position kept)
             finish()
             return
         }
@@ -145,7 +173,7 @@ class PurchaseActivity : AppCompatActivity() {
         // page never looks blank during the transition.
         val parts = listOf(
             binding.tvTitle, binding.featuresContainer, binding.plansContainer,
-            binding.tvAutoRenew, binding.btnContinue, binding.moreGroup
+            binding.tvAutoRenew, binding.btnContinue
         )
         parts.forEachIndexed { i, v ->
             v.alpha = 0.4f
@@ -159,8 +187,8 @@ class PurchaseActivity : AppCompatActivity() {
     private fun startContinuePulse() {
         pulseAnimator = ObjectAnimator.ofPropertyValuesHolder(
             binding.btnContinue,
-            PropertyValuesHolder.ofFloat("scaleX", 1f, 1.03f),
-            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.03f)
+            // Only the height breathes: growing the width pushed the pill past its parent and clipped the sides
+            PropertyValuesHolder.ofFloat("scaleY", 1f, 1.05f)
         ).apply {
             duration = 900
             startDelay = 1200
@@ -178,7 +206,11 @@ class PurchaseActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
-        /** Set when Home opened this screen: closing then just returns to the existing Home. */
+        /** Set when another screen opened this one: closing then just returns to it. */
         const val EXTRA_FROM_HOME = "extra_from_home"
+
+        /** Optional: show the "You need N credits" notice (credits needed / credits the user has). */
+        const val EXTRA_NEEDED_CREDITS = "extra_needed_credits"
+        const val EXTRA_CURRENT_CREDITS = "extra_current_credits"
     }
 }

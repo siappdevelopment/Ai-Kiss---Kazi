@@ -1,234 +1,265 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Premium (design): 330dp photo at the top fading into the background, content padded 150 12 24 -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/purchaseRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/app_bg"
     tools:context=".activity.PurchaseActivity">
 
-    <!-- Full-screen background. Replace by adding drawable-nodpi/purchase_bg.jpg (delete the xml). -->
     <ImageView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:id="@+id/ivHero"
+        android:layout_width="0dp"
+        android:layout_height="330dp"
         android:importantForAccessibility="no"
         android:scaleType="centerCrop"
-        android:src="@drawable/purchase_bg" />
+        android:src="@drawable/tpl_soak"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideFade"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_percent="0.55" />
 
     <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:alpha="0.82"
-        android:background="@drawable/purchase_scrim" />
+        android:id="@+id/heroFade"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:background="@drawable/bg_premium_fade"
+        app:layout_constraintBottom_toTopOf="@id/guideFade"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:id="@+id/scroll"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never"
-        android:scrollbars="none">
+        android:scrollbars="none"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:clipChildren="false"
-            android:clipToPadding="false"
-            android:orientation="vertical"
-            android:paddingHorizontal="20dp">
+            android:paddingStart="12dp"
+            android:paddingTop="150dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="24dp">
 
-            <Space
-                android:id="@+id/topSpacer"
-                android:layout_width="match_parent"
-                android:layout_height="200dp" />
+            <!-- Shown only when opened because the user needs more credits -->
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/bannerCredits"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_premium_banner"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:id="@+id/ivBannerCoin"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_d_coin"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:tint="@color/app_text_secondary2" />
+
+                <TextView
+                    android:id="@+id/tvBanner"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:lineSpacingMultiplier="1.1"
+                    android:textColor="@color/app_fg"
+                    android:textSize="12sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/ivBannerCoin"
+                    app:layout_constraintTop_toTopOf="parent" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <TextView
                 android:id="@+id/tvTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxWidth="300dp"
-                android:text="@string/purchase_title"
-                android:textColor="@color/app_fg"
-                android:textSize="34sp"
-                android:textStyle="bold" />
-
-            <LinearLayout
-                android:id="@+id/featuresContainer"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="vertical">
+                android:letterSpacing="-0.02"
+                android:lineSpacingMultiplier="0.95"
+                android:text="@string/purchase_title"
+                android:textColor="@color/app_fg"
+                android:textSize="28sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/bannerCredits"
+                app:layout_goneMarginTop="0dp" />
 
-                <TextView
-                    style="@style/PurchaseFeature"
-                    android:text="@string/purchase_feature_1" />
+            <TextView
+                android:id="@+id/tvSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/purchase_subtitle"
+                android:textColor="@color/app_text_secondary2"
+                android:textSize="14sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvTitle" />
 
-                <TextView
-                    style="@style/PurchaseFeature"
-                    android:text="@string/purchase_feature_2" />
+            <!-- Benefits: margin 14 0, 7 apart (rows are added in code) -->
+            <LinearLayout
+                android:id="@+id/featuresContainer"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvSubtitle" />
 
-                <!-- Text is set from the selected plan's credits (PurchaseActivity.selectPlan) -->
-                <TextView
-                    android:id="@+id/tvFeatureCredits"
-                    style="@style/PurchaseFeature" />
-            </LinearLayout>
-
+            <!-- Plans: 8 apart; the "Best Value" tag overlaps upwards, so nothing may clip it -->
             <LinearLayout
                 android:id="@+id/plansContainer"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
                 android:clipChildren="false"
-                android:clipToPadding="false"
-                android:layout_marginTop="22dp"
-                android:orientation="vertical" />
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/featuresContainer" />
 
             <TextView
                 android:id="@+id/tvAutoRenew"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
+                android:layout_marginTop="10dp"
                 android:gravity="center"
-                android:text="@string/purchase_auto_renew"
+                android:lineSpacingMultiplier="1.15"
+                android:text="@string/purchase_note"
                 android:textColor="@color/app_text_secondary"
-                android:textSize="12sp" />
+                android:textSize="11sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/plansContainer" />
 
             <TextView
                 android:id="@+id/btnContinue"
-                android:layout_width="match_parent"
-                android:layout_height="58dp"
-                android:layout_marginTop="14dp"
+                android:layout_width="0dp"
+                android:layout_height="54dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/bg_purchase_pill"
-                android:drawableEnd="@drawable/ic_arrow_right"
-                android:drawablePadding="8dp"
                 android:gravity="center"
-                android:paddingHorizontal="40dp"
                 android:text="@string/purchase_continue"
                 android:textColor="@color/app_color_on"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="16sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/tvAutoRenew" />
 
-            <!-- Everything below Continue: OR divider, credit packs, footer links -->
-            <LinearLayout
-                android:id="@+id/moreGroup"
-                android:layout_width="match_parent"
+            <TextView
+                android:id="@+id/btnBuyCredits"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/purchase_or_buy_credits"
+                android:textColor="@color/app_text_secondary2"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnContinue" />
+
+            <!-- Footer links: 11sp, 16 apart, centered -->
+            <TextView
+                android:id="@+id/tvUserAgreement"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:text="@string/purchase_terms"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="11sp"
+                app:layout_constraintEnd_toStartOf="@id/tvPrivacy"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/btnBuyCredits" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
+            <TextView
+                android:id="@+id/tvPrivacy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/purchase_privacy"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="11sp"
+                app:layout_constraintBaseline_toBaselineOf="@id/tvUserAgreement"
+                app:layout_constraintEnd_toStartOf="@id/tvRestorePurchases"
+                app:layout_constraintStart_toEndOf="@id/tvUserAgreement" />
 
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1"
-                        android:background="@color/app_border" />
+            <TextView
+                android:id="@+id/tvRestorePurchases"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:text="@string/setting_restore_purchases"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="11sp"
+                app:layout_constraintBaseline_toBaselineOf="@id/tvUserAgreement"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/tvPrivacy" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="14dp"
-                        android:text="@string/purchase_or"
-                        android:textColor="@color/app_text_secondary"
-                        android:textSize="13sp" />
-
-                    <View
-                        android:layout_width="0dp"
-                        android:layout_height="1dp"
-                        android:layout_weight="1"
-                        android:background="@color/app_border" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
-                    android:gravity="center"
-                    android:text="@string/purchase_credit_packs"
-                    android:textColor="@color/app_fg"
-                    android:textSize="19sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:gravity="center"
-                    android:text="@string/purchase_credit_packs_sub"
-                    android:textColor="@color/app_text_secondary"
-                    android:textSize="13sp" />
-
-                <LinearLayout
-                    android:id="@+id/packsContainer"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:orientation="vertical" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:gravity="center"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/tvUserAgreement"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:text="@string/purchase_user_agreement"
-                        android:textColor="@color/app_text_secondary"
-                        android:textSize="12sp" />
-
-                    <View
-                        android:layout_width="1dp"
-                        android:layout_height="12dp"
-                        android:background="@color/app_text_secondary" />
-
-                    <TextView
-                        android:id="@+id/tvPrivacy"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:padding="8dp"
-                        android:text="@string/purchase_privacy"
-                        android:textColor="@color/app_text_secondary"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </LinearLayout>
-        </LinearLayout>
+        </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
-    <!-- Close (left) and Restore (right), always on top -->
-    <RelativeLayout
-        android:id="@+id/topBar"
-        android:layout_width="match_parent"
+    <!-- Close (left 12, 44 circle) and Restore (right 12), always on top of the scrolling content -->
+    <ImageView
+        android:id="@+id/btnClose"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_premium_close"
+        android:contentDescription="@string/purchase_close"
+        android:padding="12dp"
+        android:src="@drawable/ic_d_x"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:tint="@android:color/white" />
+
+    <TextView
+        android:id="@+id/btnRestore"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="16dp"
-        android:paddingTop="8dp">
+        android:layout_marginEnd="12dp"
+        android:padding="8dp"
+        android:text="@string/purchase_restore"
+        android:textColor="@android:color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toBottomOf="@id/btnClose"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnClose" />
 
-        <ImageView
-            android:id="@+id/btnClose"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_alignParentStart="true"
-            android:background="@drawable/bg_purchase_close"
-            android:contentDescription="@string/purchase_close"
-            android:padding="13dp"
-            android:src="@drawable/ic_close_white" />
-
-        <TextView
-            android:id="@+id/btnRestore"
-            android:layout_width="wrap_content"
-            android:layout_height="44dp"
-            android:layout_alignParentEnd="true"
-            android:gravity="center"
-            android:paddingHorizontal="8dp"
-            android:text="@string/purchase_restore"
-            android:textColor="@color/app_fg"
-            android:textSize="14sp" />
-    </RelativeLayout>
-
-</FrameLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

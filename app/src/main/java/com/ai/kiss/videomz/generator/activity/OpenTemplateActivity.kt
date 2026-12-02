@@ -323,7 +323,11 @@ class OpenTemplateActivity : AppCompatActivity() {
     private fun showNotEnoughCredits() {
         val openPurchase = { _: android.content.DialogInterface, _: Int ->
             startActivity(
-                Intent(this, PurchaseActivity::class.java).putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+                Intent(this, PurchaseActivity::class.java)
+                    .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
+                    // Premium then shows "You need N credits for this creation and have M"
+                    .putExtra(PurchaseActivity.EXTRA_NEEDED_CREDITS, cost)
+                    .putExtra(PurchaseActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
             )
         }
         MaterialAlertDialogBuilder(this)
