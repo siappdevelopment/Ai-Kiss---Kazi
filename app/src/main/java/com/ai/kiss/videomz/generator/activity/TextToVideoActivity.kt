@@ -2,13 +2,9 @@ package com.ai.kiss.videomz.generator.activity
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.graphics.Matrix
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
@@ -22,9 +18,9 @@ import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityTextToVideoBinding
-import com.ai.kiss.videomz.generator.databinding.ItemT2vOptionBinding
 import com.ai.kiss.videomz.generator.databinding.ItemT2vSuggestionBinding
 import com.ai.kiss.videomz.generator.view.ConfirmSheet
+import com.ai.kiss.videomz.generator.view.CreateForm
 import com.ai.kiss.videomz.generator.view.SheetOption
 import com.ai.kiss.videomz.generator.viewmodel.TextToVideoViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -141,48 +137,7 @@ class TextToVideoActivity : AppCompatActivity() {
     }
 
     private fun renderReference() {
-        val slot = binding.slotRef
-        val uri = viewModel.referenceUri
-        val filled = uri != null
-        slot.root.isSelected = filled
-        slot.ivPhoto.visibility = if (filled) View.VISIBLE else View.GONE
-        if (filled) {
-            slot.ivPhoto.setImageURI(uri)
-            applyTopCrop(slot.ivPhoto)
-        } else {
-            slot.ivPhoto.setImageDrawable(null)
-        }
-        val emptyState = if (filled) View.GONE else View.VISIBLE
-        slot.ivPlus.visibility = emptyState
-        slot.tvLabel.visibility = emptyState
-        slot.tvSub.visibility = emptyState
-        val buttons = if (filled) View.VISIBLE else View.GONE
-        slot.btnReplace.visibility = buttons
-        slot.btnRemove.visibility = buttons
-    }
-
-    /** centerCrop that keeps the TOP of the photo (same behaviour as the template detail slots). */
-    private fun applyTopCrop(view: ImageView) {
-        view.scaleType = ImageView.ScaleType.MATRIX
-        val update = {
-            val drawable = view.drawable
-            val vw = view.width - view.paddingLeft - view.paddingRight
-            val vh = view.height - view.paddingTop - view.paddingBottom
-            if (drawable != null && vw > 0 && vh > 0 &&
-                drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0
-            ) {
-                val scale = maxOf(vw / drawable.intrinsicWidth.toFloat(), vh / drawable.intrinsicHeight.toFloat())
-                view.imageMatrix = Matrix().apply {
-                    setScale(scale, scale)
-                    postTranslate((vw - drawable.intrinsicWidth * scale) / 2f, 0f)
-                }
-            }
-        }
-        update()
-        if (view.getTag(R.id.ivPhoto) == null) {
-            view.setTag(R.id.ivPhoto, true)
-            view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> update() }
-        }
+        CreateForm.renderSlot(binding.slotRef, viewModel.referenceUri)
     }
 
     private fun pick() {
@@ -226,30 +181,9 @@ class TextToVideoActivity : AppCompatActivity() {
     // ---- options + sound ---------------------------------------------------------------------
 
     private fun setupOptions() {
-        buildOptions(binding.rowDuration, DURATIONS, viewModel.durationIndex) { viewModel.durationIndex = it }
-        buildOptions(binding.rowResolution, RESOLUTIONS, viewModel.resolutionIndex) { viewModel.resolutionIndex = it }
-        buildOptions(binding.rowAspect, ASPECTS, viewModel.aspectIndex) { viewModel.aspectIndex = it }
-    }
-
-    /** Equal-width chips in one row (gap 8); exactly one is selected. */
-    private fun buildOptions(row: LinearLayout, labels: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-        val inflater = LayoutInflater.from(this)
-        val gap = (8 * resources.displayMetrics.density).toInt()
-        val chips = ArrayList<TextView>()
-        labels.forEachIndexed { index, label ->
-            val chip = ItemT2vOptionBinding.inflate(inflater, row, false).root
-            chip.text = label
-            chip.isSelected = index == selected
-            if (index < labels.size - 1) {
-                (chip.layoutParams as LinearLayout.LayoutParams).marginEnd = gap
-            }
-            chip.setOnClickListener {
-                onSelect(index)
-                chips.forEachIndexed { i, c -> c.isSelected = i == index }
-            }
-            row.addView(chip)
-            chips.add(chip)
-        }
+        CreateForm.buildOptions(binding.rowDuration, DURATIONS, viewModel.durationIndex) { viewModel.durationIndex = it }
+        CreateForm.buildOptions(binding.rowResolution, RESOLUTIONS, viewModel.resolutionIndex) { viewModel.resolutionIndex = it }
+        CreateForm.buildOptions(binding.rowAspect, ASPECTS, viewModel.aspectIndex) { viewModel.aspectIndex = it }
     }
 
     private fun setupSound() {
@@ -260,15 +194,8 @@ class TextToVideoActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderSound(animate: Boolean) {
-        val on = viewModel.sound
-        binding.switchTrack.isSelected = on
-        binding.switchKnob.isSelected = on
-        // Knob travels 20dp (3dp -> 23dp inside the 48dp track)
-        val target = if (on) 20 * resources.displayMetrics.density else 0f
-        if (animate) binding.switchKnob.animate().translationX(target).setDuration(200).start()
-        else binding.switchKnob.translationX = target
-    }
+    private fun renderSound(animate: Boolean) =
+        CreateForm.renderSwitch(binding.switchTrack, binding.switchKnob, viewModel.sound, animate)
 
     // ---- generate ----------------------------------------------------------------------------
 

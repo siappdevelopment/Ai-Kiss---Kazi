@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.activity.ImageToVideoActivity
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
@@ -66,10 +67,12 @@ class HomeFragment : Fragment() {
             onPremium = { openPurchase() },
             onTryNow = { showComingSoon() },
             onQuickAction = { action ->
-                if (action.id == "text_to_video") {
-                    startActivity(Intent(requireContext(), TextToVideoActivity::class.java))
-                } else {
-                    showComingSoon()
+                when (action.id) {
+                    "text_to_video" ->
+                        startActivity(Intent(requireContext(), TextToVideoActivity::class.java))
+                    "image_to_video" ->
+                        startActivity(Intent(requireContext(), ImageToVideoActivity::class.java))
+                    else -> showComingSoon()
                 }
             },
             onSeeAll = { category ->
