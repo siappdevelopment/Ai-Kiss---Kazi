@@ -29,10 +29,14 @@ object ConfirmSheet {
         context: Context,
         @DrawableRes icon: Int,
         @StringRes title: Int,
-        @StringRes message: Int,
+        @StringRes message: Int = 0,
+        /** Ready-made message text (with formatted values); used instead of [message] when given. */
+        messageText: CharSequence? = null,
         @StringRes primary: Int? = null,
         onPrimary: () -> Unit = {},
         @StringRes secondary: Int,
+        /** Extra action of the secondary button (it always closes the sheet first). */
+        onSecondary: (() -> Unit)? = null,
         options: List<SheetOption> = emptyList(),
         onDismiss: (() -> Unit)? = null
     ): BottomSheetDialog {
@@ -41,9 +45,12 @@ object ConfirmSheet {
         val b = DialogConfirmSheetBinding.inflate(inflater)
         b.ivIcon.setImageResource(icon)
         b.tvTitle.setText(title)
-        b.tvMessage.setText(message)
+        if (messageText != null) b.tvMessage.text = messageText else b.tvMessage.setText(message)
         b.btnSecondary.setText(secondary)
-        b.btnSecondary.setOnClickListener { dialog.dismiss() }
+        b.btnSecondary.setOnClickListener {
+            dialog.dismiss()
+            onSecondary?.invoke()
+        }
 
         // Primary button is optional (the photo-source sheet only has options + cancel)
         if (primary == null) {

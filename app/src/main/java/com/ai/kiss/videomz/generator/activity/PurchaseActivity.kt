@@ -139,9 +139,16 @@ class PurchaseActivity : AppCompatActivity() {
             val plan = PurchaseRepo.plans.first { it.id == viewModel.selectedPlanId }
             startPurchase(getString(plan.nameRes))
         }
-        // The one-time credits list lives on the Credits screen, opened only from the Home credits chip
         binding.btnBuyCredits.setOnClickListener {
-            Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+            startActivity(
+                Intent(this, PurchaseCreditActivity::class.java)
+                    .putExtra(
+                        PurchaseCreditActivity.EXTRA_CURRENT_CREDITS,
+                        intent.getIntExtra(EXTRA_CURRENT_CREDITS, 0)
+                    )
+                    // A fast double tap must not stack two Credits screens
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
         }
         val linkClick = View.OnClickListener {
             Toast.makeText(this, R.string.purchase_link_unavailable, Toast.LENGTH_SHORT).show()

@@ -324,7 +324,7 @@ class OpenTemplateActivity : AppCompatActivity() {
     }
 
     private fun showNotEnoughCredits() {
-        val openPurchase = { _: android.content.DialogInterface, _: Int ->
+        val openPurchase = {
             startActivity(
                 Intent(this, PurchaseActivity::class.java)
                     .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
@@ -333,13 +333,26 @@ class OpenTemplateActivity : AppCompatActivity() {
                     .putExtra(PurchaseActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
             )
         }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.tpl_no_credits_title)
-            .setMessage(getString(R.string.tpl_no_credits_body, cost, viewModel.credits))
-            .setPositiveButton(R.string.tpl_get_credits, openPurchase)
-            .setNeutralButton(R.string.tpl_upgrade_pro, openPurchase)
-            .setNegativeButton(R.string.setting_cancel, null)
-            .show()
+        val openCredits = {
+            startActivity(
+                Intent(this, PurchaseCreditActivity::class.java)
+                    .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
+                    // A fast double tap must not stack two Credits screens
+                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            )
+        }
+        // Bottom sheet like the design: "Get Credits" opens the Credits screen, "Upgrade to Pro" opens
+        // Premium. Tapping outside or swiping down closes it.
+        ConfirmSheet.show(
+            context = this,
+            icon = R.drawable.ic_d_coin,
+            title = R.string.tpl_no_credits_title,
+            messageText = getString(R.string.tpl_no_credits_body, cost, viewModel.credits),
+            primary = R.string.tpl_get_credits,
+            onPrimary = { openCredits() },
+            secondary = R.string.tpl_upgrade_pro,
+            onSecondary = { openPurchase() }
+        )
     }
 
     companion object {
