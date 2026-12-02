@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!--
+    Splash (design): a full-screen video plays, then it shrinks into a 96dp rounded logo while the
+    title moves up and a 120 x 3dp progress line fills. The layers overlap and the video box is
+    resized in code, so a FrameLayout is the simplest container here.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/splashRoot"
@@ -8,63 +13,62 @@
     android:background="@color/app_bg"
     tools:context=".activity.SplashActivity">
 
-    <!-- Logo tile: 96dp rounded square (accent) with a heart -->
-    <ImageView
-        android:id="@+id/ivLogo"
-        android:layout_width="96dp"
-        android:layout_height="96dp"
-        android:background="@drawable/bg_splash_logo"
-        android:contentDescription="@string/splash_title"
-        android:padding="24dp"
-        android:src="@drawable/ic_splash_heart"
-        app:layout_constraintBottom_toTopOf="@id/tvTitle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_chainStyle="packed" />
+    <!-- Video: starts full screen (centre-cropped) and is resized to the logo tile in code -->
+    <TextureView
+        android:id="@+id/videoView"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
+    <!-- Fade from the video into the background: 340dp at the bottom -->
+    <View
+        android:id="@+id/fadeBottom"
+        android:layout_width="match_parent"
+        android:layout_height="340dp"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_splash_fade" />
+
+    <!-- Title + tagline, 10dp apart, centered; moved vertically in code -->
+    <LinearLayout
+        android:id="@+id/textBlock"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:letterSpacing="-0.02"
-        android:text="@string/splash_title"
-        android:textColor="@color/app_fg"
-        android:textSize="30sp"
-        android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/tvTagline"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/ivLogo" />
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/tvTagline"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="14dp"
-        android:text="@string/splash_tagline"
-        android:textColor="@color/app_text_secondary"
-        android:textSize="13sp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
+        <TextView
+            android:id="@+id/tvTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="-0.02"
+            android:text="@string/splash_title"
+            android:textColor="@color/app_fg"
+            android:textSize="30sp"
+            android:textStyle="bold" />
 
-    <!-- Thin progress line near the bottom: 120dp x 3dp -->
+        <TextView
+            android:id="@+id/tvTagline"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:fontFamily="sans-serif-medium"
+            android:text="@string/splash_tagline"
+            android:textColor="@color/app_text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
+
+    <!-- Progress line: 120 x 3dp, radius 2, 90dp from the bottom -->
     <com.google.android.material.progressindicator.LinearProgressIndicator
         android:id="@+id/progressBar"
         android:layout_width="120dp"
         android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="90dp"
+        android:alpha="0"
         android:max="100"
         android:progress="0"
         app:indicatorColor="@color/app_color"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
         app:trackColor="@color/app_border"
         app:trackCornerRadius="2dp"
         app:trackThickness="3dp" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+</FrameLayout>

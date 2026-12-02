@@ -33,6 +33,8 @@
     <color name="app_chip_on">#FF151515</color>
     <!-- Emphasised secondary text (e.g. the "Suggested" tag) -->
     <color name="app_text_secondary2">#FF3F3F46</color>
+    <!-- Fully transparent version of app_bg (used by gradients that fade into the background) -->
+    <color name="app_bg_clear">#00FFFFFF</color>
 
     <!-- Fixed base colors (not themed): only used as ripple masks -->
     <color name="white">#FFFFFFFF</color>

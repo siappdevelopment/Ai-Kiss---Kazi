@@ -12,6 +12,7 @@
     <color name="app_fg">#FFFFFFFF</color>
     <color name="app_text_secondary">#FFA1A1AA</color>
     <color name="app_text_secondary2">#FFD4D4D8</color>
+    <color name="app_bg_clear">#00111111</color>
     <color name="app_danger">#FFFF5252</color>
     <!-- Highlighted chip from the design (pink-lavender gradient + dark text); same in light and dark -->
     <color name="app_chip_start">#FFFFC9E2</color>
