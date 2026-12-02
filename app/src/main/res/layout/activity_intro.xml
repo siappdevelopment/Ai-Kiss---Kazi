@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Onboarding page (design, 360 x 800 frame): media 440dp high at the top with a fade into the
+    background, headline and text anchored from the bottom, dots + 54dp button, and 194dp reserved
+    for the native ad. Page 2 shows the "Text to Video" card, page 3 the status chip and the
+    "Original" photo (toggled in BaseIntroActivity).
+-->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -8,106 +14,320 @@
     android:background="@color/app_bg"
     tools:context=".activity.BaseIntroActivity">
 
-    <!-- Illustration: fills all free height, scales to fit on any screen -->
-    <ImageView
-        android:id="@+id/ivIntro"
+    <!-- Anchors taken from the design -->
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideMediaEnd"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_begin="446dp" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_end="366dp" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideDesc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_end="312dp" />
+
+    <androidx.constraintlayout.widget.Guideline
+        android:id="@+id/guideButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        app:layout_constraintGuide_end="206dp" />
+
+    <!-- Media: black backdrop, poster / photo (pages 2 and 3), the video on top -->
+    <View
+        android:id="@+id/mediaBackdrop"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginTop="16dp"
-        android:layout_marginBottom="20dp"
-        android:contentDescription="@null"
-        android:importantForAccessibility="no"
-        android:scaleType="fitCenter"
-        app:layout_constraintBottom_toTopOf="@id/tvTitle"
+        android:layout_height="440dp"
+        android:background="@android:color/black"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <ImageView
+        android:id="@+id/ivPoster"
+        android:layout_width="0dp"
+        android:layout_height="440dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <TextureView
+        android:id="@+id/videoView"
+        android:layout_width="0dp"
+        android:layout_height="440dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Fade into the background (bottom 62% of the 446dp media area) and dark scrim at the top -->
+    <View
+        android:id="@+id/fadeBottom"
+        android:layout_width="0dp"
+        android:layout_height="276dp"
+        android:background="@drawable/bg_intro_fade_bottom"
+        app:layout_constraintBottom_toTopOf="@id/guideMediaEnd"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
+    <View
+        android:id="@+id/fadeTop"
+        android:layout_width="0dp"
+        android:layout_height="80dp"
+        android:background="@drawable/bg_intro_fade_top"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <!-- Page 2: Text to Video card (top 256, sides 12, radius 20) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/cardT2"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="256dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/bg_credit_balance"
+        android:elevation="10dp"
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="14dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivT2Type"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_d_type"
+            app:layout_constraintBottom_toBottomOf="@id/tvT2Label"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/tvT2Label"
+            app:tint="@color/app_text_secondary" />
+
+        <TextView
+            android:id="@+id/tvT2Label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="@string/home_quick_text_to_video"
+            android:textColor="@color/app_text_secondary"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toEndOf="@id/ivT2Type"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <TextView
+            android:id="@+id/tvT2Text"
+            android:layout_width="0dp"
+            android:layout_height="40dp"
+            android:layout_marginTop="10dp"
+            android:lineSpacingMultiplier="1.1"
+            android:textColor="@color/app_fg"
+            android:textSize="14sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvT2Label" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/progressT2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:max="100"
+            android:progress="0"
+            app:indicatorColor="@color/app_color"
+            app:layout_constraintBottom_toBottomOf="@id/btnT2"
+            app:layout_constraintEnd_toStartOf="@id/btnT2"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/btnT2"
+            app:trackColor="@color/app_border"
+            app:trackCornerRadius="2dp"
+            app:trackThickness="4dp" />
+
+        <LinearLayout
+            android:id="@+id/btnT2"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_intro_mini_button"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvT2Text">
+
+            <ImageView
+                android:layout_width="15dp"
+                android:layout_height="15dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_sparkles"
+                app:tint="@color/app_color_on" />
+
+            <TextView
+                android:id="@+id/tvT2Button"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:textColor="@color/app_color_on"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="Generate" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <!-- Page 3: status chip (left 12, top 84, 36dp high) -->
+    <LinearLayout
+        android:id="@+id/chipT3"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginStart="12dp"
+        android:layout_marginTop="84dp"
+        android:background="@drawable/bg_intro_status_pill"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivT3Icon"
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_d_image"
+            app:tint="@android:color/white" />
+
+        <TextView
+            android:id="@+id/tvT3Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textColor="@android:color/white"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="Clothes Changer: photo selected" />
+    </LinearLayout>
+
+    <!-- Page 3: "Original" photo (right 16, top 168, 92 x 122, 3dp white frame, rotated 7 degrees) -->
+    <FrameLayout
+        android:id="@+id/cardOriginal"
+        android:layout_width="92dp"
+        android:layout_height="122dp"
+        android:layout_marginTop="168dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_intro_original_frame"
+        android:clipToOutline="true"
+        android:elevation="8dp"
+        android:padding="3dp"
+        android:rotation="7"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <ImageView
+            android:id="@+id/ivOriginal"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:importantForAccessibility="no"
+            android:scaleType="matrix"
+            android:src="@drawable/intro_t3_photo" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_intro_original_label"
+            android:gravity="center"
+            android:paddingVertical="3dp"
+            android:text="@string/intro_original"
+            android:textColor="@android:color/white"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </FrameLayout>
+
+    <!-- Headline (28sp, bottom 366 from the screen bottom) and text (15sp, bottom 312) -->
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="28dp"
-        android:gravity="center"
+        android:layout_marginHorizontal="12dp"
+        android:letterSpacing="-0.02"
+        android:lineSpacingMultiplier="0.94"
         android:textColor="@color/app_fg"
-        android:textSize="26sp"
+        android:textSize="28sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/tvDescription"
+        app:layout_constraintBottom_toTopOf="@id/guideTitle"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        tools:text="AI Videos" />
+        tools:text="Turn Photos Into Romantic Moments" />
 
     <TextView
         android:id="@+id/tvDescription"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="32dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="24dp"
-        android:gravity="center"
-        android:lineSpacingMultiplier="1.15"
+        android:layout_marginHorizontal="12dp"
+        android:lineSpacingMultiplier="1.2"
         android:textColor="@color/app_text_secondary"
         android:textSize="15sp"
-        app:layout_constraintBottom_toTopOf="@id/bottomRow"
+        app:layout_constraintBottom_toTopOf="@id/guideDesc"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        tools:text="Experience stunning AI-powered video transformations like never before" />
+        tools:text="Create beautiful kiss and hug videos with the power of AI." />
 
-    <!-- Page indicators (left) + Next / Continue (right) -->
-    <LinearLayout
-        android:id="@+id/bottomRow"
+    <!-- Dots (6dp high, 6dp apart, centered) and the 54dp button, 16dp apart -->
+    <TextView
+        android:id="@+id/btnNext"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="24dp"
-        android:layout_marginBottom="12dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toTopOf="@id/guideAd"
+        android:layout_height="54dp"
+        android:layout_marginHorizontal="12dp"
+        android:background="@drawable/bg_purchase_pill"
+        android:gravity="center"
+        android:textColor="@color/app_color_on"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:layout_constraintBottom_toTopOf="@id/guideButton"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+        app:layout_constraintStart_toStartOf="parent"
+        tools:text="Continue" />
 
-        <LinearLayout
-            android:id="@+id/indicatorContainer"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_vertical"
-            android:orientation="horizontal" />
-
-        <TextView
-            android:id="@+id/btnNext"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:background="@drawable/bg_language_button"
-            android:gravity="center"
-            android:minWidth="112dp"
-            android:paddingHorizontal="24dp"
-            android:textColor="@color/app_color_on"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            tools:text="Next" />
-    </LinearLayout>
-
-    <!-- Screen split: content uses the top 60%, the bottom 40% is reserved for the ad -->
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideAd"
+    <LinearLayout
+        android:id="@+id/indicatorContainer"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="6dp"
+        android:layout_marginBottom="16dp"
         android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.60" />
+        app:layout_constraintBottom_toTopOf="@id/btnNext"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Space reserved for the bottom ad (nothing is shown or loaded here yet) -->
+    <!-- Space reserved for the bottom native ad (194dp, sides 12, bottom 12): nothing is shown or loaded here yet -->
     <FrameLayout
         android:id="@+id/adContainer"
         android:layout_width="0dp"
-        android:layout_height="0dp"
+        android:layout_height="182dp"
         android:layout_marginHorizontal="12dp"
-        android:layout_marginBottom="8dp"
+        android:layout_marginBottom="12dp"
         android:visibility="invisible"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/guideAd" />
+        app:layout_constraintStart_toStartOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

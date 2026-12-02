@@ -14,12 +14,12 @@
     <string name="language_suggested">Suggested</string>
     <string name="intro_next">Next</string>
     <string name="intro_get_started">Get Started</string>
-    <string name="intro_one_title">AI Videos</string>
-    <string name="intro_one_desc">Experience stunning AI-powered video transformations like never before</string>
-    <string name="intro_two_title">AI Photo Magic</string>
-    <string name="intro_two_desc">Turn your photos into creative, eye-catching moments with a single tap</string>
-    <string name="intro_three_title">Create &amp; Share</string>
-    <string name="intro_three_desc">Make romantic kiss and hug videos in seconds and share them with the people you love</string>
+    <string name="intro_one_title">Turn Photos Into Romantic Moments</string>
+    <string name="intro_one_desc">Create beautiful kiss and hug videos with the power of AI.</string>
+    <string name="intro_two_title">Bring Your Photos to Life</string>
+    <string name="intro_two_desc">Transform still photos into beautiful, moving memories.</string>
+    <string name="intro_three_title">Endless Creativity With AI</string>
+    <string name="intro_three_desc">Explore new outfits, hairstyles, dance moves, and creative photo styles.</string>
     <string name="purchase_title">Unlock Your AI Creativity</string>
     <string name="purchase_feature_1">Advanced AI video</string>
     <string name="purchase_feature_2">Unlock all templates</string>
@@ -153,4 +153,12 @@
     <string name="credits_pack_title">%1$d credits</string>
     <string name="credits_pack_videos">%1$d videos</string>
     <string name="credits_buy">Buy %1$s · %2$s</string>
+    <string name="intro_continue">Continue</string>
+    <string name="intro_t2_prompt">A stylish woman dancing with smooth, cinematic moves</string>
+    <string name="intro_t2_generate">Generate</string>
+    <string name="intro_t2_done">Done</string>
+    <string name="intro_percent">%1$d%%</string>
+    <string name="intro_original">Original</string>
+    <string name="intro_t3_selected">Clothes Changer: photo selected</string>
+    <string name="intro_t3_done">Outfit changed</string>
 </resources>
