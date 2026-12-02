@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sound switch track 48 x 28 (radius 14): pink-lavender gradient when on, border color when off -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="@color/app_chip_end"
+                android:startColor="@color/app_chip_start" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/app_border2" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</selector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One option chip: equal share of the row, 42dp high, radius 14, 14sp bold -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="0dp"
+    android:layout_height="42dp"
+    android:layout_weight="1"
+    android:background="@drawable/bg_option_chip"
+    android:gravity="center"
+    android:textColor="@color/work_chip_text"
+    android:textSize="14sp"
+    android:textStyle="bold" />

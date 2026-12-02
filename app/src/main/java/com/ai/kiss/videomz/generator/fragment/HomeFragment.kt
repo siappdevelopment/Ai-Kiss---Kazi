@@ -17,6 +17,7 @@ import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
 import com.ai.kiss.videomz.generator.activity.TempCategoryActivity
+import com.ai.kiss.videomz.generator.activity.TextToVideoActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
 import com.ai.kiss.videomz.generator.model.HomeUiState
@@ -64,7 +65,13 @@ class HomeFragment : Fragment() {
             onCredits = { openCredits() },
             onPremium = { openPurchase() },
             onTryNow = { showComingSoon() },
-            onQuickAction = { showComingSoon() },
+            onQuickAction = { action ->
+                if (action.id == "text_to_video") {
+                    startActivity(Intent(requireContext(), TextToVideoActivity::class.java))
+                } else {
+                    showComingSoon()
+                }
+            },
             onSeeAll = { category ->
                 startActivity(TempCategoryActivity.newIntent(requireContext(), category.id))
             },
