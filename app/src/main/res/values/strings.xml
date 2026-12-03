@@ -60,12 +60,16 @@
     <string name="setting_join_pro">Join Pro</string>
     <string name="setting_general">GENERAL</string>
     <string name="setting_about">About</string>
+    <string name="setting_theme_light">Theme: Light</string>
+    <string name="setting_theme_dark">Theme: Dark</string>
+    <string name="setting_switch_to_dark">Switch to Dark</string>
+    <string name="setting_switch_to_light">Switch to Light</string>
     <string name="setting_change_language">Change Language</string>
     <string name="setting_restore_purchases">Restore Purchases</string>
     <string name="setting_redeem_code">Redeem Code</string>
     <string name="setting_privacy_policy">Privacy Policy</string>
     <string name="setting_app_version">App Version</string>
-    <string name="setting_version_format">v%1$s</string>
+    <string name="setting_rate_us">Rate Us</string>
     <string name="setting_redeem_hint">Enter your code</string>
     <string name="setting_redeem_action">Redeem</string>
     <string name="setting_cancel">Cancel</string>

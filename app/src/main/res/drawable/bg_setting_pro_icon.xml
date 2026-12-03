@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Unlock Pro icon box: design 46x46, radius 14, accent color -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/app_color" />
+    <corners android:radius="14dp" />
+</shape>
