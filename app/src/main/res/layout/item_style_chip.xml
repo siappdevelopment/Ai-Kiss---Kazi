@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Style chip (AI Photo): padding 8 14, radius 18, pink-lavender gradient when selected -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_style_chip"
+    android:paddingHorizontal="14dp"
+    android:paddingVertical="8dp"
+    android:textColor="@color/work_chip_text"
+    android:textSize="13sp"
+    android:textStyle="bold" />

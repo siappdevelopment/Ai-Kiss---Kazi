@@ -12,13 +12,10 @@ import com.ai.kiss.videomz.generator.databinding.ItemCategoryTemplateBinding
 import com.ai.kiss.videomz.generator.model.Template
 import kotlin.math.abs
 
-/** Badge shown on the top-start corner of a category card. */
 enum class CategoryBadge { FREE, NEW, PRO }
 
-/** One card of the category grid: the template and the badge it shows. */
 data class CategoryItem(val template: Template, val badge: CategoryBadge)
 
-/** Two-column grid of the templates of one category (TempCategoryActivity). */
 class CategoryGridAdapter(
     private val onClick: (Template) -> Unit
 ) : ListAdapter<CategoryItem, CategoryGridAdapter.Holder>(Diff) {

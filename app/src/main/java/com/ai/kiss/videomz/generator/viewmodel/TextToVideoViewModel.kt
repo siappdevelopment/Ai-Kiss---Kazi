@@ -19,7 +19,7 @@ class TextToVideoViewModel : ViewModel() {
     var cameraUri: Uri? = null
 
     /** TODO: replace with the real credit balance once billing exists. */
-    val credits = 0
+    val credits: Int get() = com.ai.kiss.videomz.generator.repo.CreditsRepo.balance
 
     /** Same rule as the design: a non-blank prompt is enough, the reference image is optional. */
     val isValid: Boolean get() = prompt.isNotBlank()

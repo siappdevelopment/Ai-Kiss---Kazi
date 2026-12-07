@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Result media frame (radius 20); the layout clips its children to it -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#FF111111" />
+    <corners android:radius="20dp" />
+</shape>

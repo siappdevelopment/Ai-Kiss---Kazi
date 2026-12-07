@@ -1,5 +1,6 @@
 package com.ai.kiss.videomz.generator.fragment
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -21,6 +22,7 @@ import com.ai.kiss.videomz.generator.adapter.WorkHeaderAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentMyWorkBinding
 import com.ai.kiss.videomz.generator.model.MyWorkUiState
 import com.ai.kiss.videomz.generator.model.WorkItem
+import com.ai.kiss.videomz.generator.repo.WorkRepo
 import com.ai.kiss.videomz.generator.viewmodel.MyWorkViewModel
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
@@ -71,8 +73,8 @@ class MyWorkFragment : Fragment() {
             onCreateNow = { (activity as? HomeActivity)?.showHomeTab() }
         )
         val works = WorkAdapter(
-            onClick = { comingSoon() },     // opening / previewing a creation is not built yet
-            onDownload = { comingSoon() },
+            onClick = { open(it) },
+            onDownload = { viewModel.download(it) },
             onDelete = { confirmDelete(it) }
         )
         headerAdapter = header
@@ -93,6 +95,12 @@ class MyWorkFragment : Fragment() {
 
         binding.btnRetry.setOnClickListener { viewModel.retry() }
         viewModel.state.observe(viewLifecycleOwner) { render(it) }
+        viewModel.message.observe(viewLifecycleOwner) { res ->
+            if (res != null) {
+                Toast.makeText(requireContext(), res, Toast.LENGTH_SHORT).show()
+                viewModel.messageShown()
+            }
+        }
     }
 
     private fun render(state: MyWorkUiState) {
@@ -142,8 +150,16 @@ class MyWorkFragment : Fragment() {
         )
     }
 
-    private fun comingSoon() {
-        Toast.makeText(requireContext(), R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+    /** Opens the creation in the user's video / photo viewer. */
+    private fun open(item: WorkItem) {
+        val view = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(WorkRepo.shareUri(requireContext(), item), WorkRepo.mimeType(item))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try {
+            startActivity(view)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(requireContext(), R.string.my_works_open_failed, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** The tab is hidden/shown (not recreated) by HomeActivity: pick up new creations when shown again. */

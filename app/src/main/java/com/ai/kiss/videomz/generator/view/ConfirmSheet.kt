@@ -38,12 +38,20 @@ object ConfirmSheet {
         /** Extra action of the secondary button (it always closes the sheet first). */
         onSecondary: (() -> Unit)? = null,
         options: List<SheetOption> = emptyList(),
-        onDismiss: (() -> Unit)? = null
+        onDismiss: (() -> Unit)? = null,
+        /** Optional color for the icon (and its soft round background), e.g. green for a success. */
+        @androidx.annotation.ColorInt iconColor: Int? = null
     ): BottomSheetDialog {
         val dialog = BottomSheetDialog(context)
         val inflater = LayoutInflater.from(context)
         val b = DialogConfirmSheetBinding.inflate(inflater)
         b.ivIcon.setImageResource(icon)
+        if (iconColor != null) {
+            b.ivIcon.imageTintList = android.content.res.ColorStateList.valueOf(iconColor)
+            b.ivIcon.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(iconColor, 40)
+            )
+        }
         b.tvTitle.setText(title)
         if (messageText != null) b.tvMessage.text = messageText else b.tvMessage.setText(message)
         b.btnSecondary.setText(secondary)

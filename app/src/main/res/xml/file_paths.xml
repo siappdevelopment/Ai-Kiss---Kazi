@@ -4,4 +4,8 @@
     <cache-path
         name="captures"
         path="captures/" />
+    <!-- Saved creations (WorkRepo.worksDir) are opened in the viewer through FileProvider -->
+    <files-path
+        name="works"
+        path="works/" />
 </paths>

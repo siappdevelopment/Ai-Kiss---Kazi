@@ -208,8 +208,7 @@ class TextToVideoActivity : AppCompatActivity() {
         when {
             !viewModel.isValid -> Toast.makeText(this, R.string.t2v_need_prompt, Toast.LENGTH_SHORT).show()
             viewModel.credits < VIDEO_COST -> showNotEnoughCredits()
-            // Generation is not built yet
-            else -> Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+            else -> startActivity(GenerationActivity.newIntent(this, isVideo = true))
         }
     }
 

@@ -21,7 +21,7 @@ class OpenTemplateViewModel : ViewModel() {
     var pendingSlot = -1
 
     /** TODO: replace with the real credit balance once billing exists. */
-    val credits = 0
+    val credits: Int get() = com.ai.kiss.videomz.generator.repo.CreditsRepo.balance
 
     fun photo(slot: Int): Uri? = if (slot == 0) photoA else photoB
 

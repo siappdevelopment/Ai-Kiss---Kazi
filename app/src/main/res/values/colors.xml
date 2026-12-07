@@ -36,6 +36,9 @@
     <!-- Fully transparent version of app_bg (used by gradients that fade into the background) -->
     <color name="app_bg_clear">#00FFFFFF</color>
 
+    <!-- Success (download done); same in light and dark -->
+    <color name="app_success">#FF22C55E</color>
+
     <!-- Fixed base colors (not themed): only used as ripple masks -->
     <color name="white">#FFFFFFFF</color>
 </resources>

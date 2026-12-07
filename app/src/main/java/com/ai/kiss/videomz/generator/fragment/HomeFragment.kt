@@ -13,6 +13,7 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.activity.AiPhotoActivity
 import com.ai.kiss.videomz.generator.activity.ImageToVideoActivity
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
@@ -72,6 +73,8 @@ class HomeFragment : Fragment() {
                         startActivity(Intent(requireContext(), TextToVideoActivity::class.java))
                     "image_to_video" ->
                         startActivity(Intent(requireContext(), ImageToVideoActivity::class.java))
+                    "ai_photo" ->
+                        startActivity(Intent(requireContext(), AiPhotoActivity::class.java))
                     else -> showComingSoon()
                 }
             },

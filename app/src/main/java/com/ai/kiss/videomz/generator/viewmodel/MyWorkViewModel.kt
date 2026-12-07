@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.model.MyWorkUiState
+import com.ai.kiss.videomz.generator.model.WorkItem
 import com.ai.kiss.videomz.generator.repo.WorkRepo
 import java.util.concurrent.Executors
 
@@ -18,6 +20,22 @@ class MyWorkViewModel(application: Application) : AndroidViewModel(application) 
     private val _state = MutableLiveData<MyWorkUiState>()
     val state: LiveData<MyWorkUiState> = _state
 
+    /** One-shot message (string resource) for a toast; the fragment clears it with [messageShown]. */
+    private val _message = MutableLiveData<Int?>()
+    val message: LiveData<Int?> = _message
+
+    fun messageShown() {
+        _message.value = null
+    }
+
+    /** Copies the creation to the public gallery off the main thread and reports the result. */
+    fun download(item: WorkItem) {
+        executor.execute {
+            val ok = WorkRepo.saveToGallery(getApplication(), item)
+            _message.postValue(if (ok) R.string.my_works_downloaded else R.string.my_works_download_failed)
+        }
+    }
+
     @Volatile
     private var loading = false
 
@@ -29,7 +47,7 @@ class MyWorkViewModel(application: Application) : AndroidViewModel(application) 
     var filter: Int = FILTER_ALL
 
     /** Deletes the file off the main thread, then reloads the list silently. */
-    fun delete(item: com.ai.kiss.videomz.generator.model.WorkItem) {
+    fun delete(item: WorkItem) {
         executor.execute {
             WorkRepo.delete(item)
             loading = false
@@ -47,6 +65,7 @@ class MyWorkViewModel(application: Application) : AndroidViewModel(application) 
         if (!silent) _state.value = MyWorkUiState.Loading
         executor.execute {
             val result = try {
+                WorkRepo.seedSamplesIfDebug(getApplication())
                 val works = WorkRepo.listWorks(getApplication())
                 if (works.isEmpty()) MyWorkUiState.Empty else MyWorkUiState.Success(works)
             } catch (e: Exception) {

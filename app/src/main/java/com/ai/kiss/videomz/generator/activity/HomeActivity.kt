@@ -1,5 +1,6 @@
 package com.ai.kiss.videomz.generator.activity
 
+import android.content.Intent
 import android.graphics.Typeface
 import android.os.Bundle
 import androidx.activity.OnBackPressedCallback
@@ -13,6 +14,7 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityHomeBinding
 import com.ai.kiss.videomz.generator.fragment.HomeFragment
 import com.ai.kiss.videomz.generator.fragment.MyWorkFragment
+import com.ai.kiss.videomz.generator.fragment.ReelsFragment
 import com.ai.kiss.videomz.generator.fragment.SettingFragment
 
 /**
@@ -51,10 +53,18 @@ class HomeActivity : AppCompatActivity() {
         }
 
         binding.navHome.setOnClickListener { selectTab(TAB_HOME) }
+        binding.navReels.setOnClickListener { selectTab(TAB_REELS) }
         binding.navGallery.setOnClickListener { selectTab(TAB_GALLERY) }
         binding.navSettings.setOnClickListener { selectTab(TAB_SETTINGS) }
         onBackPressedDispatcher.addCallback(this, backToHome)
         updateNav()
+    }
+
+    /** Opened again with EXTRA_OPEN_WORKS (e.g. from the generation screens): jump to My Works. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_OPEN_WORKS, false)) selectTab(TAB_GALLERY)
     }
 
     /** Lets a tab (e.g. the empty My Work screen's "Create Now") switch to Home. */
@@ -74,6 +84,7 @@ class HomeActivity : AppCompatActivity() {
     }
 
     private fun createFragment(tab: String): Fragment = when (tab) {
+        TAB_REELS -> ReelsFragment()
         TAB_GALLERY -> MyWorkFragment()
         TAB_SETTINGS -> SettingFragment()
         else -> HomeFragment()
@@ -83,6 +94,7 @@ class HomeActivity : AppCompatActivity() {
         // Design: selected tab = foreground color, icon scaled 1.12, label bold (700 vs 500)
         listOf(
             Triple(binding.navHome, binding.ivNavHome, binding.tvNavHome) to TAB_HOME,
+            Triple(binding.navReels, binding.ivNavReels, binding.tvNavReels) to TAB_REELS,
             Triple(binding.navGallery, binding.ivNavGallery, binding.tvNavGallery) to TAB_GALLERY,
             Triple(binding.navSettings, binding.ivNavSettings, binding.tvNavSettings) to TAB_SETTINGS
         ).forEach { (views, tab) ->
@@ -101,10 +113,13 @@ class HomeActivity : AppCompatActivity() {
         outState.putString(KEY_TAB, currentTab)
     }
 
-    private companion object {
-        const val KEY_TAB = "current_tab"
-        const val TAB_HOME = "home"
-        const val TAB_GALLERY = "gallery"
-        const val TAB_SETTINGS = "settings"
+    companion object {
+        /** Start Home with this extra (plus FLAG_ACTIVITY_CLEAR_TOP) to land on the My Works tab. */
+        const val EXTRA_OPEN_WORKS = "open_works"
+        private const val KEY_TAB = "current_tab"
+        private const val TAB_HOME = "home"
+        private const val TAB_REELS = "reels"
+        private const val TAB_GALLERY = "gallery"
+        private const val TAB_SETTINGS = "settings"
     }
 }

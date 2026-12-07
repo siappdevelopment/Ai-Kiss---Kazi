@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark pill over the result media (AI-generated / duration) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#BF111111" />
+    <corners android:radius="12dp" />
+</shape>

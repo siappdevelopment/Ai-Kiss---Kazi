@@ -38,7 +38,7 @@
             android:layout_height="68dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/home_nav_home"
-            app:layout_constraintEnd_toStartOf="@id/navGallery"
+            app:layout_constraintEnd_toStartOf="@id/navReels"
             app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -74,6 +74,47 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/navReels"
+            android:layout_width="0dp"
+            android:layout_height="68dp"
+            android:background="?attr/selectableItemBackground"
+            android:contentDescription="@string/home_nav_reels"
+            app:layout_constraintEnd_toStartOf="@id/navGallery"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@id/navHome"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <ImageView
+                android:id="@+id/ivNavReels"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:duplicateParentState="true"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_d_reels"
+                app:layout_constraintBottom_toTopOf="@id/tvNavReels"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed"
+                app:tint="@color/nav_icon_tint" />
+
+            <TextView
+                android:id="@+id/tvNavReels"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:duplicateParentState="true"
+                android:text="@string/home_nav_reels"
+                android:textColor="@color/nav_icon_tint"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/ivNavReels" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/navGallery"
             android:layout_width="0dp"
             android:layout_height="68dp"
@@ -81,7 +122,7 @@
             android:contentDescription="@string/my_works_title"
             app:layout_constraintEnd_toStartOf="@id/navSettings"
             app:layout_constraintHorizontal_weight="1"
-            app:layout_constraintStart_toEndOf="@id/navHome"
+            app:layout_constraintStart_toEndOf="@id/navReels"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView

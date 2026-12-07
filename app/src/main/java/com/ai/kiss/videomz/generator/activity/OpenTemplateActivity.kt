@@ -318,8 +318,7 @@ class OpenTemplateActivity : AppCompatActivity() {
             !viewModel.isValid(twoPhotos) ->
                 Toast.makeText(this, R.string.tpl_need_photos, Toast.LENGTH_SHORT).show()
             viewModel.credits < cost -> showNotEnoughCredits()
-            // Generation is not built yet
-            else -> Toast.makeText(this, R.string.home_coming_soon, Toast.LENGTH_SHORT).show()
+            else -> startActivity(GenerationActivity.newIntent(this, isVideo = isVideo, input = viewModel.photoA))
         }
     }
 
