@@ -15,6 +15,8 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityPurchaseCreditBinding
 import com.ai.kiss.videomz.generator.databinding.ItemCreditPackBinding
 import com.ai.kiss.videomz.generator.model.CreditPack
+import com.ai.kiss.videomz.generator.repo.BillingRepo
+import com.ai.kiss.videomz.generator.repo.CreditsRepo
 import com.ai.kiss.videomz.generator.repo.PurchaseRepo
 import com.ai.kiss.videomz.generator.viewmodel.PurchaseCreditViewModel
 
@@ -22,7 +24,7 @@ import com.ai.kiss.videomz.generator.viewmodel.PurchaseCreditViewModel
  * Credits screen (design "Credits"): current balance, one-time credit packs and the Buy button.
  * Opened from the Premium screen and from "Not enough credits". Follows the app theme (light / dark).
  */
-class PurchaseCreditActivity : AppCompatActivity() {
+class PurchaseCreditActivity : AppCompatActivity(), BillingRepo.Listener {
 
     private lateinit var binding: ActivityPurchaseCreditBinding
     private val viewModel: PurchaseCreditViewModel by viewModels()
@@ -45,7 +47,7 @@ class PurchaseCreditActivity : AppCompatActivity() {
             insets
         }
 
-        binding.tvBalance.text = intent.getIntExtra(EXTRA_CURRENT_CREDITS, 0).toString()
+        binding.tvBalance.text = CreditsRepo.balance.toString()
         binding.btnBack.setOnClickListener { finish() }
         binding.btnBuy.setOnClickListener { selectedPack()?.let { startPurchase(it) } }
 
@@ -58,7 +60,7 @@ class PurchaseCreditActivity : AppCompatActivity() {
             val item = ItemCreditPackBinding.inflate(inflater, binding.packsContainer, false)
             item.tvCredits.text = getString(R.string.credits_pack_title, pack.credits)
             item.tvVideos.text = getString(R.string.credits_pack_videos, pack.videos)
-            item.tvPackPrice.text = pack.price
+            item.tvPackPrice.text = packPrice(pack)
             item.root.setOnClickListener { selectPack(pack) }
             // 12dp between the rows
             (item.root.layoutParams as ViewGroup.MarginLayoutParams).topMargin = if (index == 0) 0 else dp(12)
@@ -75,15 +77,36 @@ class PurchaseCreditActivity : AppCompatActivity() {
         viewModel.selectedPackId = pack.id
         packViews.forEach { (id, item) -> item.root.isSelected = id == pack.id }
         binding.btnBuy.text = getString(
-            R.string.credits_buy, getString(R.string.credits_pack_title, pack.credits), pack.price
+            R.string.credits_buy, getString(R.string.credits_pack_title, pack.credits), packPrice(pack)
         )
     }
 
-    /** Hook for Google Play Billing. Until it is connected this only informs the user. */
-    private fun startPurchase(pack: CreditPack) {
-        val name = getString(R.string.credits_pack_title, pack.credits)
-        Toast.makeText(this, getString(R.string.purchase_billing_soon, name), Toast.LENGTH_SHORT).show()
+    /** Real Play price when loaded, else the design's text. */
+    private fun packPrice(pack: CreditPack) = BillingRepo.priceOfPack(pack.id) ?: pack.price
+
+    override fun onStart() {
+        super.onStart()
+        BillingRepo.listener = this
+        binding.tvBalance.text = CreditsRepo.balance.toString()
+        BillingRepo.restore(silent = true)
     }
+
+    override fun onStop() {
+        if (BillingRepo.listener === this) BillingRepo.listener = null
+        super.onStop()
+    }
+
+    override fun onPricesChanged() {
+        PurchaseRepo.creditPacks.forEach { packViews[it.id]?.tvPackPrice?.text = packPrice(it) }
+        selectedPack()?.let { selectPack(it) }
+    }
+
+    override fun onMessage(message: BillingRepo.Message) {
+        binding.tvBalance.text = CreditsRepo.balance.toString()
+        Toast.makeText(this, billingMessage(message), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun startPurchase(pack: CreditPack) = BillingRepo.buyPack(this, pack.id)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 

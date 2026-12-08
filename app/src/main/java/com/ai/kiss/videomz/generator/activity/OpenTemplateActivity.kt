@@ -38,9 +38,7 @@ class OpenTemplateActivity : AppCompatActivity() {
         val slot = viewModel.pendingSlot
         viewModel.pendingSlot = -1
         if (uri != null && slot >= 0) {
-            viewModel.setPhoto(slot, uri)
-            renderSlots()
-            renderCta()
+            checkAndSet(slot, uri)
         }
     }
 
@@ -50,9 +48,7 @@ class OpenTemplateActivity : AppCompatActivity() {
         viewModel.pendingSlot = -1
         viewModel.cameraUri = null
         if (saved && uri != null && slot >= 0) {
-            viewModel.setPhoto(slot, uri)
-            renderSlots()
-            renderCta()
+            checkAndSet(slot, uri)
         }
     }
 
@@ -173,6 +169,14 @@ class OpenTemplateActivity : AppCompatActivity() {
             view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> update() }
         }
     }
+
+    /** A photo is only accepted when a face is found; otherwise the Invalid Photo sheet opens. */
+    private fun checkAndSet(slot: Int, uri: android.net.Uri) =
+        com.ai.kiss.videomz.generator.view.FaceCheck.verify(this, uri, {
+            viewModel.setPhoto(slot, uri)
+            renderSlots()
+            renderCta()
+        }, { pick(slot) })
 
     /** Tapping a slot (or Replace) first asks where the photo comes from, for exactly that slot. */
     private fun pick(index: Int) {
@@ -318,7 +322,9 @@ class OpenTemplateActivity : AppCompatActivity() {
             !viewModel.isValid(twoPhotos) ->
                 Toast.makeText(this, R.string.tpl_need_photos, Toast.LENGTH_SHORT).show()
             viewModel.credits < cost -> showNotEnoughCredits()
-            else -> startActivity(GenerationActivity.newIntent(this, isVideo = isVideo, input = viewModel.photoA))
+            else -> ConfirmSheet.confirmGenerate(this, cost, viewModel.credits) {
+                startActivity(GenerationActivity.newIntent(this, isVideo = isVideo, input = viewModel.photoA))
+            }
         }
     }
 

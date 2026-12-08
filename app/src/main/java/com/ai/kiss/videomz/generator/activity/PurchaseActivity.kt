@@ -23,6 +23,7 @@ import com.ai.kiss.videomz.generator.databinding.ActivityPurchaseBinding
 import com.ai.kiss.videomz.generator.databinding.ItemBenefitBinding
 import com.ai.kiss.videomz.generator.databinding.ItemPurchasePlanBinding
 import com.ai.kiss.videomz.generator.model.PurchasePlan
+import com.ai.kiss.videomz.generator.repo.BillingRepo
 import com.ai.kiss.videomz.generator.repo.PurchaseRepo
 import com.ai.kiss.videomz.generator.viewmodel.PurchaseViewModel
 
@@ -31,7 +32,7 @@ import com.ai.kiss.videomz.generator.viewmodel.PurchaseViewModel
  * Shown once after the intro screens, and from Home / Settings / "Not enough credits".
  * Close / Back returns to where the user came from. The design keeps this screen dark in both themes.
  */
-class PurchaseActivity : AppCompatActivity() {
+class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
 
     private lateinit var binding: ActivityPurchaseBinding
     private val viewModel: PurchaseViewModel by viewModels()
@@ -94,7 +95,7 @@ class PurchaseActivity : AppCompatActivity() {
             val item = ItemPurchasePlanBinding.inflate(inflater, binding.plansContainer, false)
             item.tvPlanName.setText(plan.nameRes)
             item.tvPlanSub.text = getString(R.string.purchase_credits_included, plan.credits)
-            item.tvPrice.text = plan.price
+            item.tvPrice.text = BillingRepo.priceOfPlan(plan.id) ?: plan.price
             item.tvPer.setText(plan.perRes)
             if (plan.discount != null) {
                 item.tvDiscount.text = plan.discount
@@ -130,14 +131,11 @@ class PurchaseActivity : AppCompatActivity() {
 
     private fun setupClicks() {
         binding.btnClose.setOnClickListener { openMain() }
-        val restore = View.OnClickListener {
-            Toast.makeText(this, R.string.purchase_nothing_to_restore, Toast.LENGTH_SHORT).show()
-        }
+        val restore = View.OnClickListener { BillingRepo.restore() }
         binding.btnRestore.setOnClickListener(restore)
         binding.tvRestorePurchases.setOnClickListener(restore)
         binding.btnContinue.setOnClickListener {
-            val plan = PurchaseRepo.plans.first { it.id == viewModel.selectedPlanId }
-            startPurchase(getString(plan.nameRes))
+            BillingRepo.buyPlan(this, viewModel.selectedPlanId)
         }
         binding.btnBuyCredits.setOnClickListener {
             startActivity(
@@ -157,9 +155,23 @@ class PurchaseActivity : AppCompatActivity() {
         binding.tvPrivacy.setOnClickListener(linkClick)
     }
 
-    /** Hook for Google Play Billing. Until it is connected this only informs the user. */
-    private fun startPurchase(productName: String) {
-        Toast.makeText(this, getString(R.string.purchase_billing_soon, productName), Toast.LENGTH_SHORT).show()
+    override fun onStart() {
+        super.onStart()
+        BillingRepo.listener = this
+    }
+
+    override fun onStop() {
+        if (BillingRepo.listener === this) BillingRepo.listener = null
+        super.onStop()
+    }
+
+    override fun onPricesChanged() {
+        PurchaseRepo.plans.forEach { planViews[it.id]?.tvPrice?.text = BillingRepo.priceOfPlan(it.id) ?: it.price }
+    }
+
+    override fun onMessage(message: BillingRepo.Message) {
+        Toast.makeText(this, billingMessage(message), Toast.LENGTH_SHORT).show()
+        if (message == BillingRepo.Message.SUCCESS) openMain()
     }
 
     private fun openMain() {

@@ -66,7 +66,7 @@ class HomeFragment : Fragment() {
         val adapter = HomeAdapter(
             onCredits = { openCredits() },
             onPremium = { openPurchase() },
-            onTryNow = { showComingSoon() },
+            onTryNow = { startActivity(Intent(requireContext(), ImageToVideoActivity::class.java)) },
             onQuickAction = { action ->
                 when (action.id) {
                     "text_to_video" ->

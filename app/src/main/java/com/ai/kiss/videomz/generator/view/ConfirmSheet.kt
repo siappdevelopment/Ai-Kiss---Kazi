@@ -25,6 +25,22 @@ data class SheetOption(
  */
 object ConfirmSheet {
 
+    /** The design's "Generate this creation?" sheet; [onConfirm] runs only on the primary button. */
+    fun confirmGenerate(context: Context, cost: Int, balance: Int, onConfirm: () -> Unit) {
+        show(
+            context = context,
+            icon = com.ai.kiss.videomz.generator.R.drawable.ic_d_sparkles,
+            title = com.ai.kiss.videomz.generator.R.string.generate_confirm_title,
+            messageText = context.getString(
+                com.ai.kiss.videomz.generator.R.string.generate_confirm_body, cost, balance - cost
+            ),
+            primaryText = context.getString(com.ai.kiss.videomz.generator.R.string.generate_confirm_button, cost),
+            // The credits are taken when the user confirms; generation starts only if they were paid
+            onPrimary = { if (com.ai.kiss.videomz.generator.repo.CreditsRepo.spend(cost)) onConfirm() },
+            secondary = com.ai.kiss.videomz.generator.R.string.setting_cancel
+        )
+    }
+
     fun show(
         context: Context,
         @DrawableRes icon: Int,
@@ -33,6 +49,8 @@ object ConfirmSheet {
         /** Ready-made message text (with formatted values); used instead of [message] when given. */
         messageText: CharSequence? = null,
         @StringRes primary: Int? = null,
+        /** Ready-made primary button text (with formatted values); used instead of [primary]. */
+        primaryText: CharSequence? = null,
         onPrimary: () -> Unit = {},
         @StringRes secondary: Int,
         /** Extra action of the secondary button (it always closes the sheet first). */
@@ -61,10 +79,10 @@ object ConfirmSheet {
         }
 
         // Primary button is optional (the photo-source sheet only has options + cancel)
-        if (primary == null) {
+        if (primary == null && primaryText == null) {
             b.btnPrimary.visibility = View.GONE
         } else {
-            b.btnPrimary.setText(primary)
+            if (primaryText != null) b.btnPrimary.text = primaryText else b.btnPrimary.setText(primary!!)
             b.btnPrimary.setOnClickListener {
                 dialog.dismiss()
                 onPrimary()

@@ -43,7 +43,7 @@ class AiPhotoActivity : AppCompatActivity() {
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val slot = viewModel.pendingSlot
         viewModel.pendingSlot = -1
-        if (uri != null && slot >= 0) setPhoto(slot, uri)
+        if (uri != null && slot >= 0) checkAndSet(slot, uri)
     }
 
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
@@ -51,7 +51,7 @@ class AiPhotoActivity : AppCompatActivity() {
         val uri = viewModel.cameraUri
         viewModel.pendingSlot = -1
         viewModel.cameraUri = null
-        if (saved && uri != null && slot >= 0) setPhoto(slot, uri)
+        if (saved && uri != null && slot >= 0) checkAndSet(slot, uri)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -101,6 +101,10 @@ class AiPhotoActivity : AppCompatActivity() {
         slot.btnReplace.setOnClickListener { pick(index) }
         slot.btnRemove.setOnClickListener { setPhoto(index, null) }
     }
+
+    /** A photo is only accepted when a face is found; otherwise the Invalid Photo sheet opens. */
+    private fun checkAndSet(slot: Int, uri: android.net.Uri) =
+        com.ai.kiss.videomz.generator.view.FaceCheck.verify(this, uri, { setPhoto(slot, uri) }, { pick(slot) })
 
     private fun setPhoto(index: Int, uri: Uri?) {
         viewModel.photos[index] = uri
@@ -202,9 +206,9 @@ class AiPhotoActivity : AppCompatActivity() {
         when {
             !viewModel.isValid -> Toast.makeText(this, R.string.ai_photo_need_photo, Toast.LENGTH_SHORT).show()
             viewModel.credits < PHOTO_COST -> showNotEnoughCredits()
-            else -> startActivity(
-                GenerationActivity.newIntent(this, isVideo = false, input = viewModel.photos[0])
-            )
+            else -> ConfirmSheet.confirmGenerate(this, PHOTO_COST, viewModel.credits) {
+                startActivity(GenerationActivity.newIntent(this, isVideo = false, input = viewModel.photos[0]))
+            }
         }
     }
 

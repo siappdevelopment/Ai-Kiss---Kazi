@@ -39,6 +39,11 @@
     <string name="purchase_user_agreement">User Agreement</string>
     <string name="purchase_privacy">Privacy Policy</string>
     <string name="purchase_nothing_to_restore">No purchases to restore</string>
+    <string name="billing_success">Purchase successful</string>
+    <string name="billing_cancelled">Purchase cancelled</string>
+    <string name="billing_failed">Purchase failed. Please try again.</string>
+    <string name="billing_unavailable">Google Play is not available right now. Check your connection and try again.</string>
+    <string name="billing_restored">Purchases restored</string>
     <string name="purchase_link_unavailable">Link not available yet</string>
     <string name="purchase_billing_soon">Billing is not connected yet (%1$s)</string>
     <string name="home_logo">KISS AI</string>
@@ -284,4 +289,10 @@
     <string name="gen_download_success_body">Your creation was saved to your device.</string>
     <string name="gen_done">Done</string>
     <string name="gen_open_works">Open My Works</string>
+    <string name="invalid_photo_title">Invalid Photo</string>
+    <string name="invalid_photo_body">We could not detect a clear adult face. Try a brighter, front-facing photo.</string>
+    <string name="invalid_photo_choose">Choose Another</string>
+    <string name="generate_confirm_title">Generate this creation?</string>
+    <string name="generate_confirm_body">This will use %1$d credits. You will have %2$d left.</string>
+    <string name="generate_confirm_button">Generate (%1$d credits)</string>
 </resources>

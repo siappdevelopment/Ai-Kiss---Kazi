@@ -208,7 +208,9 @@ class TextToVideoActivity : AppCompatActivity() {
         when {
             !viewModel.isValid -> Toast.makeText(this, R.string.t2v_need_prompt, Toast.LENGTH_SHORT).show()
             viewModel.credits < VIDEO_COST -> showNotEnoughCredits()
-            else -> startActivity(GenerationActivity.newIntent(this, isVideo = true))
+            else -> ConfirmSheet.confirmGenerate(this, VIDEO_COST, viewModel.credits) {
+                startActivity(GenerationActivity.newIntent(this, isVideo = true))
+            }
         }
     }
 
