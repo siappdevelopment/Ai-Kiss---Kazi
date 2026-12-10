@@ -1,0 +1,263 @@
+{
+  "test_user_type": "",
+  "privacy_policy_url": "",
+  "normal_user": {
+    "ads_show": true,
+    "AI_Tools": {
+      "butt_enhancement": true,
+      "try_on_clothes_pro": true,
+      "breast_expansion": true,
+      "lip_bite_expressions": true,
+      "red_lip_gloss": true,
+      "waist_slimming": true
+    },
+    "app_open": "ca-app-pub-3940256099942544/9257395921",
+    "Native_Ad_Label_Color": "D4FF3F",
+    "Native_Ad_Button_Color": "",
+    "interads": "open",
+    "inter_interval_by_day": {
+      "1": 3,
+      "2": 240,
+      "3": 180,
+      "default": 120
+    },
+    "appopen_count_by_day": {
+      "1": 12,
+      "2": 24,
+      "3": 50,
+      "default": 50
+    },
+    "common_inter": "ca-app-pub-3940256099942544/1033173712",
+    "common_banner": "ca-app-pub-3940256099942544/9214589741",
+    "common_native": "ca-app-pub-3940256099942544/2247696110",
+    "banner_reload_seconds": 30,
+    "All_Screen": {
+      "Splash_Screen": {
+        "isEnable": true,
+        "Splash_Ad": "app_open",
+        "Interstitial_Id": "",
+        "AppOpen_Id": ""
+      },
+      "Language_Selection_Screen": {
+        "type": "native_300",
+        "Native": true,
+        "Native_Id": "",
+        "Native_After_Tap": true,
+        "Native_After_Tap_Id": ""
+      },
+      "Onboarding_Screen": {
+        "Pages": 3,
+        "Page1_Type": "native_200",
+        "Page1_Native": true,
+        "Page1_Native_Id": "",
+        "Page2_Type": "native_200",
+        "Page2_Native": true,
+        "Page2_Native_Id": "",
+        "Page3_Type": "native_200",
+        "Page3_Native": true,
+        "Page3_Native_Id": "",
+        "Get_Started_Interstitial": true,
+        "Get_Started_Interstitial_Id": ""
+      },
+      "Reels_Screen": {
+        "isEnable": true,
+        "every_count": 2,
+        "id": "",
+        "ads_show": "preload"
+      },
+      "Home_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "reloadEnable": false,
+        "reloadIntervalSeconds": 10,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Template_Category_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Open_Template_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Text_To_Video_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Image_To_Video_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "AI_Photo_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Lip_Bite_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "My_Work_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Generation_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Purchase_Screen": {
+        "type": "banner_adp",
+        "isEnable": false,
+        "banner_id": "",
+        "native_id": ""
+      }
+    }
+  },
+  "paid_user": {
+    "ads_show": true,
+    "AI_Tools": {
+      "butt_enhancement": true,
+      "try_on_clothes_pro": true,
+      "breast_expansion": true,
+      "lip_bite_expressions": true,
+      "red_lip_gloss": true,
+      "waist_slimming": true
+    },
+    "app_open": "ca-app-pub-3940256099942544/9257395921",
+    "Native_Ad_Label_Color": "D4FF3F",
+    "Native_Ad_Button_Color": "",
+    "interads": "open",
+    "inter_interval_by_day": {
+      "1": 3,
+      "2": 240,
+      "3": 180,
+      "default": 120
+    },
+    "appopen_count_by_day": {
+      "1": 12,
+      "2": 24,
+      "3": 50,
+      "default": 50
+    },
+    "common_inter": "ca-app-pub-3940256099942544/1033173712",
+    "common_banner": "ca-app-pub-3940256099942544/9214589741",
+    "common_native": "ca-app-pub-3940256099942544/2247696110",
+    "banner_reload_seconds": 30,
+    "All_Screen": {
+      "Splash_Screen": {
+        "isEnable": true,
+        "Splash_Ad": "app_open",
+        "Interstitial_Id": "",
+        "AppOpen_Id": ""
+      },
+      "Language_Selection_Screen": {
+        "type": "native_300",
+        "Native": true,
+        "Native_Id": "",
+        "Native_After_Tap": true,
+        "Native_After_Tap_Id": ""
+      },
+      "Onboarding_Screen": {
+        "Pages": 3,
+        "Page1_Type": "native_200",
+        "Page1_Native": true,
+        "Page1_Native_Id": "",
+        "Page2_Type": "native_200",
+        "Page2_Native": true,
+        "Page2_Native_Id": "",
+        "Page3_Type": "native_200",
+        "Page3_Native": true,
+        "Page3_Native_Id": "",
+        "Get_Started_Interstitial": true,
+        "Get_Started_Interstitial_Id": ""
+      },
+      "Reels_Screen": {
+        "isEnable": true,
+        "every_count": 2,
+        "id": "",
+        "ads_show": "preload"
+      },
+      "Home_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "reloadEnable": false,
+        "reloadIntervalSeconds": 10,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Template_Category_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Open_Template_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Text_To_Video_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Image_To_Video_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "AI_Photo_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Lip_Bite_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "My_Work_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Generation_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Purchase_Screen": {
+        "type": "banner_adp",
+        "isEnable": false,
+        "banner_id": "",
+        "native_id": ""
+      }
+    }
+  }
+}
+
+
+

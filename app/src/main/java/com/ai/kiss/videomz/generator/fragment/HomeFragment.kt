@@ -13,15 +13,12 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ai.kiss.videomz.generator.R
-import com.ai.kiss.videomz.generator.activity.AiPhotoActivity
-import com.ai.kiss.videomz.generator.activity.ImageToVideoActivity
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
-import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
 import com.ai.kiss.videomz.generator.activity.TempCategoryActivity
-import com.ai.kiss.videomz.generator.activity.TextToVideoActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
+import com.ai.kiss.videomz.generator.model.HomeItem
 import com.ai.kiss.videomz.generator.model.HomeUiState
 import com.ai.kiss.videomz.generator.viewmodel.HomeViewModel
 
@@ -64,20 +61,10 @@ class HomeFragment : Fragment() {
         }
 
         val adapter = HomeAdapter(
-            onCredits = { openCredits() },
+            onCredits = { },
             onPremium = { openPurchase() },
-            onTryNow = { startActivity(Intent(requireContext(), ImageToVideoActivity::class.java)) },
-            onQuickAction = { action ->
-                when (action.id) {
-                    "text_to_video" ->
-                        startActivity(Intent(requireContext(), TextToVideoActivity::class.java))
-                    "image_to_video" ->
-                        startActivity(Intent(requireContext(), ImageToVideoActivity::class.java))
-                    "ai_photo" ->
-                        startActivity(Intent(requireContext(), AiPhotoActivity::class.java))
-                    else -> showComingSoon()
-                }
-            },
+            onTryNow = { openTool(it) },
+            onQuickAction = { },
             onSeeAll = { category ->
                 startActivity(TempCategoryActivity.newIntent(requireContext(), category.id))
             },
@@ -111,21 +98,17 @@ class HomeFragment : Fragment() {
         }
     }
 
-    /** The credits chip opens the Credits screen (it returns here when closed). */
-    private fun openCredits() {
-        startActivity(
-            Intent(requireContext(), PurchaseCreditActivity::class.java)
-                // A fast double tap must not stack two Credits screens
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        )
-    }
-
     /** The crown opens the Premium screen (it returns here when closed). */
     private fun openPurchase() {
         startActivity(
             Intent(requireContext(), PurchaseActivity::class.java)
                 .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
         )
+    }
+
+    /** Hero "Try Now": opens the AI tool of the slide (the other tool screens are not built yet). */
+    private fun openTool(banner: com.ai.kiss.videomz.generator.model.HeroBanner) {
+        com.ai.kiss.videomz.generator.activity.ToolLauncher.open(requireContext(), banner.toolRes)
     }
 
     private fun showComingSoon() {

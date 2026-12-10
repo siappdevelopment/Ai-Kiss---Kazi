@@ -1,0 +1,147 @@
+package com.ai.kiss.videomz.generator.api
+
+import android.content.Context
+import com.ai.kiss.videomz.generator.repo.CreditsRepo
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+
+class ApiException(message: String, val code: String? = null) : Exception(message) {
+    val isNoCoins get() = code == "INSUFFICIENT_TOKENS" || code == "INSUFFICIENT_COINS" || code == "NOT_ENOUGH_TOKENS"
+}
+
+/** Result of one generation: the picture URL and the coin balance left on the server. */
+class GenResult(val imageUrl: String, val tokens: Int)
+
+/**
+ * Our backend (aikiss.triviawealth.com). Coins live on the server per device_id. All calls are
+ * blocking (HttpURLConnection): run them off the main thread.
+ */
+object KissApi {
+    const val BASE_URL = "https://aikiss.triviawealth.com"
+
+    private const val PREFS = "device"
+    private const val KEY_ID = "device_id"
+
+    /**
+     * The id the server keeps the coins under. It must survive Clear data and uninstall/reinstall, so
+     * it comes from ANDROID_ID (stable for this device + user + app signing key, reset only by a
+     * factory reset) and is hashed, so the server only sees an opaque value. A random id is the
+     * fallback for devices that return no usable ANDROID_ID.
+     */
+    fun deviceId(context: Context): String {
+        cached?.let { return it }
+        val app = context.applicationContext
+        val androidId = runCatching {
+            android.provider.Settings.Secure.getString(app.contentResolver, android.provider.Settings.Secure.ANDROID_ID)
+        }.getOrNull()
+        val id = if (!androidId.isNullOrBlank() && androidId != "9774d56d682e549c") {
+            java.security.MessageDigest.getInstance("SHA-256")
+                .digest("kiss:$androidId".toByteArray())
+                .joinToString("") { "%02x".format(it) }
+                .substring(0, 32)
+        } else {
+            val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            p.getString(KEY_ID, null) ?: UUID.randomUUID().toString().also { p.edit().putString(KEY_ID, it).apply() }
+        }
+        cached = id
+        return id
+    }
+
+    @Volatile
+    private var cached: String? = null
+
+    /** POST /api/register-device: registers the device (welcome coins on the first call) and syncs the balance. */
+    fun registerDevice(context: Context): Int {
+        val json = request("/api/register-device", "POST", body = """{"device_id":"${deviceId(context)}"}""", multipart = null, timeoutMs = 20_000)
+        return syncTokens(json) ?: throw ApiException(errorOf(json), json.optString("code"))
+    }
+
+    /** GET /api/images: tool id -> coin cost. */
+    fun catalogCosts(): Map<String, Int> {
+        val json = request("/api/images?limit=50", "GET", null, null, 20_000)
+        val arr = json.optJSONArray("data") ?: return emptyMap()
+        val out = HashMap<String, Int>()
+        for (i in 0 until arr.length()) {
+            val o = arr.getJSONObject(i)
+            out[o.optString("id")] = o.optInt("cost_coins")
+        }
+        return out
+    }
+
+    /**
+     * POST [endpoint] (multipart): [files] are field name -> file, [fields] are plain text fields.
+     * device_id is added here. Throws [ApiException] when the server says success=false.
+     */
+    fun generate(context: Context, endpoint: String, files: Map<String, File>, fields: Map<String, String>): GenResult {
+        val all = LinkedHashMap(fields).apply { put("device_id", deviceId(context)) }
+        val json = request(endpoint, "POST", null, Multipart(all, files), 180_000)
+        val tokens = syncTokens(json)
+        if (!json.optBoolean("success")) throw ApiException(errorOf(json), json.optString("code").ifEmpty { null })
+        val image = json.optString("image")
+        if (image.isEmpty()) throw ApiException("No result image")
+        return GenResult(image, tokens ?: CreditsRepo.balance)
+    }
+
+    private class Multipart(val fields: Map<String, String>, val files: Map<String, File>)
+
+    /** The server sends the balance on most replies, even errors: keep the app in step with it. */
+    private fun syncTokens(json: JSONObject): Int? {
+        if (!json.has("tokens")) return null
+        val t = json.optInt("tokens", -1)
+        if (t < 0) return null
+        CreditsRepo.syncServer(t)
+        return t
+    }
+
+    private fun errorOf(json: JSONObject) = json.optString("error").ifEmpty { "Request failed" }
+
+    private fun request(path: String, method: String, body: String?, multipart: Multipart?, timeoutMs: Int): JSONObject {
+        val conn = (URL(BASE_URL + path).openConnection() as HttpURLConnection).apply {
+            requestMethod = method
+            connectTimeout = 20_000
+            readTimeout = timeoutMs
+            setRequestProperty("Accept", "application/json")
+        }
+        try {
+            when {
+                multipart != null -> {
+                    val boundary = "----kiss${System.currentTimeMillis()}"
+                    conn.doOutput = true
+                    conn.setChunkedStreamingMode(0)
+                    conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+                    conn.outputStream.use { out ->
+                        multipart.fields.forEach { (k, v) ->
+                            out.write("--$boundary\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n".toByteArray())
+                        }
+                        multipart.files.forEach { (k, f) ->
+                            out.write(
+                                ("--$boundary\r\nContent-Disposition: form-data; name=\"$k\"; filename=\"${f.name}\"\r\n" +
+                                    "Content-Type: image/jpeg\r\n\r\n").toByteArray()
+                            )
+                            f.inputStream().use { it.copyTo(out) }
+                            out.write("\r\n".toByteArray())
+                        }
+                        out.write("--$boundary--\r\n".toByteArray())
+                    }
+                }
+                body != null -> {
+                    conn.doOutput = true
+                    conn.setRequestProperty("Content-Type", "application/json")
+                    conn.outputStream.use { it.write(body.toByteArray()) }
+                }
+            }
+            val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
+            val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            return try {
+                JSONObject(text)
+            } catch (e: Exception) {
+                throw ApiException("Bad response (HTTP ${conn.responseCode})")
+            }
+        } finally {
+            conn.disconnect()
+        }
+    }
+}

@@ -20,6 +20,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.LanguageActivity
+import com.ai.kiss.videomz.generator.activity.MyWorkActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.databinding.FragmentSettingBinding
 import com.ai.kiss.videomz.generator.databinding.ItemSettingRowBinding
@@ -50,6 +51,10 @@ class SettingFragment : Fragment() {
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             binding.scroll.updatePadding(bottom = bars.bottom + listBottom)
             insets
+        }
+
+        bindRow(binding.rowMyWork, R.drawable.ic_d_folder, R.string.my_works_title) {
+            startActivity(Intent(requireContext(), MyWorkActivity::class.java))
         }
 
         // Theme: title shows the current theme, the right side offers the other one (no chevron)
@@ -104,6 +109,7 @@ class SettingFragment : Fragment() {
 
     /** Saves the other theme; AppCompat recreates the screens, so the row is redrawn with it. */
     private fun toggleTheme() {
+        com.ai.kiss.videomz.generator.analytics.Track.setting("theme", if (isDarkNow()) "light" else "dark")
         ThemeRepo.setDark(requireContext(), !isDarkNow())
     }
 

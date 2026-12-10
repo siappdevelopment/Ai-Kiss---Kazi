@@ -10,7 +10,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -33,7 +33,10 @@ import java.io.IOException
  * optional motion prompt + suggestions, Duration / Resolution options, Sound and Generate.
  * Generation itself is not built yet, so the button only validates.
  */
-class ImageToVideoActivity : AppCompatActivity() {
+class ImageToVideoActivity : AdScreenActivity() {
+    override val adKey = "Image_To_Video_Screen"
+    override val interScreen = true
+
 
     private lateinit var binding: ActivityImageToVideoBinding
     private val viewModel: ImageToVideoViewModel by viewModels()
@@ -69,9 +72,8 @@ class ImageToVideoActivity : AppCompatActivity() {
             insets
         }
 
-        binding.tvCredits.text = viewModel.credits.toString()
+        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
         binding.btnBack.setOnClickListener { finish() }
-        binding.btnCredits.setOnClickListener { openCredits() }
 
         binding.chipOne.setOnClickListener { changeMode(two = false) }
         binding.chipTwo.setOnClickListener { changeMode(two = true) }
@@ -252,8 +254,6 @@ class ImageToVideoActivity : AppCompatActivity() {
             icon = R.drawable.ic_d_coin,
             title = R.string.tpl_no_credits_title,
             messageText = getString(R.string.tpl_no_credits_body, VIDEO_COST, viewModel.credits),
-            primary = R.string.tpl_get_credits,
-            onPrimary = { openCredits() },
             secondary = R.string.tpl_upgrade_pro,
             onSecondary = {
                 startActivity(
@@ -266,14 +266,6 @@ class ImageToVideoActivity : AppCompatActivity() {
         )
     }
 
-    private fun openCredits() {
-        startActivity(
-            Intent(this, PurchaseCreditActivity::class.java)
-                .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
-                // A fast double tap must not stack two Credits screens
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        )
-    }
 
     private companion object {
         const val VIDEO_COST = 30

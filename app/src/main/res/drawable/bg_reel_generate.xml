@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reels Generate button: vivid gradient, visible on the dark video in both themes -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="#FFFF4D6D"
+        android:startColor="#FFFF2D87" />
+    <corners android:radius="27dp" />
+</shape>

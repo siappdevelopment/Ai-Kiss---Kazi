@@ -11,6 +11,15 @@ object OnboardingRepo {
     fun isDone(context: Context): Boolean =
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DONE, false)
 
+    private const val KEY_AGE_CONFIRMED = "age_18_confirmed"
+
+    fun isAgeConfirmed(context: Context): Boolean =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_AGE_CONFIRMED, false)
+
+    fun markAgeConfirmed(context: Context) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_AGE_CONFIRMED, true).apply()
+    }
+
     fun markDone(context: Context) {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_DONE, true).apply()
     }

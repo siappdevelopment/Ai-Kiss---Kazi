@@ -14,9 +14,12 @@ import com.ai.kiss.videomz.generator.model.TemplateCategory
 object HomeRepo {
 
     val heroBanners: List<HeroBanner> = listOf(
-        HeroBanner(R.string.home_hero_1_title, R.string.home_hero_1_desc),
-        HeroBanner(R.string.home_hero_2_title, R.string.home_hero_2_desc),
-        HeroBanner(R.string.home_hero_3_title, R.string.home_hero_3_desc)
+        HeroBanner(R.string.ai_tool_butt, R.string.ai_tool_butt_sub, R.string.ai_tool_butt),
+        HeroBanner(R.string.ai_tool_try_on, R.string.ai_tool_try_on_sub, R.string.ai_tool_try_on),
+        HeroBanner(R.string.ai_tool_breast, R.string.ai_tool_breast_sub, R.string.ai_tool_breast),
+        HeroBanner(R.string.ai_tool_lip, R.string.ai_tool_lip_sub, R.string.ai_tool_lip),
+        HeroBanner(R.string.ai_tool_gloss, R.string.ai_tool_gloss_sub, R.string.ai_tool_gloss),
+        HeroBanner(R.string.ai_tool_waist, R.string.ai_tool_waist_sub, R.string.ai_tool_waist)
     )
 
     val quickActions: List<QuickAction> = listOf(

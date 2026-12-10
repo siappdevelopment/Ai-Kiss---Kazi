@@ -135,13 +135,31 @@
                 app:layout_constraintTop_toBottomOf="@id/tvGeneral">
 
                 <include
-                    android:id="@+id/rowTheme"
+                    android:id="@+id/rowMyWork"
                     layout="@layout/item_setting_row"
                     android:layout_width="0dp"
                     android:layout_height="52dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+
+                <View
+                    android:id="@+id/dividerMyWork"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:background="@color/app_border"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/rowMyWork" />
+
+                <include
+                    android:id="@+id/rowTheme"
+                    layout="@layout/item_setting_row"
+                    android:layout_width="0dp"
+                    android:layout_height="52dp"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/dividerMyWork" />
 
                 <View
                     android:id="@+id/dividerTheme"

@@ -37,6 +37,7 @@ class WorkHeaderAdapter(
 
     inner class Holder(private val b: ItemWorkHeaderBinding) : RecyclerView.ViewHolder(b.root) {
         init {
+            com.ai.kiss.videomz.generator.view.CoinBadge.bind(b.tvCredits)
             b.btnCredits.setOnClickListener { onCredits() }
             b.btnCreateNow.setOnClickListener { onCreateNow() }
             b.chipAll.setOnClickListener { onFilter(MyWorkViewModel.FILTER_ALL) }

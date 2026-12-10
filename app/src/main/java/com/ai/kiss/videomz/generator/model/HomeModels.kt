@@ -35,7 +35,9 @@ data class QuickAction(
 /** One slide of the hero banner. */
 data class HeroBanner(
     @StringRes val titleRes: Int,
-    @StringRes val descriptionRes: Int
+    @StringRes val descriptionRes: Int,
+    /** The AI tool this slide opens (its title string); 0 = none. */
+    @StringRes val toolRes: Int = 0
 )
 
 /** Rows of the outer (vertical) Home list. */

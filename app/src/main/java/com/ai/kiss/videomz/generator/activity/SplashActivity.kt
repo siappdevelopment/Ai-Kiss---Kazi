@@ -23,7 +23,22 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import com.ads.module.admob.AppOpenManager
+import com.ads.module.ads.ERainAd
+import com.ads.module.funtion.AdCallback
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.ads.AdRemoteConfig
+import com.ai.kiss.videomz.generator.ads.AdsConstants
+import com.ai.kiss.videomz.generator.ads.AdsManager
+import com.ai.kiss.videomz.generator.ads.AdsPrefs
+import com.ai.kiss.videomz.generator.ads.AppOpenLimiter
+import com.ai.kiss.videomz.generator.ads.ConsentHandler
+import com.ai.kiss.videomz.generator.ads.InstallReferrerHelper
+import com.ai.kiss.videomz.generator.ads.RemoteConfigUtils
+import com.ai.kiss.videomz.generator.ads.ResumeAdsEntryRule
+import com.ai.kiss.videomz.generator.ads.inter_splash
+import com.ai.kiss.videomz.generator.ads.isNetworkConnected
+import com.ai.kiss.videomz.generator.ads.open_resume
 import com.ai.kiss.videomz.generator.databinding.ActivitySplashBinding
 import com.ai.kiss.videomz.generator.repo.LanguageRepo
 import com.ai.kiss.videomz.generator.repo.OnboardingRepo
@@ -33,7 +48,7 @@ import com.ai.kiss.videomz.generator.repo.OnboardingRepo
  * 96dp rounded logo while the title moves up and a thin progress line fills; then the app moves on.
  * All colors come from the app palette, so the fade and texts follow the light / dark theme.
  */
-class SplashActivity : AppCompatActivity() {
+class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
 
     private lateinit var binding: ActivitySplashBinding
     private val handler = Handler(Looper.getMainLooper())
@@ -48,10 +63,32 @@ class SplashActivity : AppCompatActivity() {
     private var cornerPx = 0f
 
     private val videoTimeout = Runnable { startMorph() }
-    private val navigateRunnable = Runnable { openNextScreen() }
+    private val navigateRunnable = Runnable { onAnimationDone() }
+
+    // ---- ads flow: consent -> Remote Config -> splash ad (shown when the animation is over) -> next screen ----
+    private var getConfigSuccess = false
+    private var configApplied = false
+    private var animationDone = false
+    private var adStarted = false
+    private var paused = false
+    private var splashAd = "app_open"
+    private var consentHandler: ConsentHandler? = null
+    private val openedAt = android.os.SystemClock.elapsedRealtime()
+    private var stage = "start"
+
+    private val askNotifications = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
+        com.ai.kiss.videomz.generator.analytics.Track.permissionResult(android.Manifest.permission.POST_NOTIFICATIONS, granted, "splash")
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Android 13+: the notification permission is asked here, on the splash
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU &&
+            !com.ai.kiss.videomz.generator.notify.ExitNotification.canNotify(this) && savedInstanceState == null
+        ) {
+            com.ai.kiss.videomz.generator.analytics.Track.permissionAsked(android.Manifest.permission.POST_NOTIFICATIONS, "splash")
+            askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }
         enableEdgeToEdge()
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -66,12 +103,123 @@ class SplashActivity : AppCompatActivity() {
             insets
         }
 
+        // the last run stopped on the splash (crash / killed): report it once
+        getSharedPreferences("track", MODE_PRIVATE).let { sp ->
+            sp.getString("splash_stage", null)?.let { com.ai.kiss.videomz.generator.analytics.Track.splashNotCompleted(it) }
+            sp.edit().putString("splash_stage", "start").apply()
+        }
         setupVideoView()
         // Title starts 260dp below the centre (design: top 660 of 800)
         binding.splashRoot.doOnLayout { binding.textBlock.translationY = binding.splashRoot.height / 2f + dp(TITLE_START_DP) }
 
         // Safety net like the design: never wait longer than 7s for the video to finish
         handler.postDelayed(videoTimeout, VIDEO_TIMEOUT_MS)
+
+        // Whatever is slow (consent, config, ad on a bad network), the splash never waits longer than this
+        handler.postDelayed({ if (!isFinishing && !navigated && !adStarted) openNextScreen() }, MAX_SPLASH_MS)
+        startAds()
+    }
+
+    /** The install referrer tells normal from paid users; consent first (only when needed), then Remote Config. */
+    private fun startAds() {
+        InstallReferrerHelper.start(this)
+        RemoteConfigUtils.init(this, this)
+        stage = "consent"
+        consentHandler = ConsentHandler(activity = this, onConsentFlowCompleted = { loadingRemoteConfig() })
+        if (!AdsPrefs.isConfirmConsent && !AdsPrefs.isUserGlobal && hasInternet()) consentHandler?.requestConsent()
+        else loadingRemoteConfig()
+    }
+
+    /** Waits for Remote Config, at most DEFAULT_TIME_SPLASH. */
+    private fun loadingRemoteConfig() {
+        stage = "remote_config"
+        object : android.os.CountDownTimer(AdsConstants.DEFAULT_TIME_SPLASH, 100) {
+            override fun onTick(millisUntilFinished: Long) {
+                if (getConfigSuccess && millisUntilFinished < AdsConstants.DEFAULT_LIMIT_TIME_SPLASH) {
+                    checkRemoteConfigResult()
+                    cancel()
+                }
+            }
+
+            override fun onFinish() {
+                if (!getConfigSuccess) {
+                    com.ai.kiss.videomz.generator.analytics.Track.rcFetchTimeout(RemoteConfigUtils.adKey, AdsConstants.DEFAULT_TIME_SPLASH)
+                    checkRemoteConfigResult()
+                }
+            }
+        }.start()
+    }
+
+    private fun checkRemoteConfigResult() {
+        if (isFinishing || isDestroyed || configApplied) return
+        // the user type (normal / paid) must be known before the config is read
+        InstallReferrerHelper.whenReady { if (!isFinishing && !isDestroyed && !configApplied) applyRemoteConfig() }
+    }
+
+    private fun applyRemoteConfig() {
+        configApplied = true
+        stage = "animation"
+        AdRemoteConfig.initialize(this, RemoteConfigUtils.getAdRemoteConfig())
+        com.ai.kiss.videomz.generator.analytics.UserEvents.onOpen() // normal_user / paid_user (first time) or repeat_user
+        // The Language screen shows a native ad on the first run: load it now, while the animation plays
+        if (!LanguageRepo.isLanguageChosen(this)) {
+            AdsManager.loadNativeLanguage(this, AdsPrefs.firstLanguage, AdsManager.nativeAdLayout(AdsManager.languageNativeType()))
+        }
+        if (ResumeAdsEntryRule.shouldEnableOpenResume()) AppOpenManager.getInstance().setAppResumeAdId(AdRemoteConfig.open_resume.id)
+        // on / off by Remote Config and by the count of the last 24 hours (appopen_count_by_day)
+        AppOpenLimiter.apply()
+        if (animationDone) showSplashAd()
+    }
+
+    override fun loadSuccess() {
+        getConfigSuccess = true
+    }
+
+    /** A network that really reaches the internet (Wi-Fi without internet, or a captive portal, only has the transport). */
+    private fun hasInternet(): Boolean {
+        if (!isNetworkConnected()) return false
+        val cm = getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager ?: return false
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork ?: return false) ?: return false
+        return caps.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+
+    /** The animation is over: show the splash ad when the config is ready, otherwise wait for it (the hard limit above applies). */
+    private fun onAnimationDone() {
+        animationDone = true
+        if (navigated || isFinishing || isDestroyed) return
+        if (configApplied) showSplashAd()
+    }
+
+    /** Splash_Screen "Splash_Ad": "app_open" (App Open ad), "inter" (interstitial) or "none". Any failure goes straight on. */
+    private fun showSplashAd() {
+        if (adStarted || navigated || isFinishing || isDestroyed) return
+        splashAd = AdRemoteConfig.getInstance().unit("splash_ad").type.ifEmpty { "app_open" }
+        val splashInter = AdRemoteConfig.inter_splash
+        val splashOpen = AdRemoteConfig.getInstance().unit("appopen_splash")
+        val toNext = object : AdCallback() {
+            override fun onNextAction() {
+                super.onNextAction()
+                openNextScreen()
+            }
+
+            override fun onAdFailedToLoad(adError: com.google.android.gms.ads.LoadAdError?) {
+                super.onAdFailedToLoad(adError)
+                openNextScreen()
+            }
+        }
+        when {
+            splashAd == "app_open" && splashOpen.isEnable && hasInternet() -> {
+                adStarted = true
+                stage = "ad_loading"
+                AppOpenManager.getInstance().loadOpenAppAdSplash(this, splashOpen.id, 1500, 8000, true, toNext)
+            }
+            splashAd == "inter" && splashInter.isEnable && hasInternet() -> {
+                adStarted = true
+                stage = "ad_loading"
+                ERainAd.getInstance().loadSplashInterstitialAds(this, splashInter.id, 8000, 1500, toNext)
+            }
+            else -> openNextScreen()
+        }
     }
 
     private fun setupVideoView() {
@@ -205,6 +353,10 @@ class SplashActivity : AppCompatActivity() {
     private fun openNextScreen() {
         if (navigated || isFinishing || isDestroyed) return
         navigated = true
+        getSharedPreferences("track", MODE_PRIVATE).edit().remove("splash_stage").apply()
+        com.ai.kiss.videomz.generator.analytics.Track.splashDone(
+            android.os.SystemClock.elapsedRealtime() - openedAt, if (adStarted) splashAd else "none"
+        )
         // First launch: language -> intro screens; afterwards straight to the app.
         val next = when {
             !LanguageRepo.isLanguageChosen(this) -> LanguageActivity::class.java
@@ -217,11 +369,32 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        paused = false
+        if (adStarted && !navigated) {
+            // back from the ad (or the app was stopped on the splash ad): do not stay on the splash
+            val back = object : AdCallback() {
+                override fun onNextAction() {
+                    super.onNextAction()
+                    openNextScreen()
+                }
+            }
+            if (splashAd == "app_open") AppOpenManager.getInstance().onCheckShowAppOpenSplashWhenFail(this, back, 1000)
+            else ERainAd.getInstance().onCheckShowSplashWhenFail(this, back, 1000)
+        }
         // Continue a video that was paused when the app went to the background
         if (!morphStarted && playerReady) runCatching { player?.start() }
     }
 
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Home / recents while still on the splash (an ad opening on top is not leaving)
+        if (!navigated && !adStarted) com.ai.kiss.videomz.generator.analytics.Track.splashExit(
+            "home", stage, android.os.SystemClock.elapsedRealtime() - openedAt, hasInternet()
+        )
+    }
+
     override fun onPause() {
+        paused = true
         if (!morphStarted && playerReady) runCatching { player?.pause() }
         super.onPause()
     }
@@ -238,6 +411,7 @@ class SplashActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        consentHandler?.clear()
         handler.removeCallbacksAndMessages(null)
         morphAnimator?.cancel()
         progressAnimator?.cancel()
@@ -252,6 +426,7 @@ class SplashActivity : AppCompatActivity() {
 
     companion object {
         private const val VIDEO_TIMEOUT_MS = 7000L
+        private const val MAX_SPLASH_MS = 14000L // hard limit for a slow / no-internet start (an ad on screen is never cut)
         private const val MORPH_MS = 900L
         private const val FADE_MS = 800L
         private const val PROGRESS_MS = 1600L

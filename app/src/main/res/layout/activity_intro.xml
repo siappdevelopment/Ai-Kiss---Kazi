@@ -267,8 +267,8 @@
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
+        android:layout_marginHorizontal="24dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
         android:letterSpacing="-0.02"
         android:lineSpacingMultiplier="0.94"
         android:textColor="@color/app_fg"
@@ -282,8 +282,8 @@
     <TextView
         android:id="@+id/tvDescription"
         android:layout_width="0dp"
+        android:layout_marginHorizontal="24dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
         android:lineSpacingMultiplier="1.2"
         android:textColor="@color/app_text_secondary"
         android:textSize="15sp"
@@ -296,8 +296,8 @@
     <TextView
         android:id="@+id/btnNext"
         android:layout_width="0dp"
+        android:layout_marginHorizontal="24dp"
         android:layout_height="54dp"
-        android:layout_marginHorizontal="12dp"
         android:background="@drawable/bg_purchase_pill"
         android:gravity="center"
         android:textColor="@color/app_color_on"
@@ -318,14 +318,13 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Space reserved for the bottom native ad (194dp, sides 12, bottom 12): nothing is shown or loaded here yet -->
+    <!-- Native ad of the page (Onboarding_Screen "PageN_Native", 200dp): gone until an ad is on its way -->
     <FrameLayout
         android:id="@+id/adContainer"
         android:layout_width="0dp"
-        android:layout_height="182dp"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginBottom="12dp"
-        android:visibility="invisible"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="4dp"
+        android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />

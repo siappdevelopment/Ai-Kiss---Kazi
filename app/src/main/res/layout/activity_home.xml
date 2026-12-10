@@ -18,6 +18,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
+    <!-- Home banner: the very bottom of the screen, under the bottom bar; gone until an ad is ready (see HomeActivity) -->
+    <FrameLayout
+        android:id="@+id/fr_banner"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/app_bg"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <!--
         Bottom navigation as in the design: a full-width bar, icon above a label for each tab.
         The selected tab (isSelected on the tab view) turns icon + label to the accent color.
@@ -28,7 +39,7 @@
         android:layout_height="wrap_content"
         android:background="@drawable/bg_home_navbar"
         android:paddingTop="0dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/fr_banner"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent">
 
@@ -79,7 +90,7 @@
             android:layout_height="68dp"
             android:background="?attr/selectableItemBackground"
             android:contentDescription="@string/home_nav_reels"
-            app:layout_constraintEnd_toStartOf="@id/navGallery"
+            app:layout_constraintEnd_toStartOf="@id/navTools"
             app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toEndOf="@id/navHome"
             app:layout_constraintTop_toTopOf="parent">
@@ -115,24 +126,24 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/navGallery"
+            android:id="@+id/navTools"
             android:layout_width="0dp"
             android:layout_height="68dp"
             android:background="?attr/selectableItemBackground"
-            android:contentDescription="@string/my_works_title"
+            android:contentDescription="@string/ai_tools_nav"
             app:layout_constraintEnd_toStartOf="@id/navSettings"
             app:layout_constraintHorizontal_weight="1"
             app:layout_constraintStart_toEndOf="@id/navReels"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
-                android:id="@+id/ivNavGallery"
+                android:id="@+id/ivNavTools"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:duplicateParentState="true"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_d_folder"
-                app:layout_constraintBottom_toTopOf="@id/tvNavGallery"
+                android:src="@drawable/ic_d_sparkles"
+                app:layout_constraintBottom_toTopOf="@id/tvNavTools"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
@@ -140,19 +151,19 @@
                 app:tint="@color/nav_icon_tint" />
 
             <TextView
-                android:id="@+id/tvNavGallery"
+                android:id="@+id/tvNavTools"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:duplicateParentState="true"
-                android:text="@string/my_works_title"
+                android:text="@string/ai_tools_nav"
                 android:textColor="@color/nav_icon_tint"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/ivNavGallery" />
+                app:layout_constraintTop_toBottomOf="@id/ivNavTools" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -163,7 +174,7 @@
             android:contentDescription="@string/home_nav_settings"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_weight="1"
-            app:layout_constraintStart_toEndOf="@id/navGallery"
+            app:layout_constraintStart_toEndOf="@id/navTools"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView

@@ -1,24 +1,36 @@
 package com.ai.kiss.videomz.generator.repo
 
 import android.content.Context
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 
 /**
- * Credit balance and premium flag, saved on the device. Credits are added by [BillingRepo] after a
- * Google Play purchase and spent when a generation is confirmed.
+ * Coin balance and premium flag. The real balance lives on the server (per device id) and is
+ * synced from it ([syncServer]); the server also takes the coins when a generation runs.
  *
- * NOTE: this is local only (the user can clear app data). For a real launch keep the balance on a
- * server and verify purchase tokens there.
+ * Coins bought through Google Play are kept in [pending] until the backend has an endpoint that
+ * verifies a purchase token and credits the account; until then they are shown but the server
+ * does not know them.
  */
 object CreditsRepo {
     private const val PREFS = "credits"
     private const val KEY_BALANCE = "balance"
+    private const val KEY_PENDING = "pending"
     private const val KEY_PREMIUM = "premium"
 
     private var prefs: android.content.SharedPreferences? = null
+    private var server = 0
+    private var pending = 0
 
+    /** Total shown in the app: server coins + purchases the server has not credited yet. */
     @Volatile
     var balance = 0
         private set
+
+    private val _live = MutableLiveData(0)
+
+    /** The balance as live data: every coin badge in the app watches this. */
+    val live: LiveData<Int> = _live
 
     @Volatile
     var isPremium = false
@@ -27,21 +39,38 @@ object CreditsRepo {
     fun init(context: Context) {
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
-        balance = p.getInt(KEY_BALANCE, 0)
+        server = p.getInt(KEY_BALANCE, 0)
+        pending = p.getInt(KEY_PENDING, 0)
+        balance = server + pending
+        _live.postValue(balance)
         isPremium = p.getBoolean(KEY_PREMIUM, false)
     }
 
     /** True when the balance was never saved yet (first launch). */
     fun isFresh(): Boolean = prefs?.contains(KEY_BALANCE) != true
 
+    /** A Google Play purchase: shown at once, credited on the server later (see class doc). */
     @Synchronized
-    fun add(credits: Int) = save(balance + credits)
+    fun add(credits: Int) {
+        pending += credits
+        save()
+    }
 
-    /** Takes [cost] credits. Returns false (and changes nothing) when the balance is too low. */
+    /** The server's answer is the truth for its part of the balance. */
+    @Synchronized
+    fun syncServer(tokens: Int) {
+        server = tokens
+        save()
+    }
+
+    /** Takes [cost] coins in the app right away (the server takes its own when the job runs). */
     @Synchronized
     fun spend(cost: Int): Boolean {
         if (balance < cost) return false
-        save(balance - cost)
+        val fromServer = minOf(server, cost)
+        server -= fromServer
+        pending -= cost - fromServer
+        save()
         return true
     }
 
@@ -51,12 +80,9 @@ object CreditsRepo {
         prefs?.edit()?.putBoolean(KEY_PREMIUM, value)?.apply()
     }
 
-    /** Debug builds only: starts with a demo balance so the flow can be tried. */
-    @Synchronized
-    fun setDemo(credits: Int) = save(credits)
-
-    private fun save(value: Int) {
-        balance = value
-        prefs?.edit()?.putInt(KEY_BALANCE, value)?.apply()
+    private fun save() {
+        balance = server + pending
+        _live.postValue(balance)
+        prefs?.edit()?.putInt(KEY_BALANCE, server)?.putInt(KEY_PENDING, pending)?.apply()
     }
 }

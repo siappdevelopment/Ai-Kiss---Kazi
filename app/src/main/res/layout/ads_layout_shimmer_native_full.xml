@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Placeholder of ads_layout_native_full: the same media card and info card while the ad loads -->
+<com.facebook.shimmer.ShimmerFrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/shimmer_native_full"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/adx_bg"
+    app:shimmer_base_alpha="1"
+    app:shimmer_colored="false"
+    app:shimmer_direction="left_to_right"
+    app:shimmer_dropoff="0.50"
+    app:shimmer_duration="1400"
+    app:shimmer_highlight_alpha="0.50"
+    app:shimmer_intensity="0.16"
+    app:shimmer_repeat_delay="150"
+    app:shimmer_tilt="12"
+    tools:ignore="SpUsage, HardcodedText">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:background="@color/adx_shimmer" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/adx_bg"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/adx_stroke"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/ads_bg_conner_home"
+                        android:backgroundTint="@color/adx_shimmer" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <View
+                            android:layout_width="160dp"
+                            android:layout_height="16dp"
+                            android:background="@drawable/ads_bg_conner_home"
+                            android:backgroundTint="@color/adx_shimmer" />
+
+                        <View
+                            android:layout_width="100dp"
+                            android:layout_height="12dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/ads_bg_conner_home"
+                            android:backgroundTint="@color/adx_shimmer" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="13dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/ads_bg_conner_home"
+                    android:backgroundTint="@color/adx_shimmer" />
+
+                <View
+                    android:layout_width="220dp"
+                    android:layout_height="13dp"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/ads_bg_conner_home"
+                    android:backgroundTint="@color/adx_shimmer" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/ads_button_ok"
+                    android:backgroundTint="@color/adx_shimmer" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+</com.facebook.shimmer.ShimmerFrameLayout>

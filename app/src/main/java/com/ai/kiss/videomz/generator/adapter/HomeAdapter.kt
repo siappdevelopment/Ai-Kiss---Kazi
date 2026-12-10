@@ -33,7 +33,7 @@ import com.ai.kiss.videomz.generator.model.TemplateCategory
 class HomeAdapter(
     private val onCredits: () -> Unit,
     private val onPremium: () -> Unit,
-    private val onTryNow: () -> Unit,
+    private val onTryNow: (com.ai.kiss.videomz.generator.model.HeroBanner) -> Unit,
     private val onQuickAction: (QuickAction) -> Unit,
     private val onSeeAll: (TemplateCategory) -> Unit,
     private val onTemplate: (TemplateCategory, Template) -> Unit
@@ -91,6 +91,7 @@ class HomeAdapter(
 
     private inner class HeaderHolder(b: ItemHomeHeaderBinding) : RecyclerView.ViewHolder(b.root) {
         init {
+            com.ai.kiss.videomz.generator.view.CoinBadge.bind(b.tvCredits)
             b.btnCredits.setOnClickListener { onCredits() }
             b.btnPremium.setOnClickListener { onPremium() }
         }
@@ -100,7 +101,7 @@ class HomeAdapter(
     private inner class HeroHolder(private val b: ItemHomeHeroBinding) : RecyclerView.ViewHolder(b.root) {
         private var count = 0
         private val dots = listOf(b.dotOne, b.dotTwo, b.dotThree)
-        private val slideAdapter = HeroSlideAdapter { onTryNow() }
+        private val slideAdapter = HeroSlideAdapter { onTryNow(it) }
         private val layoutManager = LinearLayoutManager(b.root.context, LinearLayoutManager.HORIZONTAL, false)
         private val snapHelper = PagerSnapHelper()
 

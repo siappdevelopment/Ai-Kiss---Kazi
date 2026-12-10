@@ -15,7 +15,7 @@ import com.ai.kiss.videomz.generator.model.HeroBanner
  * itself stays a normal snapping list.
  */
 class HeroSlideAdapter(
-    private val onTryNow: () -> Unit
+    private val onTryNow: (HeroBanner) -> Unit
 ) : RecyclerView.Adapter<HeroSlideAdapter.Holder>() {
 
     private var banners: List<HeroBanner> = emptyList()
@@ -44,11 +44,14 @@ class HeroSlideAdapter(
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(banners[position % banners.size])
 
     inner class Holder(private val b: ItemHeroSlideBinding) : RecyclerView.ViewHolder(b.root) {
+        private var current: HeroBanner? = null
+
         init {
-            b.btnTryNow.setOnClickListener { onTryNow() }
+            b.btnTryNow.setOnClickListener { current?.let(onTryNow) }
         }
 
         fun bind(banner: HeroBanner) {
+            current = banner
             b.tvHeroTitle.setText(banner.titleRes)
             b.tvHeroDesc.setText(banner.descriptionRes)
         }

@@ -11,7 +11,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.content.FileProvider
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -34,7 +34,10 @@ import java.io.IOException
  * Direction with Suggest, Style chips, Aspect ratio and Generate. Generate opens the generation
  * flow (simulated for now, see GenerationViewModel).
  */
-class AiPhotoActivity : AppCompatActivity() {
+class AiPhotoActivity : AdScreenActivity() {
+    override val adKey = "AI_Photo_Screen"
+    override val interScreen = true
+
 
     private lateinit var binding: ActivityAiPhotoBinding
     private val viewModel: AiPhotoViewModel by viewModels()
@@ -70,9 +73,8 @@ class AiPhotoActivity : AppCompatActivity() {
             insets
         }
 
-        binding.tvCredits.text = viewModel.credits.toString()
+        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
         binding.btnBack.setOnClickListener { finish() }
-        binding.btnCredits.setOnClickListener { openCredits() }
         binding.btnGuidelines.setOnClickListener { showGuidelines() }
 
         slots = listOf(binding.slotMain, binding.slotB, binding.slotC)
@@ -218,8 +220,6 @@ class AiPhotoActivity : AppCompatActivity() {
             icon = R.drawable.ic_d_coin,
             title = R.string.tpl_no_credits_title,
             messageText = getString(R.string.tpl_no_credits_body, PHOTO_COST, viewModel.credits),
-            primary = R.string.tpl_get_credits,
-            onPrimary = { openCredits() },
             secondary = R.string.tpl_upgrade_pro,
             onSecondary = {
                 startActivity(
@@ -232,14 +232,6 @@ class AiPhotoActivity : AppCompatActivity() {
         )
     }
 
-    private fun openCredits() {
-        startActivity(
-            Intent(this, PurchaseCreditActivity::class.java)
-                .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
-                // A fast double tap must not stack two Credits screens
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        )
-    }
 
     private companion object {
         const val PHOTO_COST = 20

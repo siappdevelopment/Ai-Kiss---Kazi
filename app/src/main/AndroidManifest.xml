@@ -2,6 +2,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+        <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".KissApp"
         android:allowBackup="true"
@@ -56,6 +60,12 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".activity.LipBiteActivity"
+            android:exported="false" />
+        <activity
+            android:name=".activity.ToolActivity"
+            android:exported="false" />
+        <activity
             android:name=".activity.GenerationActivity"
             android:exported="false" />
         <activity
@@ -63,8 +73,7 @@
             android:theme="@style/Theme.KissHugVideo.Purchase"
             android:exported="false" />
         <activity
-            android:name=".activity.PurchaseCreditActivity"
-            android:theme="@style/Theme.KissHugVideo.Purchase"
+            android:name=".activity.MyWorkActivity"
             android:exported="false" />
         <activity
             android:name=".activity.HomeActivity"
@@ -89,6 +98,47 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <!-- Ads -->
+        <!-- the ad screen has no title bar (the stock theme of the ads library shows the app name on top of the ad) -->
+        <activity
+            android:name="com.google.android.gms.ads.AdActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            tools:node="merge"
+            tools:replace="android:theme" />
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="${app_id}" />
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="@string/facebook_app_id" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="@string/facebook_client_token" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="true" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="true" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="true" />
+
+        <service
+            android:name=".services.PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_d_sparkles" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="announcements" />
     </application>
 
 </manifest>

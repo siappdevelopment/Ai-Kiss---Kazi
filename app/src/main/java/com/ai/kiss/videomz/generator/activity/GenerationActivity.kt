@@ -11,13 +11,14 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ActivityGenerationBinding
 import com.ai.kiss.videomz.generator.model.WorkItem
+import com.ai.kiss.videomz.generator.repo.ToolRequest
 import com.ai.kiss.videomz.generator.repo.WorkRepo
 import com.ai.kiss.videomz.generator.view.ConfirmSheet
 import com.ai.kiss.videomz.generator.view.ResultVideoPlayer
@@ -33,7 +34,9 @@ import java.util.concurrent.Executors
  * Share, Create Again, Report). The generation itself is simulated for now, see
  * [GenerationViewModel]; the finished file is saved into My Works.
  */
-class GenerationActivity : AppCompatActivity() {
+class GenerationActivity : AdScreenActivity() {
+
+    override val adKey = "Generation_Screen"
 
     private lateinit var binding: ActivityGenerationBinding
     private val viewModel: GenerationViewModel by viewModels()
@@ -41,6 +44,12 @@ class GenerationActivity : AppCompatActivity() {
 
     private val isVideo get() = intent.getBooleanExtra(EXTRA_IS_VIDEO, true)
     private val inputUri: Uri? get() = intent.getStringExtra(EXTRA_INPUT_URI)?.let(Uri::parse)
+
+    /** Present when an AI tool started this flow (API-backed instead of the demo). */
+    private val toolRequest: ToolRequest?
+        get() = if (android.os.Build.VERSION.SDK_INT >= 33)
+            intent.getSerializableExtra(EXTRA_TOOL, ToolRequest::class.java)
+        else @Suppress("DEPRECATION") (intent.getSerializableExtra(EXTRA_TOOL) as? ToolRequest)
 
     private var player: ResultVideoPlayer? = null
     private var durationText = ""
@@ -58,7 +67,7 @@ class GenerationActivity : AppCompatActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.genRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(bars.left, bars.top, bars.right, bars.bottom)
+            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             insets
         }
         onBackPressedDispatcher.addCallback(this, backWhileRunning)
@@ -67,7 +76,7 @@ class GenerationActivity : AppCompatActivity() {
         setupFailed()
         setupResultTexts()
 
-        viewModel.startIfNeeded(isVideo)
+        viewModel.startIfNeeded(isVideo, toolRequest)
         viewModel.progress.observe(this) { renderProgress(it) }
         viewModel.phase.observe(this) { renderPhase(it) }
     }
@@ -136,6 +145,10 @@ class GenerationActivity : AppCompatActivity() {
         binding.panelResult.visibility = if (phase == GenPhase.RESULT) View.VISIBLE else View.GONE
         // While running, Back asks to cancel; afterwards it just leaves
         backWhileRunning.isEnabled = phase == GenPhase.RUNNING
+        if (phase == GenPhase.FAILED) {
+            val msg = viewModel.errorMessage
+            if (!msg.isNullOrBlank() && toolRequest != null) binding.tvFailedBody.text = msg
+        }
         if (phase == GenPhase.RESULT) viewModel.result?.let { showResult(it) }
     }
 
@@ -279,12 +292,11 @@ class GenerationActivity : AppCompatActivity() {
         )
     }
 
-    /** Leaves this screen and lands on the My Works tab (generation keeps going in the ViewModel only while open). */
+    /** Leaves this screen and opens My Works (generation keeps going in the ViewModel only while open). */
     private fun openWorks() {
         startActivity(
-            Intent(this, HomeActivity::class.java)
-                .putExtra(HomeActivity.EXTRA_OPEN_WORKS, true)
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            Intent(this, MyWorkActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
         finish()
     }
@@ -304,6 +316,11 @@ class GenerationActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_IS_VIDEO = "is_video"
         private const val EXTRA_INPUT_URI = "input_uri"
+        private const val EXTRA_TOOL = "tool_request"
+
+        /** An AI tool job: the photos and fields in [request] are sent to our API; [input] is the "Before" photo. */
+        fun newToolIntent(context: android.content.Context, request: ToolRequest, input: Uri?): Intent =
+            newIntent(context, isVideo = false, input = input).putExtra(EXTRA_TOOL, request)
 
         /** [input] is the user's photo (shown in the progress ring and as the "Before" image). */
         fun newIntent(context: android.content.Context, isVideo: Boolean, input: Uri? = null): Intent =

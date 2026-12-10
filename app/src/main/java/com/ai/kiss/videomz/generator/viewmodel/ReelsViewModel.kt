@@ -9,7 +9,11 @@ class ReelsViewModel : ViewModel() {
 
     val reels: List<Reel> = ReelsRepo.reels
 
+    /** Index of the reel shown (or the last one shown while an ad page is on). */
     var index = 0
+
+    /** Position in the pager (reels and ad pages together). */
+    var pos = 0
     var playing = true
     var muted = true
 

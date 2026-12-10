@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- dark theme values of the ad surface colours (see values/ads_colors.xml) -->
+    <color name="adx_bg">#FF1B2233</color>
+    <color name="adx_stroke">#FF2D3750</color>
+    <color name="adx_title">#FFF1F5F9</color>
+    <color name="adx_body">#FFCBD5E1</color>
+    <color name="adx_subtle">#FF94A3B8</color>
+    <color name="adx_shimmer">#FF2B3448</color>
+    <color name="adx_badge">#FF7BC47F</color>
+    <color name="adx_bg_50">#FF222B45</color>
+    <color name="adx_bg_100">#FF1A2238</color>
+    <color name="adx_shimmer_100">#FF2B3448</color>
+    <color name="adx_stroke_50">#FF3A4770</color>
+</resources>

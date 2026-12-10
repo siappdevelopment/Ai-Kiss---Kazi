@@ -18,6 +18,10 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnLayout
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.ads.AdRemoteConfig
+import com.ai.kiss.videomz.generator.ads.AdsManager
+import com.ai.kiss.videomz.generator.ads.AdsPrefs
+import com.ai.kiss.videomz.generator.ads.bindNativeSlot
 import com.ai.kiss.videomz.generator.databinding.ActivityIntroBinding
 import com.ai.kiss.videomz.generator.repo.OnboardingRepo
 import com.ai.kiss.videomz.generator.view.LoopingVideo
@@ -69,6 +73,7 @@ abstract class BaseIntroActivity : AppCompatActivity() {
         enableEdgeToEdge()
         binding = ActivityIntroBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        if (savedInstanceState == null) com.ai.kiss.videomz.generator.analytics.Track.introView(pageIndex + 1)
 
         binding.tvTitle.setText(titleRes)
         binding.tvDescription.setText(descriptionRes)
@@ -78,6 +83,45 @@ abstract class BaseIntroActivity : AppCompatActivity() {
         setupPage()
         setupIndicators()
         if (savedInstanceState == null) playEntrance()
+        setupAd()
+    }
+
+    /**
+     * Native ad of this page (Onboarding_Screen "PageN_Native"): the first page also starts the loads of the next pages and
+     * of the interstitial shown after the last "Get Started", so each page finds its ad ready.
+     */
+    private fun setupAd() {
+        val page = pageIndex + 1
+        val first = AdsPrefs.firstOnBoarding
+        val cfg = runCatching { AdRemoteConfig.getInstance() }.getOrNull() ?: return
+        if (page == 1) {
+            for (n in 2..PAGE_COUNT) loadPageAd(n, first)
+            AdsManager.loadInterOnboarding(this)
+        }
+        val unit = when (page) {
+            1 -> if (first) cfg.native_onboarding_1_1 else cfg.native_onboarding_2_1
+            2 -> if (first) cfg.native_onboarding_1_2 else cfg.native_onboarding_2_2
+            else -> if (first) cfg.native_onboarding_1_3 else cfg.native_onboarding_2_3
+        }
+        if (!unit.isEnable) return
+        loadPageAd(page, first)
+        val live = when (page) {
+            1 -> AdsManager.nativeOnboarding1AdLive
+            2 -> AdsManager.nativeOnboarding2AdLive
+            else -> AdsManager.nativeOnboarding3AdLive
+        }
+        bindNativeSlot(this, binding.adContainer, live, AdsManager.onboardingNativeType(page))
+    }
+
+    /** Asks for the native of [page] unless something already did. */
+    private fun loadPageAd(page: Int, first: Boolean) {
+        if (page in AdsManager.requestedOnboardingPages) return
+        val layout = AdsManager.nativeAdLayout(AdsManager.onboardingNativeType(page))
+        when (page) {
+            1 -> AdsManager.loadNativeOnboarding1(this, first, layout)
+            2 -> AdsManager.loadNativeOnboarding2(this, first, layout)
+            else -> AdsManager.loadNativeOnboarding3(this, first, layout)
+        }
     }
 
     /** Video + the overlays of this page. */
@@ -221,7 +265,12 @@ abstract class BaseIntroActivity : AppCompatActivity() {
      */
     protected fun finishOnboarding() {
         OnboardingRepo.markDone(this)
-        startActivity(Intent(this, PurchaseActivity::class.java))
+        com.ai.kiss.videomz.generator.analytics.Track.introComplete()
+        AdsPrefs.firstOnBoarding = false
+        // Get_Started_Interstitial: shown when on and ready, otherwise straight on (the user never waits for an ad)
+        AdsManager.showInterOnboarding(this) {
+            startActivity(Intent(this, PurchaseActivity::class.java))
+        }
     }
 
     // ---- indicators + entrance ---------------------------------------------------------------

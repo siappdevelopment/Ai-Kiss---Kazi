@@ -137,17 +137,6 @@ class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
         binding.btnContinue.setOnClickListener {
             BillingRepo.buyPlan(this, viewModel.selectedPlanId)
         }
-        binding.btnBuyCredits.setOnClickListener {
-            startActivity(
-                Intent(this, PurchaseCreditActivity::class.java)
-                    .putExtra(
-                        PurchaseCreditActivity.EXTRA_CURRENT_CREDITS,
-                        intent.getIntExtra(EXTRA_CURRENT_CREDITS, 0)
-                    )
-                    // A fast double tap must not stack two Credits screens
-                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
-        }
         val linkClick = View.OnClickListener {
             Toast.makeText(this, R.string.purchase_link_unavailable, Toast.LENGTH_SHORT).show()
         }
@@ -170,6 +159,7 @@ class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
     }
 
     override fun onMessage(message: BillingRepo.Message) {
+        com.ai.kiss.videomz.generator.analytics.Track.purchaseResult(message.name)
         Toast.makeText(this, billingMessage(message), Toast.LENGTH_SHORT).show()
         if (message == BillingRepo.Message.SUCCESS) openMain()
     }

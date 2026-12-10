@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.HomeActivity
-import com.ai.kiss.videomz.generator.activity.PurchaseCreditActivity
 import com.ai.kiss.videomz.generator.adapter.WorkAdapter
 import com.ai.kiss.videomz.generator.adapter.WorkHeaderAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentMyWorkBinding
@@ -68,9 +67,9 @@ class MyWorkFragment : Fragment() {
         }
 
         val header = WorkHeaderAdapter(
-            onCredits = { openCredits() },
+            onCredits = { },
             onFilter = { setFilter(it) },
-            onCreateNow = { (activity as? HomeActivity)?.showHomeTab() }
+            onCreateNow = { goHome() }
         )
         val works = WorkAdapter(
             onClick = { open(it) },
@@ -141,13 +140,14 @@ class MyWorkFragment : Fragment() {
             .show()
     }
 
-    /** The credits chip opens the Credits screen. */
-    private fun openCredits() {
+    /** "Create Now": back to the Home tab (this screen is its own activity, opened from Settings). */
+    private fun goHome() {
         startActivity(
-            Intent(requireContext(), PurchaseCreditActivity::class.java)
-                // A fast double tap must not stack two Credits screens
-                .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            Intent(requireContext(), HomeActivity::class.java)
+                .putExtra(HomeActivity.EXTRA_SHOW_HOME, true)
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         )
+        activity?.finish()
     }
 
     /** Opens the creation in the user's video / photo viewer. */
@@ -162,10 +162,10 @@ class MyWorkFragment : Fragment() {
         }
     }
 
-    /** The tab is hidden/shown (not recreated) by HomeActivity: pick up new creations when shown again. */
-    override fun onHiddenChanged(hidden: Boolean) {
-        super.onHiddenChanged(hidden)
-        if (!hidden) viewModel.refresh()
+    /** Pick up new creations (or deletions) whenever the screen comes back. */
+    override fun onResume() {
+        super.onResume()
+        viewModel.refresh()
     }
 
     override fun onDestroyView() {

@@ -1,24 +1,24 @@
 package com.ai.kiss.videomz.generator.view
 
 import android.app.Activity
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Matrix
 import android.media.ExifInterface
-import android.media.FaceDetector
 import android.net.Uri
 import com.ai.kiss.videomz.generator.R
+import com.google.android.gms.tasks.Tasks
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.face.FaceDetection
+import com.google.mlkit.vision.face.FaceDetectorOptions
 import java.util.concurrent.Executors
 
 /**
- * Checks that a picked photo contains a face before it is accepted. Uses the on-device
- * [FaceDetector] (no extra dependency). It only finds fairly upright, front-facing faces, which is
- * what the design's "front-facing photo" message asks for. If the check itself breaks, the photo is
+ * Checks that a picked photo contains a face before it is accepted. Uses ML Kit's bundled
+ * on-device face detector (works offline). If the check itself breaks, the photo is
  * accepted (never block the user because of our own failure).
  */
 object FaceCheck {
 
-    private const val MAX_SIDE = 640
+    private const val MAX_SIDE = 1024
     private val executor = Executors.newSingleThreadExecutor()
 
     /**
@@ -36,6 +36,7 @@ object FaceCheck {
     }
 
     private fun showInvalid(activity: Activity, onChooseAnother: () -> Unit) {
+        com.ai.kiss.videomz.generator.analytics.Track.faceInvalid()
         ConfirmSheet.show(
             context = activity,
             icon = R.drawable.ic_d_alert,
@@ -48,39 +49,64 @@ object FaceCheck {
         )
     }
 
-    /** Blocking. Returns false when no face is found (or the image cannot be read at all). */
+    /**
+     * Blocking. Returns false when no face is found (or the image cannot be read at all).
+     * ML Kit finds tilted, small and side-on faces too, which the old framework detector missed.
+     */
     private fun detect(activity: Activity, uri: Uri): Boolean {
-        val resolver = activity.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) } ?: return false
+        activity.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+            ?: return false
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return false
 
+        // Downscaled copy keeps big camera photos fast; fromFilePath applies the EXIF rotation
         var sample = 1
         while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_SIDE * 2) sample *= 2
-        val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-        val decoded = resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
-            ?: return false
-
-        val rotation = resolver.openInputStream(uri)?.use { stream ->
+        val bitmap = activity.contentResolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, BitmapFactory.Options().apply { inSampleSize = sample })
+        } ?: return false
+        val rotation = activity.contentResolver.openInputStream(uri)?.use { stream ->
             when (ExifInterface(stream).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
-                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
-                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
-                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
-                else -> 0f
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270
+                else -> 0
             }
-        } ?: 0f
+        } ?: 0
 
-        // Scale down and rotate upright; FaceDetector needs RGB_565 with an even width
-        val scale = minOf(1f, MAX_SIDE.toFloat() / maxOf(decoded.width, decoded.height))
-        val matrix = Matrix().apply { postRotate(rotation); postScale(scale, scale) }
-        val upright = Bitmap.createBitmap(decoded, 0, 0, decoded.width, decoded.height, matrix, true)
-        var width = upright.width
-        if (width % 2 != 0) width -= 1
-        val frame = Bitmap.createBitmap(upright, 0, 0, width, upright.height)
-        val rgb565 = frame.copy(Bitmap.Config.RGB_565, false)
+        // Try a few sizes and both detector modes: a miss at one setting often works at another
+        val sizes = listOf(MAX_SIDE, 640, 1600).distinct()
+        val modes = listOf(FaceDetectorOptions.PERFORMANCE_MODE_ACCURATE, FaceDetectorOptions.PERFORMANCE_MODE_FAST)
+        var found = false
+        loop@ for (mode in modes) {
+            val detector = FaceDetection.getClient(
+                FaceDetectorOptions.Builder().setPerformanceMode(mode).setMinFaceSize(0.01f).build()
+            )
+            try {
+                for (side in sizes) {
+                    val img = fit(bitmap, side)
+                    // EXIF rotation first, then the other angles (some gallery/cropper photos carry a wrong tag)
+                    for (rot in listOf(rotation, 0, 90, 270, 180).distinct()) {
+                        if (Tasks.await(detector.process(InputImage.fromBitmap(img, rot))).isNotEmpty()) {
+                            found = true
+                            break@loop
+                        }
+                    }
+                }
+            } finally {
+                detector.close()
+            }
+        }
+        android.util.Log.d("KissFace", "face found=$found (${bitmap.width}x${bitmap.height}, exif rotation=$rotation)")
+        return found
+    }
 
-        val faces = arrayOfNulls<FaceDetector.Face>(1)
-        val found = FaceDetector(rgb565.width, rgb565.height, 1).findFaces(rgb565, faces)
-        return found > 0
+    private fun fit(bitmap: android.graphics.Bitmap, side: Int): android.graphics.Bitmap {
+        val longest = maxOf(bitmap.width, bitmap.height)
+        if (longest <= side) return bitmap
+        val f = side.toFloat() / longest
+        return android.graphics.Bitmap.createScaledBitmap(
+            bitmap, (bitmap.width * f).toInt().coerceAtLeast(1), (bitmap.height * f).toInt().coerceAtLeast(1), true
+        )
     }
 }

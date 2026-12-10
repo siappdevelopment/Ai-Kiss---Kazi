@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.widget.TextView
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -26,7 +26,10 @@ import com.ai.kiss.videomz.generator.repo.HomeRepo
  * One category as a full screen: title, search, filter chips (All / Popular / New / Free / Pro)
  * and a two-column grid of its templates. Data comes from [HomeRepo] (demo data for now).
  */
-class TempCategoryActivity : AppCompatActivity() {
+class TempCategoryActivity : AdScreenActivity() {
+    override val adKey = "Template_Category_Screen"
+    override val interScreen = true
+
 
     private enum class Filter(val labelRes: Int) {
         ALL(R.string.category_filter_all),
@@ -61,7 +64,7 @@ class TempCategoryActivity : AppCompatActivity() {
 
         val category = loadCategory()
         binding.tvTitle.text = category?.title.orEmpty()
-        binding.tvCredits.text = getString(R.string.home_credits_zero)
+        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
         items = category?.templates.orEmpty().mapIndexed { index, template ->
             val badge = when {
                 template.isPro -> CategoryBadge.PRO
@@ -72,13 +75,6 @@ class TempCategoryActivity : AppCompatActivity() {
         }
 
         binding.btnBack.setOnClickListener { finish() }
-        binding.btnCredits.setOnClickListener {
-            startActivity(
-                Intent(this, PurchaseCreditActivity::class.java)
-                    .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, 0)
-                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
-        }
 
         adapter = CategoryGridAdapter { template ->
             startActivity(OpenTemplateActivity.newIntent(this, template))

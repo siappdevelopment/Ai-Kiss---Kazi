@@ -20,10 +20,14 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // AdMob application id (Google test id). Put the real one before release.
+        manifestPlaceholders["app_id"] = "ca-app-pub-3940256099942544~3347511713"
+        buildConfigField("String", "ERAIN_STUDIO_VERSION", "\"2.1\"")
+        buildConfigField("String", "PLAY_SERVICES_ADS_VERSION", "\"24.7.0\"")
+        buildConfigField("String", "GDPR_MODULE_VERSION", "\"2.0.2\"")
     }
 
-    // Upload key for Play: put keystore.properties (storeFile, storePassword, keyAlias, keyPassword) in the
-    // project root. It is git-ignored. Without it the release bundle is built unsigned.
+
     val keystoreFile = rootProject.file("keystore.properties")
     val keystoreProps = Properties()
     if (keystoreFile.exists()) keystoreFile.inputStream().use { keystoreProps.load(it) }
@@ -51,11 +55,26 @@ android {
 
     buildFeatures{
         viewBinding = true
+        buildConfig = true
+    }
+
+    packaging {
+        // native libs of the ad SDKs stay compressed inside the APK (smaller file)
+        jniLibs { useLegacyPackaging = true }
+        resources {
+            excludes += setOf("META-INF/*.version", "META-INF/LICENSE*", "META-INF/NOTICE*", "META-INF/DEPENDENCIES", "META-INF/AL2.0", "META-INF/LGPL2.1", "DebugProbesKt.bin")
+        }
     }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+
+kotlin {
+    compilerOptions {
+        freeCompilerArgs.add("-Xskip-metadata-version-check")
     }
 }
 
@@ -66,6 +85,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.material)
     implementation(libs.androidx.billing)
+    implementation(libs.mlkit.face.detection)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
@@ -74,4 +94,22 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
+
+    // Ads (same stack as the Authenticator app)
+    implementation("com.github.trongluan99:ERain-Studio:2.1")
+    implementation("com.github.Infinity-Technologies-Global:DevConfig:1.0.7-partner")
+    implementation("com.github.Infinity-Technologies-Global:Module-Update-GDPR:2.0.2")
+    implementation("com.google.android.gms:play-services-ads:25.5.0")
+    implementation("com.android.installreferrer:installreferrer:2.2")
+    implementation("com.facebook.shimmer:shimmer:0.5.0")
+    // Ad mediation adapters
+    implementation("com.google.ads.mediation:facebook:6.21.0.3")
+    implementation("com.google.ads.mediation:vungle:7.8.0.0")
+    implementation("com.google.ads.mediation:unity:4.19.0.1")
+    implementation("com.facebook.android:facebook-android-sdk:18.2.3")
+    implementation("androidx.multidex:multidex:2.0.1")
+    implementation("com.google.firebase:firebase-config")
+    implementation("com.google.firebase:firebase-messaging")
+    implementation("androidx.lifecycle:lifecycle-process:2.9.0")
+    implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.0")
 }

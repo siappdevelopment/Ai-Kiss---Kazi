@@ -9,7 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.appcompat.app.AppCompatActivity
+import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
@@ -26,7 +26,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
  * Template detail: preview, the photo slots (1 or 2), consent and the Generate button, laid out
  * exactly like the design. Generation itself is not built yet, so the button only validates.
  */
-class OpenTemplateActivity : AppCompatActivity() {
+class OpenTemplateActivity : AdScreenActivity() {
+    override val adKey = "Open_Template_Screen"
+    override val interScreen = true
+
 
     private lateinit var binding: ActivityOpenTemplateBinding
     private val viewModel: OpenTemplateViewModel by viewModels()
@@ -74,6 +77,7 @@ class OpenTemplateActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         twoPhotos = intent.getBooleanExtra(EXTRA_TWO_PHOTOS, false)
+        if (savedInstanceState == null) com.ai.kiss.videomz.generator.analytics.Track.templateOpen(intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getBooleanExtra(EXTRA_IS_VIDEO, true))
         isVideo = intent.getBooleanExtra(EXTRA_IS_VIDEO, true)
 
         val density = resources.displayMetrics.density
@@ -86,7 +90,7 @@ class OpenTemplateActivity : AppCompatActivity() {
         }
 
         binding.tvTitle.text = intent.getStringExtra(EXTRA_NAME).orEmpty()
-        binding.tvCredits.text = viewModel.credits.toString()
+        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
         intent.getIntExtra(EXTRA_THUMB_RES, 0).takeIf { it != 0 }?.let {
             binding.ivPreview.setImageResource(it)
             binding.ivPhotoC.setImageResource(it)
@@ -94,14 +98,6 @@ class OpenTemplateActivity : AppCompatActivity() {
 
         setupSlots()
         binding.btnBack.setOnClickListener { finish() }
-        binding.btnCredits.setOnClickListener {
-            startActivity(
-                Intent(this, PurchaseCreditActivity::class.java)
-                    .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
-                    // A fast double tap must not stack two Credits screens
-                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
-        }
         binding.btnPlay.setOnClickListener { togglePreview() }
         binding.btnGuidelines.setOnClickListener { showGuidelines() }
         binding.consentCard.setOnClickListener { toggleConsent() }
@@ -338,14 +334,6 @@ class OpenTemplateActivity : AppCompatActivity() {
                     .putExtra(PurchaseActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
             )
         }
-        val openCredits = {
-            startActivity(
-                Intent(this, PurchaseCreditActivity::class.java)
-                    .putExtra(PurchaseCreditActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
-                    // A fast double tap must not stack two Credits screens
-                    .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            )
-        }
         // Bottom sheet like the design: "Get Credits" opens the Credits screen, "Upgrade to Pro" opens
         // Premium. Tapping outside or swiping down closes it.
         ConfirmSheet.show(
@@ -353,8 +341,6 @@ class OpenTemplateActivity : AppCompatActivity() {
             icon = R.drawable.ic_d_coin,
             title = R.string.tpl_no_credits_title,
             messageText = getString(R.string.tpl_no_credits_body, cost, viewModel.credits),
-            primary = R.string.tpl_get_credits,
-            onPrimary = { openCredits() },
             secondary = R.string.tpl_upgrade_pro,
             onSecondary = { openPurchase() }
         )

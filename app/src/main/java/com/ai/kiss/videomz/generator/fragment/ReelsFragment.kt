@@ -19,6 +19,8 @@ import androidx.viewpager2.widget.ViewPager2
 import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.adapter.ReelAdapter
+import com.ai.kiss.videomz.generator.adapter.ReelPage
+import com.ai.kiss.videomz.generator.ads.ReelAdLoader
 import com.ai.kiss.videomz.generator.databinding.FragmentReelsBinding
 import com.ai.kiss.videomz.generator.model.Reel
 import com.ai.kiss.videomz.generator.model.Template
@@ -36,6 +38,8 @@ class ReelsFragment : Fragment() {
     private lateinit var viewModel: ReelsViewModel
 
     private val handler = Handler(Looper.getMainLooper())
+    private var adLoader: ReelAdLoader? = null
+    private var pages: List<ReelPage> = emptyList()
     private var lightStatusIcons: Boolean? = null
 
     /** Same pace as the design: +0.7% every 70ms (about 10 seconds per reel). */
@@ -44,9 +48,9 @@ class ReelsFragment : Fragment() {
             if (!isPlaying()) return
             viewModel.progress += STEP
             if (viewModel.progress >= 100f) {
-                if (viewModel.index < viewModel.reels.lastIndex) {
+                if (viewModel.pos < pages.lastIndex) {
                     viewModel.progress = 0f
-                    binding.vpReels.setCurrentItem(viewModel.index + 1, true)
+                    binding.vpReels.setCurrentItem(viewModel.pos + 1, true)
                 } else {
                     viewModel.progress = 0f
                 }
@@ -85,15 +89,29 @@ class ReelsFragment : Fragment() {
             insets
         }
 
-        binding.vpReels.adapter = ReelAdapter(viewModel.reels) { togglePlay() }
+        // a native ad page after every 2 reels (Reels_Screen in the ads config), preloaded before it is reached
+        val loader = ReelAdLoader(requireActivity()).also { adLoader = it }
+        pages = ReelPage.build(viewModel.reels.size, if (loader.enabled) loader.every else 0)
+        preloadAhead(viewModel.pos)
+        binding.vpReels.adapter = ReelAdapter(viewModel.reels, pages, { togglePlay() }) { frame, slot ->
+            loader.bind(frame, slot) {
+                // no ad for this slot: go on to the next reel instead of showing an empty page
+                val at = pages.indexOfFirst { it is ReelPage.Ad && it.slot == slot }
+                if (_binding != null && at >= 0 && viewModel.pos == at && at < pages.lastIndex) binding.vpReels.setCurrentItem(at + 1, true)
+            }
+        }
         binding.vpReels.offscreenPageLimit = 1
-        binding.vpReels.setCurrentItem(viewModel.index, false)
+        binding.vpReels.setCurrentItem(viewModel.pos, false)
+        loadIfAdPage(viewModel.pos)
         binding.vpReels.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
-                if (position == viewModel.index) return
-                viewModel.index = position
+                if (position == viewModel.pos) return
+                viewModel.pos = position
+                (pages[position] as? ReelPage.Item)?.let { viewModel.index = it.index }
                 viewModel.progress = 0f
                 viewModel.playing = true
+                preloadAhead(position)
+                loadIfAdPage(position)
                 render()
                 startTick()
             }
@@ -112,15 +130,43 @@ class ReelsFragment : Fragment() {
             renderMute()
         }
         binding.btnRemix.setOnClickListener { remix(current()) }
+        binding.btnGenerate.isSelected = true
+        binding.btnGenerate.setOnClickListener { remix(current()) }
         binding.btnShare.setOnClickListener { share(current()) }
 
         buildDots()
         render()
     }
 
+    private fun onAdPage() = pages.getOrNull(viewModel.pos) is ReelPage.Ad
+
+    /** "load" mode: the ad is requested now that its page is on screen (in "preload" mode it is already requested). */
+    private fun loadIfAdPage(position: Int) {
+        (pages.getOrNull(position) as? ReelPage.Ad)?.let { adLoader?.load(it.slot) }
+    }
+
+    /**
+     * Requests the ad of the next ad page only when the user is one reel before the last reel of its group
+     * (every_count 3: the ad comes after reel 3, so it is requested on reel 2 and shows straight away after reel 3).
+     */
+    private fun preloadAhead(position: Int) {
+        val loader = adLoader ?: return
+        val adAt = (position until pages.size).firstOrNull { pages[it] is ReelPage.Ad } ?: return
+        if (adAt - position <= 2) loader.preload((pages[adAt] as ReelPage.Ad).slot)
+    }
+
+    /** The reel overlays (actions, name, progress, Generate, ...) are hidden on an ad page. */
+    private fun renderOverlays() {
+        val vis = if (onAdPage()) View.GONE else View.VISIBLE
+        listOf(
+            binding.scrimBottom, binding.actions, binding.btnMute, binding.tvReelName, binding.tvReelCategory,
+            binding.reelProgress, binding.btnGenerate, binding.dots
+        ).forEach { it.visibility = vis }
+    }
+
     private fun current(): Reel = viewModel.reels[viewModel.index]
 
-    private fun isPlaying() = viewModel.playing && isResumed && !isHidden
+    private fun isPlaying() = viewModel.playing && isResumed && !isHidden && !onAdPage()
 
     private fun togglePlay() {
         viewModel.playing = !viewModel.playing
@@ -134,6 +180,7 @@ class ReelsFragment : Fragment() {
     }
 
     private fun render() {
+        renderOverlays()
         val reel = current()
         binding.tvReelName.text = reel.name
         binding.tvReelCategory.text = reel.category
@@ -163,7 +210,7 @@ class ReelsFragment : Fragment() {
     }
 
     private fun renderPlay() {
-        binding.ivPlay.visibility = if (viewModel.playing) View.GONE else View.VISIBLE
+        binding.ivPlay.visibility = if (viewModel.playing || onAdPage()) View.GONE else View.VISIBLE
     }
 
     private fun renderProgress() {
@@ -250,6 +297,8 @@ class ReelsFragment : Fragment() {
 
     override fun onDestroyView() {
         handler.removeCallbacks(tick)
+        adLoader?.clear()
+        adLoader = null
         binding.vpReels.adapter = null
         _binding = null
         super.onDestroyView()
