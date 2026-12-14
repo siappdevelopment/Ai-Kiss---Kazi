@@ -72,7 +72,7 @@ class ImageToVideoActivity : AdScreenActivity() {
             insets
         }
 
-        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
+        com.ai.kiss.videomz.generator.view.EarnChip.bind(binding.btnCredits, binding.tvCredits, binding.tvEarn)
         binding.btnBack.setOnClickListener { finish() }
 
         binding.chipOne.setOnClickListener { changeMode(two = false) }

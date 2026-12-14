@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Everything is https except the template preview videos: the server sends them as http://139.59.41.68/... (plain http).
+     Only that host may use plain http; remove this entry when the server serves the previews over https. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">139.59.41.68</domain>
+    </domain-config>
+</network-security-config>

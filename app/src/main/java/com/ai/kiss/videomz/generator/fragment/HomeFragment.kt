@@ -57,6 +57,12 @@ class HomeFragment : Fragment() {
 
         val adapter = HomeAdapter(
             onCredits = { },
+            onEarn = {
+                // interstitial first ("interads" mode + inter_interval_by_day decide), then Watch & Earn opens
+                com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_home_earn") {
+                    if (isAdded) startActivity(Intent(requireContext(), com.ai.kiss.videomz.generator.activity.WatchEarnActivity::class.java))
+                }
+            },
             onPremium = { openPurchase() },
             onTryNow = { openTool(it) },
             onQuickAction = { },
@@ -66,6 +72,7 @@ class HomeFragment : Fragment() {
                 }
             },
             onTemplate = { _, template ->
+                com.ai.kiss.videomz.generator.view.PreviewCache.prefetch(requireContext(), template.videoUrl)
                 startActivity(OpenTemplateActivity.newIntent(requireContext(), template))
             }
         )
@@ -115,6 +122,12 @@ class HomeFragment : Fragment() {
     // Auto-slide only runs while Home is really visible: resumed AND not hidden by another tab
     override fun onResume() {
         super.onResume()
+        // fresh install: show the day's reward ads once, on the main screen
+        if (!isHidden && com.ai.kiss.videomz.generator.view.EarnSheet.shouldShow(requireContext())) {
+            view?.postDelayed({
+                if (isAdded && !isHidden && isResumed) com.ai.kiss.videomz.generator.view.EarnSheet.showOnce(requireActivity())
+            }, 900)
+        }
         homeAdapter?.setAutoSlide(!isHidden)
     }
 

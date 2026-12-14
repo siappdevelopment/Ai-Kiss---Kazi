@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Resource shrinking keeps these: the app looks them up by name (getIdentifier "mytrend_<template id>") -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/mytrend_*,@drawable/mytrend_*" />

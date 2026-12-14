@@ -87,6 +87,21 @@ object WorkRepo {
         FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(item.path))
 
     /**
+     * Uri of a copy of the creation named "KissAI_yyyyMMdd_HHmmss.<ext>" (the name the other app / the receiver sees when it is shared).
+     * Older copies are removed first. Blocking (file copy): call it off the main thread. Falls back to the original file's Uri.
+     */
+    fun shareCopyUri(context: Context, item: WorkItem): Uri = runCatching {
+        val source = File(item.path)
+        val dir = File(context.cacheDir, "shares").apply { mkdirs() }
+        dir.listFiles()?.forEach { it.delete() }
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
+        val ext = source.extension.ifEmpty { if (item.isVideo) "mp4" else "jpg" }
+        val copy = File(dir, "KissAI_$stamp.$ext")
+        source.copyTo(copy, overwrite = true)
+        FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", copy)
+    }.getOrElse { shareUri(context, item) }
+
+    /**
      * Copies the creation into the public gallery (Movies/Kiss AI or Pictures/Kiss AI). Needs no
      * permission on API 29+. Blocking: call it off the main thread. Returns false on any failure.
      */

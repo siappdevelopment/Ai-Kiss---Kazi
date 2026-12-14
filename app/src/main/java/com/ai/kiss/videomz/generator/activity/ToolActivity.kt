@@ -89,7 +89,7 @@ class ToolActivity : AdScreenActivity() {
         binding.tvSubtitle.setText(tool.subtitle)
         binding.tvGenerate.setText(R.string.tool_generate)
         binding.tvCost.text = cost.toString()
-        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
+        com.ai.kiss.videomz.generator.view.EarnChip.bind(binding.btnCredits, binding.tvCredits, binding.tvEarn)
         binding.btnBack.setOnClickListener { finish() }
         binding.btnGuidelines.setOnClickListener {
             MaterialAlertDialogBuilder(this)

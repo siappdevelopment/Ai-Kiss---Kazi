@@ -7,6 +7,7 @@ import android.os.Handler
 import android.os.Looper
 import android.util.LruCache
 import android.widget.ImageView
+import java.io.File
 import java.net.URL
 import java.util.concurrent.Executors
 
@@ -16,7 +17,7 @@ import java.util.concurrent.Executors
  * A view that is recycled before the download ends is not overwritten (checked by its tag).
  */
 object RemoteImage {
-    private val io = Executors.newFixedThreadPool(3)
+    private val io = Executors.newFixedThreadPool(6)
     private val main = Handler(Looper.getMainLooper())
     private val cache = object : LruCache<String, Bitmap>(24 * 1024 * 1024) {
         override fun sizeOf(key: String, value: Bitmap) = value.byteCount
@@ -35,8 +36,13 @@ object RemoteImage {
             return
         }
         view.setImageResource(placeholder)
+        val disk = File(File(view.context.cacheDir, "thumbs").apply { mkdirs() }, Integer.toHexString(key.hashCode()) + ".jpg")
         io.execute {
-            val bitmap = runCatching { if (imageUrl != null) download(imageUrl) else frame(videoUrl!!) }.getOrNull()
+            // a thumbnail made once stays on disk: the next time (and the Template screen) it shows at once
+            val bitmap = (if (disk.exists()) runCatching { BitmapFactory.decodeFile(disk.path) }.getOrNull() else null)
+                ?: runCatching { if (imageUrl != null) download(imageUrl) else frame(videoUrl!!) }.getOrNull()?.also { b ->
+                    runCatching { disk.outputStream().use { b.compress(Bitmap.CompressFormat.JPEG, 82, it) } }
+                }
             if (bitmap != null) {
                 cache.put(key, bitmap)
                 main.post { if (view.tag == key) view.setImageBitmap(bitmap) }
@@ -65,10 +71,9 @@ object RemoteImage {
         val r = MediaMetadataRetriever()
         try {
             r.setDataSource(url, HashMap())
-            // A random moment of the video (10%..90%, so not the black / blurred first and last frames)
-            val durationMs = r.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            val atUs = if (durationMs > 0) (durationMs * (0.1 + Math.random() * 0.8)).toLong() * 1000 else 0L
-            return r.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+            // The first keyframe (reads the least of the file, so it is the fast one), scaled down: a card is small
+            return if (android.os.Build.VERSION.SDK_INT >= 27) r.getScaledFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 360, 640)
+            else r.getFrameAtTime(0, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
         } finally {
             r.release()
         }

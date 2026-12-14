@@ -45,13 +45,13 @@ class AiToolsFragment : Fragment() {
 
         // Vertical list, one full-width card per tool
         val tools = listOf(
-            AiTool(R.string.ai_tool_try_on, R.string.ai_tool_try_on_sub, R.drawable.ic_d_user, 0xFF1F7A5A.toInt(), 0xFF0B2E25.toInt(), true, R.drawable.clothes, 0.3f),
+            AiTool(R.string.ai_tool_butt, R.string.ai_tool_butt_sub, R.drawable.ic_d_sparkles, 0xFF9C27B0.toInt(), 0xFF38004D.toInt(), false, R.drawable.buttt, 0.35f),
+            AiTool(R.string.ai_tool_breast, R.string.ai_tool_breast_sub, R.drawable.ic_d_expand, 0xFF1B6C8C.toInt(), 0xFF0A2A3A.toInt(), false, R.drawable.breast, 0.4f),
+
+                    AiTool(R.string.ai_tool_try_on, R.string.ai_tool_try_on_sub, R.drawable.ic_d_user, 0xFF1F7A5A.toInt(), 0xFF0B2E25.toInt(), true, R.drawable.clothes, 0.3f),
             AiTool(R.string.ai_tool_lip, R.string.ai_tool_lip_sub, R.drawable.ic_d_camera, 0xFFB5622A.toInt(), 0xFF3F1F0B.toInt(), false, R.drawable.lip, 0.45f),
             AiTool(R.string.ai_tool_gloss, R.string.ai_tool_gloss_sub, R.drawable.ic_d_heart, 0xFF8A3E5E.toInt(), 0xFF3A1626.toInt(), false, R.drawable.redlip, 0.4f),
-            AiTool(R.string.ai_tool_waist, R.string.ai_tool_waist_sub, R.drawable.ic_d_zap, 0xFF6B4A3A.toInt(), 0xFF2A1C18.toInt(), true, R.drawable.butt, 0.3f),
-            AiTool(R.string.ai_tool_butt, R.string.ai_tool_butt_sub, R.drawable.ic_d_sparkles, 0xFF9C27B0.toInt(), 0xFF38004D.toInt(), false, R.drawable.buttt, 0.35f),
-            AiTool(R.string.ai_tool_breast, R.string.ai_tool_breast_sub, R.drawable.ic_d_expand, 0xFF1B6C8C.toInt(), 0xFF0A2A3A.toInt(), false, R.drawable.breast, 0.4f)
-        )
+            AiTool(R.string.ai_tool_waist, R.string.ai_tool_waist_sub, R.drawable.ic_d_zap, 0xFF6B4A3A.toInt(), 0xFF2A1C18.toInt(), true, R.drawable.butt, 0.3f))
         // Remote Config "AI_Tools" (per normal_user / paid_user) switches a tool on / off
         val cfg = runCatching { com.ai.kiss.videomz.generator.ads.AdRemoteConfig.getInstance() }.getOrNull()
         val keys = mapOf(

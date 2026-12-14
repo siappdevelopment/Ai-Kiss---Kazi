@@ -32,6 +32,7 @@ import com.ai.kiss.videomz.generator.model.TemplateCategory
  */
 class HomeAdapter(
     private val onCredits: () -> Unit,
+    private val onEarn: () -> Unit,
     private val onPremium: () -> Unit,
     private val onTryNow: (com.ai.kiss.videomz.generator.model.HeroBanner) -> Unit,
     private val onQuickAction: (QuickAction) -> Unit,
@@ -46,6 +47,15 @@ class HomeAdapter(
     private var heroIndex = 0
 
     private var autoSlideEnabled = false
+    private var headerHolder: HeaderHolder? = null
+
+    /** The first-launch "tap here to earn coins" bubble follows the same visibility as the auto slide (Home on screen). */
+    private fun syncGuide() {
+        val h = headerHolder ?: return
+        h.pulse(autoSlideEnabled) // the Watch & Earn pill keeps pulsing while Home is on screen
+        if (autoSlideEnabled) h.itemView.postDelayed({ if (autoSlideEnabled && h.itemView.isAttachedToWindow) h.guide.showIfNeeded() }, 1600)
+        else h.guide.dismiss()
+    }
     private var heroHolder: HeroHolder? = null
 
     override fun getItemViewType(position: Int) = when (getItem(position)) {
@@ -77,6 +87,7 @@ class HomeAdapter(
     /** Turned on by the fragment while Home is visible (resumed and not hidden), off otherwise. */
     fun setAutoSlide(enabled: Boolean) {
         autoSlideEnabled = enabled
+        syncGuide()
         if (enabled) heroHolder?.scheduleAutoSlide() else heroHolder?.stopAutoSlide()
     }
 
@@ -90,9 +101,38 @@ class HomeAdapter(
     }
 
     private inner class HeaderHolder(b: ItemHomeHeaderBinding) : RecyclerView.ViewHolder(b.root) {
+        lateinit var guide: com.ai.kiss.videomz.generator.view.EarnGuide
+        private val pill = b.tvEarn
+        private var pulser: android.animation.ObjectAnimator? = null
+
+        /** Endless soft pulse of the pill; the chip and the header do not clip it (clipChildren = false in the layout). */
+        fun pulse(on: Boolean) {
+            if (on) {
+                if (pulser?.isRunning == true) return
+                pulser = android.animation.ObjectAnimator.ofPropertyValuesHolder(
+                    pill,
+                    android.animation.PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.08f),
+                    android.animation.PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.08f)
+                ).apply {
+                    duration = 700
+                    repeatCount = android.animation.ValueAnimator.INFINITE
+                    repeatMode = android.animation.ValueAnimator.REVERSE
+                    start()
+                }
+            } else {
+                pulser?.cancel(); pulser = null
+                pill.scaleX = 1f; pill.scaleY = 1f
+            }
+        }
+
         init {
             com.ai.kiss.videomz.generator.view.CoinBadge.bind(b.tvCredits)
-            b.btnCredits.setOnClickListener { onCredits() }
+            guide = com.ai.kiss.videomz.generator.view.EarnGuide(b.btnCredits, b.tvEarn)
+            b.btnCredits.setOnClickListener { guide.dismiss(); com.ai.kiss.videomz.generator.view.EarnGuide.markUsed(b.root.context); onEarn() }
+            b.root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+                override fun onViewAttachedToWindow(v: View) { headerHolder = this@HeaderHolder; syncGuide() }
+                override fun onViewDetachedFromWindow(v: View) { guide.dismiss(); pulse(false); if (headerHolder === this@HeaderHolder) headerHolder = null }
+            })
             b.btnPremium.setOnClickListener { onPremium() }
         }
     }

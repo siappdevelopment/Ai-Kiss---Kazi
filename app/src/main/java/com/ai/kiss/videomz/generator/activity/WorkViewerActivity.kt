@@ -9,7 +9,7 @@ import android.view.View
 import android.widget.MediaController
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
+import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
@@ -18,13 +18,14 @@ import com.ai.kiss.videomz.generator.databinding.ActivityWorkViewerBinding
 import java.io.File
 
 /** Shows one saved creation inside the app: a photo, or a video with play / pause / seek controls. */
-class WorkViewerActivity : AppCompatActivity() {
+class WorkViewerActivity : AdScreenActivity() {
+    /** Bottom ad: the "Work_Viewer_Screen" object of ad_config.json / Remote Config (banner or native). */
+    override val adKey = "Work_Viewer_Screen"
 
     private lateinit var binding: ActivityWorkViewerBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (savedInstanceState == null) window.decorView.post { com.ai.kiss.videomz.generator.ads.AdsManager.onScreenOpened(this) }
         enableEdgeToEdge()
         // TODO: screenshot protection is off for now; remove the comment to block screenshots / screen recording of the result
         // window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)

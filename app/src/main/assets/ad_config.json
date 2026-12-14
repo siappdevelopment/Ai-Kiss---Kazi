@@ -15,6 +15,7 @@
     "Native_Ad_Label_Color": "D4FF3F",
     "Native_Ad_Button_Color": "",
     "interads": "open",
+    "reward_ad_id": "ca-app-pub-3940256099942544/5224354917",
     "inter_interval_by_day": {
       "1": 3,
       "2": 240,
@@ -71,6 +72,7 @@
         "reloadEnable": false,
         "reloadIntervalSeconds": 10,
         "See_All_Interstitial": true,
+        "Earn_Interstitial": true,
         "banner_id": "",
         "native_id": ""
       },
@@ -131,6 +133,31 @@
       },
       "My_Work_Screen": {
         "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Work_Viewer_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Watch_Earn_Screen": {
+        "type": "native_100",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Coin_Earned_Screen": {
+        "type": "native_200",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Face_Check_Screen": {
+        "Wait_Seconds": 3,
+        "type": "native_200",
         "isEnable": true,
         "banner_id": "",
         "native_id": ""
@@ -166,6 +193,7 @@
     "Native_Ad_Label_Color": "D4FF3F",
     "Native_Ad_Button_Color": "",
     "interads": "open",
+    "reward_ad_id": "ca-app-pub-3940256099942544/5224354917",
     "inter_interval_by_day": {
       "1": 3,
       "2": 240,
@@ -222,6 +250,7 @@
         "reloadEnable": false,
         "reloadIntervalSeconds": 10,
         "See_All_Interstitial": true,
+        "Earn_Interstitial": true,
         "banner_id": "",
         "native_id": ""
       },
@@ -282,6 +311,31 @@
       },
       "My_Work_Screen": {
         "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Work_Viewer_Screen": {
+        "type": "banner_adp",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Watch_Earn_Screen": {
+        "type": "native_100",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Coin_Earned_Screen": {
+        "type": "native_200",
+        "isEnable": true,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Face_Check_Screen": {
+        "Wait_Seconds": 3,
+        "type": "native_200",
         "isEnable": true,
         "banner_id": "",
         "native_id": ""

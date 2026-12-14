@@ -316,14 +316,21 @@ class GenerationActivity : AdScreenActivity() {
     }
 
     private fun share(item: WorkItem) {
-        val send = Intent(Intent.ACTION_SEND)
-            .setType(WorkRepo.mimeType(item))
-            .putExtra(Intent.EXTRA_STREAM, WorkRepo.shareUri(this, item))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            startActivity(Intent.createChooser(send, null))
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(this, R.string.gen_share_failed, Toast.LENGTH_SHORT).show()
+        // the copy (named with the date and time) is made off the main thread; the chooser opens when it is ready
+        io.execute {
+            val uri = WorkRepo.shareCopyUri(applicationContext, item)
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType(WorkRepo.mimeType(item))
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                try {
+                    startActivity(Intent.createChooser(send, null))
+                } catch (e: ActivityNotFoundException) {
+                    Toast.makeText(this, R.string.gen_share_failed, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
     }
 

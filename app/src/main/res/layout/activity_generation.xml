@@ -430,7 +430,7 @@
                         android:layout_height="52dp"
                         android:layout_marginEnd="5dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_gen_btn_solid">
+                        android:background="@drawable/bg_gen_result_btn_solid">
 
                         <LinearLayout
                             android:layout_width="match_parent"
@@ -485,7 +485,7 @@
                         android:layout_height="52dp"
                         android:layout_marginStart="5dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_gen_btn_outline"
+                        android:background="@drawable/bg_gen_result_btn_outline"
                         android:gravity="center"
                         android:orientation="horizontal">
 

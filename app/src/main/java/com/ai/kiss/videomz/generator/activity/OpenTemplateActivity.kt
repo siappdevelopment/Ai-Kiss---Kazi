@@ -78,7 +78,17 @@ class OpenTemplateActivity : AdScreenActivity() {
             }
         }
         v.clipToOutline = true
-        v.setVideoURI(uri)
+        // the preview is cached on the phone: from the file it starts at once, otherwise it downloads (about 1 s) and then plays;
+        // when the download fails the video is streamed from the url
+        val remoteUrl = uri.toString().takeIf { it.startsWith("http") }
+        if (remoteUrl != null) {
+            val cached = com.ai.kiss.videomz.generator.view.PreviewCache.cached(this, remoteUrl)
+            if (cached != null) v.setVideoPath(cached.path)
+            else com.ai.kiss.videomz.generator.view.PreviewCache.fetch(this, remoteUrl) { f ->
+                if (isFinishing || isDestroyed) return@fetch
+                if (f != null) v.setVideoPath(f.path) else v.setVideoURI(uri)
+            }
+        } else v.setVideoURI(uri)
         v.setOnPreparedListener { it.isLooping = false; it.setVolume(0f, 0f) }
         v.setOnCompletionListener {
             viewModel.previewPlaying = false
@@ -95,6 +105,8 @@ class OpenTemplateActivity : AdScreenActivity() {
             renderPreview()
             true
         }
+        // the real preview plays by itself the first time the screen opens (muted; the play button pauses / replays it)
+        if (!viewModel.previewPlaying && viewModel.previewProgress == 0) binding.root.post { if (!isFinishing) togglePreview() }
     }
 
     /** Advances the simulated preview playback every 200ms (+4%), like the design. */
@@ -142,7 +154,7 @@ class OpenTemplateActivity : AdScreenActivity() {
         }
 
         binding.tvTitle.text = intent.getStringExtra(EXTRA_NAME).orEmpty()
-        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
+        com.ai.kiss.videomz.generator.view.EarnChip.bind(binding.btnCredits, binding.tvCredits, binding.tvEarn)
         intent.getIntExtra(EXTRA_THUMB_RES, 0).takeIf { it != 0 }?.let {
             binding.ivPreview.setImageResource(it)
             binding.ivPhotoC.setImageResource(it)

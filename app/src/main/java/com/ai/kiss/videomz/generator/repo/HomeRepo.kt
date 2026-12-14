@@ -9,9 +9,9 @@ import com.ai.kiss.videomz.generator.model.Template
 import com.ai.kiss.videomz.generator.model.TemplateCategory
 
 /**
- * Single source of Home data. For now this is DEMO data (the same categories and templates as the
- * design); there is no template API yet. When it exists, replace the body of [loadCategories]
- * (it is called off the main thread and may throw, which the ViewModel turns into the error state).
+ * Single source of Home data: the template rows come only from GET /api/mytrend/templates (no demo data).
+ * [loadCategories] is called off the main thread and throws when the API gives nothing, which the ViewModel
+ * turns into the error state (message + Retry).
  */
 object HomeRepo {
 
@@ -48,19 +48,17 @@ object HomeRepo {
     @Volatile
     private var cached: List<TemplateCategory>? = null
 
-    /** Home rows built from the last load (or the demo rows before any load). Safe on the main thread. */
-    fun cachedCategories(): List<TemplateCategory> = cached ?: demoCategories()
+    /** Home rows built from the last load (empty before any load). Safe on the main thread. */
+    fun cachedCategories(): List<TemplateCategory> = cached.orEmpty()
 
     /**
      * Blocking call: run it on a background thread. The kissing / romantic video rows come from
-     * GET /api/mytrend/templates; when that fails the demo rows stay, so Home is never empty.
+     * GET /api/mytrend/templates. No answer or an empty list = an exception (Home shows its error + Retry).
      */
     fun loadCategories(): List<TemplateCategory> {
-        val remote = runCatching { MyTrendApi.templates() }.getOrNull().orEmpty()
-        val demo = demoCategories()
-        val result = if (remote.isEmpty()) demo else remoteCategories(remote) + demo.filter { it.id !in REPLACED }
-        cached = result
-        return result
+        val remote = MyTrendApi.templates()
+        if (remote.isEmpty()) throw IllegalStateException("No templates from the server")
+        return remoteCategories(remote).also { cached = it }
     }
 
     /** Groups the API templates by their category (one row when the API sends none). */
@@ -84,54 +82,5 @@ object HomeRepo {
     private val KISS_THUMBS = intArrayOf(
         R.drawable.tpl_french_kiss, R.drawable.tpl_sweet_kiss, R.drawable.tpl_kissme,
         R.drawable.tpl_hug, R.drawable.tpl_ride, R.drawable.tpl_soak, R.drawable.tpl_elevate
-    )
-
-    /** Demo rows that the API rows replace. */
-    private val REPLACED = setOf("kissing_videos", "romantic_moments", "kiss_me")
-
-    private fun demoCategories(): List<TemplateCategory> = listOf(
-        category("kissing_videos", "Kissing Videos", video = true, two = true,
-            "French Kiss", "Sweet Kiss", "Hug", "Forehead Kiss", "Cheek Kiss", "Sunset Kiss"),
-        category("romantic_moments", "Romantic Moments", video = true, two = true,
-            "Ride", "Soak", "Elevate", "Romantic Date", "Sunset Together", "Wedding Moments"),
-        category("clothes_changer", "Clothes Changer", video = false, two = false,
-            "Casual Style", "Formal Look", "Party Outfit", "Wedding Look", "Street Fashion", "Luxury Style"),
-        category("dance", "Dance", video = true, two = false,
-            "Shake", "Twist", "Sway", "Freestyle", "Couple Dance", "Slow Dance"),
-        category("hairstyle", "Hairstyle Transformations", video = false, two = false,
-            "Fluffy", "Bangs", "Curly Hair", "Long Hair", "Short Hair", "Wavy Hair"),
-        category("creative_styles", "Creative Styles", video = false, two = false,
-            "Storybook Illustration", "Toonix", "Figure", "Anime", "Comic Art", "Cinematic Portrait"),
-        category("kiss_me", "Kiss Me", video = true, two = true,
-            "Kiss Me", "Cheek Kiss", "Romantic Surprise"),
-        category("animate_photos", "AI Animate Photos", video = true, two = false,
-            "Live Photo", "Old Memories", "Smile Animation", "Moving Portrait")
-    )
-
-    /** Template images that exist in the design (the others keep the placeholder). */
-    private val THUMBS = mapOf(
-        "French Kiss" to R.drawable.tpl_french_kiss, "Sweet Kiss" to R.drawable.tpl_sweet_kiss,
-        "Hug" to R.drawable.tpl_hug, "Cheek Kiss" to R.drawable.tpl_kissme,
-        "Ride" to R.drawable.tpl_ride, "Soak" to R.drawable.tpl_soak, "Elevate" to R.drawable.tpl_elevate,
-        "Casual Style" to R.drawable.tpl_casual, "Formal Look" to R.drawable.tpl_formal,
-        "Street Fashion" to R.drawable.tpl_party, "Shake" to R.drawable.tpl_shake,
-        "Twist" to R.drawable.tpl_twist, "Sway" to R.drawable.tpl_sway, "Fluffy" to R.drawable.tpl_fluffy,
-        "Bangs" to R.drawable.tpl_bangs, "Storybook Illustration" to R.drawable.tpl_ghibli,
-        "Toonix" to R.drawable.tpl_toonix, "Figure" to R.drawable.tpl_figure,
-        "Kiss Me" to R.drawable.tpl_kissme, "Live Photo" to R.drawable.tpl_livephoto
-    )
-
-    /** Every third template of a category is PRO, like in the design. */
-    private fun category(
-        id: String, title: String, video: Boolean, two: Boolean = false, vararg names: String
-    ) = TemplateCategory(
-        id = id,
-        title = title,
-        templates = names.mapIndexed { index, name ->
-            Template(
-                id = "${id}_$index", name = name, isPro = index % 3 == 2, isVideo = video,
-                thumbRes = THUMBS[name] ?: 0, twoPhotos = two
-            )
-        }
     )
 }

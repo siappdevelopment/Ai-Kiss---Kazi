@@ -36,6 +36,8 @@ data class AdRemoteConfig(
      * breast_expansion, lip_bite_expressions, red_lip_gloss, waist_slimming). Put it in "normal_user" / "paid_user" to choose per user type. A tool without a key is shown.
      */
     val aiTools: Map<String, Boolean> = emptyMap(),
+    /** "reward_ad_id": the AdMob rewarded unit for Watch & Earn Coins. "" = Google's test unit. */
+    val rewardAdId: String = "",
 ) {
     /** True when AI tool [id] may be shown to this user. */
     fun aiToolVisible(id: String): Boolean = aiTools[id] ?: true
@@ -224,6 +226,8 @@ data class AdRemoteConfig(
                         map["banner_home"] = banner(o)
                         // "See_All_Interstitial": true / false (+ "_Id", empty = common_inter): the interstitial before a "See All" opens its list
                         map["inter_home_seeall"] = AdUnitConfig(id = o.optString("See_All_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean("See_All_Interstitial", false))
+                        // "Earn_Interstitial": true / false (+ "_Id", empty = common_inter): the interstitial before the "Watch Ads" chip opens Watch & Earn
+                        map["inter_home_earn"] = AdUnitConfig(id = o.optString("Earn_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean("Earn_Interstitial", false))
                     }
                     // Settings_Screen: "My_Work_Interstitial" / "Language_Interstitial" = true / false, the interstitial before that row opens its screen
                     // (plus "_Id", empty = common_inter); it follows the same ready / inter_interval_by_day gap as every other interstitial
@@ -246,6 +250,12 @@ data class AdRemoteConfig(
                         val kind = o.optString("Download_Ad", "none").trim().lowercase(Locale.US)
                         map["result_download"] = AdUnitConfig(id = "", isEnable = kind == "reward" || kind == "inter", type = kind)
                         map["inter_result_download"] = AdUnitConfig(id = o.optString("Download_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = kind == "inter")
+                    }
+                    // Face_Check_Screen (the "Checking photo" sheet after a photo is picked): its bottom native ad (type + isEnable + native_id)
+                    // and "Wait_Seconds" = how long the sheet stays at least (default 3)
+                    "Face_Check_Screen" -> {
+                        map[name] = readUnit(o)
+                        map["face_check_wait"] = AdUnitConfig(id = "", isEnable = true, everyCount = o.optInt("Wait_Seconds", 3).coerceIn(0, 10))
                     }
                     // Exit_Dialog: "isEnable" = ask before the app closes, "Native" = the big native ad inside it (+ "Native_Id", empty = common_native)
                     "Exit_Dialog" -> {
@@ -322,6 +332,7 @@ data class AdRemoteConfig(
                 root.optJSONObject("inter_interval_by_day")?.let { o -> o.keys().asSequence().associateWith { o.optInt(it, 0) } } ?: emptyMap(),
                 root.optJSONObject("appopen_count_by_day")?.let { o -> o.keys().asSequence().associateWith { o.optInt(it, 0) } } ?: emptyMap(),
                 readAiTools(root),
+                root.optString("reward_ad_id", "").trim(),
             )
         }
 
@@ -432,6 +443,10 @@ data class AdRemoteConfig(
     /** Exit_Dialog "isEnable": ask before leaving the app. Independent of the ads master switch; on when the config has no Exit_Dialog. */
     val exitDialogEnabled: Boolean
         get() = ads["exit_dialog"]?.isEnable ?: true
+
+    /** Face_Check_Screen "Wait_Seconds": the least time the "Checking photo" sheet stays open (3 when the config does not say). */
+    val faceCheckSeconds: Int
+        get() = ads["face_check_wait"]?.everyCount ?: 3
 
     /** Generation_Screen "Result_Interstitial": the interstitial between 100% and the result. On when the config does not say. */
     val generationDoneInter: Boolean

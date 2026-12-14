@@ -52,7 +52,30 @@ class LanguageAdapter(
             }
             b.root.isSelected = selected
             b.ivCheck.isSelected = selected
+            showHand(selectedCode.isBlank() && bindingAdapterPosition == 0)
             b.root.setOnClickListener { onSelected(language) }
+        }
+
+        private var bob: android.animation.ObjectAnimator? = null
+
+        /** The tap-hand under the radio of the first row bobs up and down while nothing is selected. */
+        fun showHand(show: Boolean) {
+            if (show) {
+                b.tvHand.visibility = android.view.View.VISIBLE
+                if (bob?.isRunning != true) {
+                    val d = b.root.resources.displayMetrics.density
+                    bob = android.animation.ObjectAnimator.ofFloat(b.tvHand, android.view.View.TRANSLATION_Y, 0f, -8 * d).apply {
+                        duration = 500
+                        repeatCount = android.animation.ValueAnimator.INFINITE
+                        repeatMode = android.animation.ValueAnimator.REVERSE
+                        start()
+                    }
+                }
+            } else {
+                bob?.cancel(); bob = null
+                b.tvHand.translationY = 0f
+                b.tvHand.visibility = android.view.View.GONE
+            }
         }
 
         /** "English" or, for the device-matching language, "English · Suggested" (tag emphasised). */
@@ -70,6 +93,16 @@ class LanguageAdapter(
                 )
             }
         }
+    }
+
+    override fun onViewDetachedFromWindow(holder: Holder) {
+        holder.showHand(false)
+        super.onViewDetachedFromWindow(holder)
+    }
+
+    override fun onViewAttachedToWindow(holder: Holder) {
+        super.onViewAttachedToWindow(holder)
+        holder.showHand(selectedCode.isBlank() && holder.bindingAdapterPosition == 0)
     }
 
     private object Diff : DiffUtil.ItemCallback<AppLanguage>() {

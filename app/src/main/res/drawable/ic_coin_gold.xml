@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold coin with a heart (Watch & Earn / reward screens) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <!-- coin thickness -->
+    <path android:pathData="M50,56m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="50" android:startY="20" android:endX="50" android:endY="100" android:type="linear">
+                <item android:color="#FFB8730E" android:offset="0" />
+                <item android:color="#FF7A4A06" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- rim -->
+    <path android:pathData="M50,48m-44,0a44,44 0,1 1,88 0a44,44 0,1 1,-88 0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="20" android:startY="8" android:endX="80" android:endY="92" android:type="linear">
+                <item android:color="#FFFFE27A" android:offset="0" />
+                <item android:color="#FFF2B31F" android:offset="0.55" />
+                <item android:color="#FFD98E0F" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- face -->
+    <path android:pathData="M50,48m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0">
+        <aapt:attr name="android:fillColor">
+            <gradient android:startX="30" android:startY="16" android:endX="72" android:endY="82" android:type="linear">
+                <item android:color="#FFF6B921" android:offset="0" />
+                <item android:color="#FFFFD95A" android:offset="0.5" />
+                <item android:color="#FFEFA616" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M50,48m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0"
+        android:strokeColor="#FFC98609" android:strokeWidth="1.6" />
+    <!-- heart -->
+    <path
+        android:fillColor="#FFD08A0C"
+        android:pathData="M50,66 C34,54 30,46 30,40 C30,34 35,30 40,30 C44,30 48,32 50,36 C52,32 56,30 60,30 C65,30 70,34 70,40 C70,46 66,54 50,66 Z" />
+    <path
+        android:fillColor="#FFFFEFA8"
+        android:pathData="M50,62 C36,52 33,46 33,41 C33,36 37,33 41,33 C45,33 48,35 50,39 C52,35 55,33 59,33 C63,33 67,36 67,41 C67,46 64,52 50,62 Z"
+        android:fillAlpha="0.55" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillAlpha="0.55"
+        android:pathData="M38,24 C44,18 54,17 60,19 C52,19 44,22 38,28 Z" />
+</vector>

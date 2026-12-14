@@ -269,7 +269,12 @@ abstract class BaseIntroActivity : AppCompatActivity() {
         AdsPrefs.firstOnBoarding = false
         // Get_Started_Interstitial: shown when on and ready, otherwise straight on (the user never waits for an ad)
         AdsManager.showInterOnboarding(this) {
-            startActivity(Intent(this, PurchaseActivity::class.java))
+            // straight to Home (the purchase screen is no longer part of the first-run flow); CLEAR_TASK removes the intro pages
+            startActivity(
+                Intent(this, HomeActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            )
+            finish()
         }
     }
 

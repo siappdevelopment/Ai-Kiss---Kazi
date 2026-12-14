@@ -102,6 +102,13 @@ object AdsManager {
     fun onboardingNativeType(page: Int): String = AdRemoteConfig.getInstance().unit("onboarding_type_$page").type.takeIf { it in NATIVE_TYPES } ?: "native_300"
 
     /** Native ad in the bottom frame of a screen by [type]: "native" and "native_200" the 200dp ad, "native_100" the 100dp card, "native_300" the 300dp ad with a big media, "native_50" the 50dp one. The frame shows a shimmer until the ad is ready. */
+    /** The native bottom ad config of screen [key] when an ad can really be asked for now (switched on, not a paid user, online); else null. */
+    fun nativeBottomConfig(activity: Activity, key: String): AdUnitConfig? {
+        val cfg = AdScreenActivity.bottomConfig(key) ?: return null
+        if (!cfg.type.startsWith("native") || AppPurchase.getInstance().isPurchased(activity) || !activity.isNetworkAvailable()) return null
+        return cfg
+    }
+
     fun loadNativeBottom(activity: Activity, frame: FrameLayout, config: AdUnitConfig, type: String = "native") {
         if (!config.isEnable || AppPurchase.getInstance().isPurchased(activity) || !activity.isNetworkAvailable()) return
         val shimmerRes = nativeShimmerLayout(type)
@@ -320,7 +327,7 @@ object AdsManager {
     }
 
     /** Actions that open another screen (an ad only when "interads" is "open") and that leave one (only when "back"). */
-    private val OPEN_ACTIONS = setOf("inter_setting_mywork", "inter_setting_language", "inter_home_seeall")
+    private val OPEN_ACTIONS = setOf("inter_setting_mywork", "inter_setting_language", "inter_home_seeall", "inter_home_earn")
     private val BACK_ACTIONS = setOf("inter_result_back")
 
     /**
@@ -420,11 +427,12 @@ object AdsManager {
         frAds.removeAllViews()
         if (config.id.isBlank()) { frAds.visibility = android.view.View.GONE; return }
         val adView = AdView(activity).apply {
-            // banner_250 is a full-width ad (up to 250 dp high), not the 300 x 250 box that leaves white gaps at the sides
+            // banner_100 (up to 100 dp high) and banner_250 (up to 250 dp high) are full-width ads, not the 320 x 100 / 300 x 250 boxes
+            // that leave gaps at the sides
             setAdSize(
-                if (config.type == "banner_250") {
+                if (config.type == "banner_250" || config.type == "banner_100") {
                     val widthDp = (activity.resources.displayMetrics.widthPixels / activity.resources.displayMetrics.density).toInt()
-                    AdSize.getInlineAdaptiveBannerAdSize(widthDp, 250)
+                    AdSize.getInlineAdaptiveBannerAdSize(widthDp, if (config.type == "banner_100") 100 else 250)
                 } else FIXED_BANNER_SIZES[config.type] ?: AdSize.BANNER
             )
             adUnitId = config.id
@@ -475,8 +483,12 @@ object AdsManager {
         }
     }
 
-    /** AdMob rewarded unit for "watch an ad, collect coins". This is Google's test id: put the real unit id here before release. */
-    private const val REWARD_AD_ID = "ca-app-pub-3940256099942544/5224354917"
+    /** Google's test rewarded unit: used only while Remote Config has no "reward_ad_id". */
+    private const val TEST_REWARD_AD_ID = "ca-app-pub-3940256099942544/5224354917"
+
+    /** AdMob rewarded unit for "watch an ad, collect coins": "reward_ad_id" from Firebase Remote Config (the ad config JSON). */
+    private fun rewardAdId(): String =
+        runCatching { AdRemoteConfig.getInstance().rewardAdId }.getOrDefault("").ifBlank { TEST_REWARD_AD_ID }
 
     /**
      * Loads and shows one rewarded ad. [onResult] gets true only when the user earned the reward (watched it to the end),
@@ -495,7 +507,7 @@ object AdsManager {
             return
         }
         onLoading(true)
-        RewardedAd.load(activity, REWARD_AD_ID, AdRequest.Builder().build(), object : com.google.android.gms.ads.rewarded.RewardedAdLoadCallback() {
+        RewardedAd.load(activity, rewardAdId(), AdRequest.Builder().build(), object : com.google.android.gms.ads.rewarded.RewardedAdLoadCallback() {
             override fun onAdFailedToLoad(error: LoadAdError) {
                 onLoading(false)
                 rewardedUnavailable = true

@@ -59,6 +59,42 @@ object KissApi {
         return syncTokens(json) ?: throw ApiException(errorOf(json), json.optString("code"))
     }
 
+    /** Watch & earn state from the server: [limit] ads a day, [watched] so far, [remaining] left, [resetsIn] seconds until the day restarts. */
+    class RewardInfo(val tokens: Int?, val rewardTokens: Int, val limit: Int, val watched: Int, val remaining: Int, val resetsIn: Long)
+
+    private fun rewardInfoOf(json: JSONObject, fallbackReward: Int): RewardInfo {
+        val limit = json.optInt("daily_limit", 5)
+        val watched = json.optInt("watched_today", 0)
+        return RewardInfo(
+            tokens = if (json.has("tokens")) json.optInt("tokens") else null,
+            rewardTokens = json.optInt("reward_tokens", fallbackReward),
+            limit = limit,
+            watched = watched,
+            remaining = json.optInt("remaining", (limit - watched).coerceAtLeast(0)),
+            resetsIn = json.optLong("resets_in_seconds", 0)
+        )
+    }
+
+    /** GET /api/rewards/status: how many reward ads are left today. Throws [ApiException] on a bad reply. */
+    fun rewardStatus(context: Context, fallbackReward: Int): RewardInfo {
+        val json = request("/api/rewards/status?device_id=${deviceId(context)}", "GET", null, null, 20_000)
+        if (!json.optBoolean("success", true)) throw ApiException(errorOf(json), json.optString("code").ifEmpty { null })
+        syncTokens(json)
+        return rewardInfoOf(json, fallbackReward)
+    }
+
+    /**
+     * POST /api/rewards/claim: call after the rewarded video was watched. Adds the reward coins on the server and syncs
+     * the balance. HTTP 429 = the daily limit is used up: [ApiException] with code "LIMIT" (the reply's numbers are still read).
+     */
+    fun rewardClaim(context: Context, fallbackReward: Int): RewardInfo {
+        val json = request("/api/rewards/claim", "POST", """{"device_id":"${deviceId(context)}"}""", null, 20_000)
+        syncTokens(json)
+        if (json.optInt("_http") == 429) throw ApiException(errorOf(json), "LIMIT")
+        if (!json.optBoolean("success", true)) throw ApiException(errorOf(json), json.optString("code").ifEmpty { null })
+        return rewardInfoOf(json, fallbackReward)
+    }
+
     /** GET /api/images: tool id -> coin cost. */
     fun catalogCosts(): Map<String, Int> {
         val json = request("/api/images?limit=50", "GET", null, null, 20_000)
@@ -136,7 +172,7 @@ object KissApi {
             val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
             return try {
-                JSONObject(text)
+                JSONObject(text).also { it.put("_http", conn.responseCode) }
             } catch (e: Exception) {
                 throw ApiException("Bad response (HTTP ${conn.responseCode})")
             }

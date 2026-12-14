@@ -1,15 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- dark theme values of the ad surface colours (see values/ads_colors.xml) -->
-    <color name="adx_bg">#FF1B2233</color>
-    <color name="adx_stroke">#FF2D3750</color>
-    <color name="adx_title">#FFF1F5F9</color>
-    <color name="adx_body">#FFCBD5E1</color>
-    <color name="adx_subtle">#FF94A3B8</color>
-    <color name="adx_shimmer">#FF2B3448</color>
+    <!-- dark theme values of the ad surface colours (see values/ads_colors.xml); same neutral greys as the app (app_bg / app_card / app_surf / app_border) -->
+    <color name="adx_bg">#FF1C1C1C</color>
+    <color name="adx_stroke">#FF303030</color>
+    <color name="adx_title">#FFFFFFFF</color>
+    <color name="adx_body">#FFD4D4D8</color>
+    <color name="adx_subtle">#FFA1A1AA</color>
+    <!-- shimmer blocks: lighter than the ad background so the skeleton is visible -->
+    <color name="adx_shimmer">#FF333333</color>
     <color name="adx_badge">#FF7BC47F</color>
-    <color name="adx_bg_50">#FF222B45</color>
-    <color name="adx_bg_100">#FF1A2238</color>
-    <color name="adx_shimmer_100">#FF2B3448</color>
-    <color name="adx_stroke_50">#FF3A4770</color>
+    <color name="adx_bg_50">#FF1C1C1C</color>
+    <color name="adx_bg_100">#FF1C1C1C</color>
+    <color name="adx_shimmer_100">#FF333333</color>
+    <color name="adx_stroke_50">#FF303030</color>
 </resources>

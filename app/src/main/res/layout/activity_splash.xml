@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-    Splash (design): a full-screen video plays, then it shrinks into a 96dp rounded logo while the
-    title moves up and a 120 x 3dp progress line fills. The layers overlap and the video box is
-    resized in code, so a FrameLayout is the simplest container here.
--->
+<!-- Splash: the app logo, title + tagline and a progress line (no video) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -13,47 +9,54 @@
     android:background="@color/app_bg"
     tools:context=".activity.SplashActivity">
 
-    <!-- Video: starts full screen (centre-cropped) and is resized to the logo tile in code -->
-    <TextureView
-        android:id="@+id/videoView"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- Fade from the video into the background: 340dp at the bottom -->
-    <View
-        android:id="@+id/fadeBottom"
-        android:layout_width="match_parent"
-        android:layout_height="340dp"
-        android:layout_gravity="bottom"
-        android:background="@drawable/bg_splash_fade" />
-
-    <!-- Title + tagline, 10dp apart, centered; moved vertically in code -->
+    <!-- Logo, title and tagline, centered together -->
     <LinearLayout
-        android:id="@+id/textBlock"
+        android:id="@+id/centerBlock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_gravity="center"
         android:gravity="center_horizontal"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/tvTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:letterSpacing="-0.02"
-            android:text="@string/splash_title"
-            android:textColor="@color/app_fg"
-            android:textSize="30sp"
-            android:textStyle="bold" />
+        <ImageView
+            android:id="@+id/ivLogo"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:alpha="0"
+            android:elevation="10dp"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logo_app" />
 
-        <TextView
-            android:id="@+id/tvTagline"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/textBlock"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/splash_tagline"
-            android:textColor="@color/app_text_secondary"
-            android:textSize="13sp" />
+            android:layout_marginTop="28dp"
+            android:alpha="0"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:letterSpacing="-0.02"
+                android:text="@string/splash_title"
+                android:textColor="@color/app_fg"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvTagline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/splash_tagline"
+                android:textColor="@color/app_text_secondary"
+                android:textSize="13sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Progress line: 120 x 3dp, radius 2, 90dp from the bottom -->

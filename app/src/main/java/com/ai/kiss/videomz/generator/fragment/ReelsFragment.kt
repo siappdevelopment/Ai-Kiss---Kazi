@@ -23,7 +23,6 @@ import com.ai.kiss.videomz.generator.adapter.ReelPage
 import com.ai.kiss.videomz.generator.ads.ReelAdLoader
 import com.ai.kiss.videomz.generator.databinding.FragmentReelsBinding
 import com.ai.kiss.videomz.generator.model.Reel
-import com.ai.kiss.videomz.generator.model.Template
 import com.ai.kiss.videomz.generator.viewmodel.ReelsViewModel
 
 /**
@@ -42,21 +41,27 @@ class ReelsFragment : Fragment() {
     private var pages: List<ReelPage> = emptyList()
     private var lightStatusIcons: Boolean? = null
 
-    /** Same pace as the design: +0.7% every 70ms (about 10 seconds per reel). */
+    /** The progress bar follows the real video (every 70 ms); when it ends the next reel comes ([advance]). */
     private val tick = object : Runnable {
         override fun run() {
             if (!isPlaying()) return
-            viewModel.progress += STEP
-            if (viewModel.progress >= 100f) {
-                if (viewModel.pos < pages.lastIndex) {
-                    viewModel.progress = 0f
-                    binding.vpReels.setCurrentItem(viewModel.pos + 1, true)
-                } else {
-                    viewModel.progress = 0f
-                }
-            }
+            adapter?.progress()?.let { viewModel.progress = it }
             renderProgress()
             handler.postDelayed(this, TICK_MS)
+        }
+    }
+
+    private var adapter: ReelAdapter? = null
+
+    /** The video of the reel on screen ended: next reel, or the same one again on the last. */
+    private fun advance() {
+        if (_binding == null || onAdPage()) return
+        if (viewModel.pos < pages.lastIndex) {
+            viewModel.progress = 0f
+            binding.vpReels.setCurrentItem(viewModel.pos + 1, true)
+        } else {
+            viewModel.progress = 0f
+            adapter?.restartActive()
         }
     }
 
@@ -89,20 +94,50 @@ class ReelsFragment : Fragment() {
             insets
         }
 
+        binding.btnLike.setOnClickListener {
+            viewModel.toggleLike(current())
+            renderActions()
+        }
+        binding.btnMute.setOnClickListener {
+            viewModel.muted = !viewModel.muted
+            adapter?.setMuted(viewModel.muted)
+            renderMute()
+        }
+        binding.btnRemix.setOnClickListener { remix(current()) }
+        binding.btnGenerate.isSelected = true
+        binding.btnGenerate.setOnClickListener { remix(current()) }
+
+        binding.reelsMessage.setOnClickListener {
+            binding.reelsMessage.visibility = View.GONE
+            binding.reelsProgress.visibility = View.VISIBLE
+            viewModel.load()
+        }
+        viewModel.reelsLive.observe(viewLifecycleOwner) { onReels(it) }
+        if (viewModel.reelsLive.value == null) viewModel.load()
+    }
+
+    /** The reels arrived (Home's API list): the pager is built once. */
+    private fun setupPager() {
+        if (adapter != null) return
         // a native ad page after every 2 reels (Reels_Screen in the ads config), preloaded before it is reached
         val loader = ReelAdLoader(requireActivity()).also { adLoader = it }
         pages = ReelPage.build(viewModel.reels.size, if (loader.enabled) loader.every else 0)
         preloadAhead(viewModel.pos)
-        binding.vpReels.adapter = ReelAdapter(viewModel.reels, pages, { togglePlay() }) { frame, slot ->
+        val ad = ReelAdapter(viewModel.reels, pages, { togglePlay() }, { advance() }) { frame, slot ->
             loader.bind(frame, slot) {
                 // no ad for this slot: go on to the next reel instead of showing an empty page
                 val at = pages.indexOfFirst { it is ReelPage.Ad && it.slot == slot }
                 if (_binding != null && at >= 0 && viewModel.pos == at && at < pages.lastIndex) binding.vpReels.setCurrentItem(at + 1, true)
             }
         }
+        adapter = ad
+        binding.vpReels.adapter = ad
         binding.vpReels.offscreenPageLimit = 1
         binding.vpReels.setCurrentItem(viewModel.pos, false)
         loadIfAdPage(viewModel.pos)
+        ad.setMuted(viewModel.muted)
+        ad.setPlaying(isPlaying())
+        ad.activate(requireContext(), viewModel.pos)
         binding.vpReels.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
             override fun onPageSelected(position: Int) {
                 if (position == viewModel.pos) return
@@ -113,30 +148,24 @@ class ReelsFragment : Fragment() {
                 preloadAhead(position)
                 loadIfAdPage(position)
                 render()
+                adapter?.activate(requireContext(), position)
+                syncPlayback()
                 startTick()
             }
         })
-
-        binding.btnLike.setOnClickListener {
-            viewModel.toggleLike(current())
-            renderActions()
-        }
-        binding.btnSave.setOnClickListener {
-            viewModel.toggleSave(current())
-            renderActions()
-        }
-        binding.btnMute.setOnClickListener {
-            viewModel.muted = !viewModel.muted
-            renderMute()
-        }
-        binding.btnRemix.setOnClickListener { remix(current()) }
-        binding.btnGenerate.isSelected = true
-        binding.btnGenerate.setOnClickListener { remix(current()) }
-        binding.btnShare.setOnClickListener { share(current()) }
-
-        buildDots()
         render()
+        startTick()
     }
+
+    private fun onReels(list: List<Reel>?) {
+        val b = _binding ?: return
+        b.reelsProgress.visibility = if (list == null) View.VISIBLE else View.GONE
+        b.reelsMessage.visibility = if (list != null && list.isEmpty()) View.VISIBLE else View.GONE
+        if (!list.isNullOrEmpty()) setupPager()
+        renderOverlays()
+    }
+
+    private fun syncPlayback() { adapter?.setPlaying(isPlaying()) }
 
     private fun onAdPage() = pages.getOrNull(viewModel.pos) is ReelPage.Ad
 
@@ -157,10 +186,10 @@ class ReelsFragment : Fragment() {
 
     /** The reel overlays (actions, name, progress, Generate, ...) are hidden on an ad page. */
     private fun renderOverlays() {
-        val vis = if (onAdPage()) View.GONE else View.VISIBLE
+        val vis = if (onAdPage() || viewModel.reels.isEmpty()) View.GONE else View.VISIBLE
         listOf(
             binding.scrimBottom, binding.actions, binding.btnMute, binding.tvReelName, binding.tvReelCategory,
-            binding.reelProgress, binding.btnGenerate, binding.dots
+            binding.reelProgress, binding.btnGenerate
         ).forEach { it.visibility = vis }
     }
 
@@ -170,6 +199,7 @@ class ReelsFragment : Fragment() {
 
     private fun togglePlay() {
         viewModel.playing = !viewModel.playing
+        syncPlayback()
         renderPlay()
         if (viewModel.playing) startTick() else handler.removeCallbacks(tick)
     }
@@ -181,15 +211,14 @@ class ReelsFragment : Fragment() {
 
     private fun render() {
         renderOverlays()
+        if (viewModel.reels.isEmpty()) return
         val reel = current()
         binding.tvReelName.text = reel.name
         binding.tvReelCategory.text = reel.category
-        binding.tvShares.text = reel.shares.toString()
         renderActions()
         renderMute()
         renderPlay()
         renderProgress()
-        renderDots()
     }
 
     private fun renderActions() {
@@ -197,10 +226,14 @@ class ReelsFragment : Fragment() {
         binding.ivLike.setImageResource(
             if (viewModel.isLiked(reel)) R.drawable.ic_reel_heart_filled else R.drawable.ic_reel_heart
         )
-        binding.tvLikes.text = viewModel.likeCount(reel).toString()
-        binding.ivSave.setImageResource(
-            if (viewModel.isSaved(reel)) R.drawable.ic_reel_bookmark_filled else R.drawable.ic_reel_bookmark
-        )
+        binding.tvLikes.text = formatCount(viewModel.likeCount(reel))
+    }
+
+    /** 950 -> "950", 12400 -> "12.4K", 1250000 -> "1.3M" */
+    private fun formatCount(n: Int): String = when {
+        n >= 1_000_000 -> String.format(java.util.Locale.US, "%.1fM", n / 1_000_000f)
+        n >= 1_000 -> String.format(java.util.Locale.US, "%.1fK", n / 1_000f)
+        else -> n.toString()
     }
 
     private fun renderMute() {
@@ -217,44 +250,8 @@ class ReelsFragment : Fragment() {
         binding.reelProgress.progress = (viewModel.progress * 10).toInt()
     }
 
-    private fun buildDots() {
-        val density = resources.displayMetrics.density
-        binding.dots.removeAllViews()
-        repeat(viewModel.reels.size) {
-            val dot = View(requireContext()).apply { setBackgroundResource(R.drawable.bg_reel_dot) }
-            binding.dots.addView(
-                dot,
-                LinearLayout.LayoutParams((4 * density).toInt(), (4 * density).toInt()).apply {
-                    topMargin = (3 * density).toInt()
-                    bottomMargin = (3 * density).toInt()
-                }
-            )
-        }
-    }
-
-    private fun renderDots() {
-        val density = resources.displayMetrics.density
-        for (i in 0 until binding.dots.childCount) {
-            val dot = binding.dots.getChildAt(i)
-            val active = i == viewModel.index
-            dot.alpha = if (active) 1f else 0.35f
-            dot.updateLayoutParams { height = ((if (active) 16 else 4) * density).toInt() }
-        }
-    }
-
     private fun remix(reel: Reel) {
-        val template = Template(
-            id = "reel_${reel.id}", name = reel.name, isVideo = reel.isVideo,
-            thumbRes = reel.thumbRes, twoPhotos = reel.twoPhotos
-        )
-        startActivity(OpenTemplateActivity.newIntent(requireContext(), template))
-    }
-
-    private fun share(reel: Reel) {
-        val send = Intent(Intent.ACTION_SEND)
-            .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, getString(R.string.reels_share_text, reel.name))
-        startActivity(Intent.createChooser(send, getString(R.string.reels_share)))
+        startActivity(OpenTemplateActivity.newIntent(requireContext(), reel.template))
     }
 
     /** The reel is dark: white status bar icons while this tab is visible. */
@@ -273,11 +270,13 @@ class ReelsFragment : Fragment() {
         super.onResume()
         if (!isHidden) {
             applyStatusBar(true)
+            syncPlayback()
             startTick()
         }
     }
 
     override fun onPause() {
+        adapter?.setPlaying(false)
         handler.removeCallbacks(tick)
         applyStatusBar(false)
         super.onPause()
@@ -287,10 +286,12 @@ class ReelsFragment : Fragment() {
     override fun onHiddenChanged(hidden: Boolean) {
         super.onHiddenChanged(hidden)
         if (hidden) {
+            adapter?.setPlaying(false)
             handler.removeCallbacks(tick)
             applyStatusBar(false)
         } else {
             applyStatusBar(true)
+            syncPlayback()
             startTick()
         }
     }
@@ -300,12 +301,12 @@ class ReelsFragment : Fragment() {
         adLoader?.clear()
         adLoader = null
         binding.vpReels.adapter = null
+        adapter = null
         _binding = null
         super.onDestroyView()
     }
 
     private companion object {
         const val TICK_MS = 70L
-        const val STEP = 0.7f
     }
 }

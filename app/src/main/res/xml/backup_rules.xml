@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Credits are not backed up: a restored backup must not hand out credits again. -->
+<!-- No saved settings are restored on a reinstall: the app starts as a fresh install
+     (Language screen, intro, age gate, guide), and a restored backup must not hand out credits again. -->
 <full-backup-content>
-    <exclude domain="sharedpref" path="credits.xml" />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="file" path="androidx.appcompat.app.AppCompatDelegate.application_locales_record_file" />
 </full-backup-content>

@@ -46,10 +46,16 @@ android {
     buildTypes {
         release {
             if (keystoreFile.exists()) signingConfig = signingConfigs.getByName("release")
+            // R8 for the WHOLE app (code shrinking + obfuscation + optimization) and unused resources removed.
+            // Rules: app/proguard-rules.pro. Keep app/build/outputs/mapping/release/mapping.txt for every release (Crashlytics de-obfuscation).
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                keepRules {
+                    files.add(getDefaultProguardFile("proguard-android-optimize.txt"))
+                    files.add(file("proguard-rules.pro"))
+                }
             }
+            isShrinkResources = true
         }
     }
 

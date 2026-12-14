@@ -64,7 +64,7 @@ class TempCategoryActivity : AdScreenActivity() {
 
         val category = loadCategory()
         binding.tvTitle.text = category?.let { if (it.title.isEmpty() && it.titleRes != 0) getString(it.titleRes) else it.title }.orEmpty()
-        com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
+        com.ai.kiss.videomz.generator.view.EarnChip.bind(binding.btnCredits, binding.tvCredits, binding.tvEarn)
         items = category?.templates.orEmpty().mapIndexed { index, template ->
             val badge = when {
                 template.isPro -> CategoryBadge.PRO

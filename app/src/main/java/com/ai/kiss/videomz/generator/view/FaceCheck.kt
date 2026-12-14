@@ -12,7 +12,7 @@ import com.google.mlkit.vision.face.FaceDetectorOptions
 import java.util.concurrent.Executors
 
 /**
- * Checks that a picked photo contains a face before it is accepted. Uses ML Kit's bundled
+ * Checks that a picked photo contains a face before it is accepted (with an ad configured: behind a bottom sheet that stays at least 3 seconds). Uses ML Kit's bundled
  * on-device face detector (works offline). If the check itself breaks, the photo is
  * accepted (never block the user because of our own failure).
  */
@@ -38,37 +38,115 @@ object FaceCheck {
             onValid()
             return
         }
-        // a normal check takes a fraction of a second; only a slow one gets the "Checking photo" progress dialog
         val ui = android.os.Handler(android.os.Looper.getMainLooper())
-        var progress: androidx.appcompat.app.AlertDialog? = null
-        var done = false
-        ui.postDelayed({
-            if (done || activity.isFinishing || activity.isDestroyed) return@postDelayed
-            val pad = (22 * activity.resources.displayMetrics.density).toInt()
-            val row = android.widget.LinearLayout(activity).apply {
-                orientation = android.widget.LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                setPadding(pad, pad, pad, pad)
-                addView(com.google.android.material.progressindicator.CircularProgressIndicator(activity).apply { isIndeterminate = true })
-                addView(android.widget.TextView(activity).apply {
-                    setText(R.string.face_checking)
-                    textSize = 15f
-                    setTextColor(activity.getColor(R.color.app_fg))
-                    setPadding(pad, 0, 0, 0)
-                })
+        val adConfig = com.ai.kiss.videomz.generator.ads.AdsManager.nativeBottomConfig(activity, "Face_Check_Screen")
+        if (adConfig == null) {
+            // no ad to show (off, paid user, offline): no sheet and no waiting; a slow check only gets the small progress dialog
+            var progress: androidx.appcompat.app.AlertDialog? = null
+            var done = false
+            ui.postDelayed({
+                if (done || activity.isFinishing || activity.isDestroyed) return@postDelayed
+                val pad = (22 * activity.resources.displayMetrics.density).toInt()
+                val row = android.widget.LinearLayout(activity).apply {
+                    orientation = android.widget.LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.CENTER_VERTICAL
+                    setPadding(pad, pad, pad, pad)
+                    addView(com.google.android.material.progressindicator.CircularProgressIndicator(activity).apply { isIndeterminate = true })
+                    addView(android.widget.TextView(activity).apply {
+                        setText(R.string.face_checking)
+                        textSize = 15f
+                        setTextColor(activity.getColor(R.color.app_fg))
+                        setPadding(pad, 0, 0, 0)
+                    })
+                }
+                progress = com.google.android.material.dialog.MaterialAlertDialogBuilder(activity).setView(row).setCancelable(false).show()
+            }, 350)
+            executor.execute {
+                val hasFace = runCatching { detect(activity, uri) }.getOrDefault(true)
+                activity.runOnUiThread {
+                    done = true
+                    runCatching { progress?.dismiss() }
+                    progress = null
+                    if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
+                    if (hasFace) onValid() else showInvalid(activity, onValid, onChooseAnother, onSheetDismiss)
+                }
             }
-            progress = com.google.android.material.dialog.MaterialAlertDialogBuilder(activity).setView(row).setCancelable(false).show()
-        }, 350)
-        executor.execute {
-            val hasFace = runCatching { detect(activity, uri) }.getOrDefault(true)
-            activity.runOnUiThread {
-                done = true
-                runCatching { progress?.dismiss() }
-                progress = null
-                if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
-                if (hasFace) onValid() else showInvalid(activity, onValid, onChooseAnother, onSheetDismiss)
-            }
+            return
         }
+
+        // With an ad: the "Checking photo" bottom sheet (native ad at its bottom). The Wait_Seconds (3 by default) start only when the ad
+        // is really on screen; the sheet closes when the check is done AND that time is over. If the ad fails to load there is nothing to wait
+        // for: it closes as soon as the check is done. A slow ad is not waited for longer than AD_WAIT_MAX_MS.
+        val waitMs = runCatching { com.ai.kiss.videomz.generator.ads.AdRemoteConfig.getInstance().faceCheckSeconds }.getOrDefault(3) * 1000L
+        val startedAt = android.os.SystemClock.elapsedRealtime()
+        val (sheet, adFrame) = showChecking(activity, adConfig) ?: Pair(null, null)
+        val result = java.util.concurrent.atomic.AtomicReference<Boolean?>(null) // null = the check is still running
+        executor.execute { result.set(runCatching { detect(activity, uri) }.getOrDefault(true)) }
+        var adShownAt = 0L
+        ui.post(object : Runnable {
+            override fun run() {
+                val now = android.os.SystemClock.elapsedRealtime()
+                val gone = activity.isFinishing || activity.isDestroyed
+                val frame = adFrame
+                val adShowing = frame != null && frame.visibility == android.view.View.VISIBLE && frame.childCount > 0 &&
+                    frame.getChildAt(0) !is com.facebook.shimmer.ShimmerFrameLayout
+                if (adShowing && adShownAt == 0L) adShownAt = now // the ad appeared: the wait starts now
+                val adFailed = frame == null || frame.visibility != android.view.View.VISIBLE
+                val finished = result.get() != null && (adFailed ||
+                    (adShownAt != 0L && now - adShownAt >= waitMs) ||
+                    (adShownAt == 0L && now - startedAt >= AD_WAIT_MAX_MS))
+                if (!finished && !gone) {
+                    ui.postDelayed(this, 100)
+                    return
+                }
+                runCatching { sheet?.dismiss() }
+                if (gone) return
+                if (result.get() != false) onValid() else showInvalid(activity, onValid, onChooseAnother, onSheetDismiss)
+            }
+        })
+    }
+
+    /** Longest the sheet waits for a slow ad to appear (after that the check result goes on without the 3 s). */
+    private const val AD_WAIT_MAX_MS = 8000L
+
+    /** The "Checking photo" bottom sheet: spinner + text, the native ad (Face_Check_Screen) underneath. Cannot be dismissed by the user. */
+    private fun showChecking(
+        activity: Activity, adConfig: com.ai.kiss.videomz.generator.ads.AdUnitConfig
+    ): Pair<com.google.android.material.bottomsheet.BottomSheetDialog, android.widget.FrameLayout>? {
+        if (activity.isFinishing || activity.isDestroyed) return null
+        val d = activity.resources.displayMetrics.density
+        fun px(v: Int) = (v * d).toInt()
+        val frame = android.widget.FrameLayout(activity).apply { visibility = android.view.View.GONE }
+        val content = android.widget.LinearLayout(activity).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER_HORIZONTAL
+            setBackgroundColor(activity.getColor(R.color.app_bg))
+            setPadding(0, px(24), 0, 0) // no side padding: the ad frame below runs edge to edge
+            addView(com.google.android.material.progressindicator.CircularProgressIndicator(activity).apply { isIndeterminate = true })
+            addView(android.widget.TextView(activity).apply {
+                setText(R.string.face_checking)
+                textSize = 18f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+                setTextColor(activity.getColor(R.color.app_fg))
+                setPadding(0, px(14), 0, 0)
+            })
+            addView(android.widget.TextView(activity).apply {
+                setText(R.string.face_checking_sub)
+                textSize = 13f
+                setTextColor(activity.getColor(R.color.app_text_secondary))
+                setPadding(0, px(4), 0, px(16))
+            })
+            addView(frame, android.widget.LinearLayout.LayoutParams(-1, -2)) // full width
+        }
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(activity)
+        dialog.setContentView(content)
+        dialog.setCancelable(false)
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.behavior.isDraggable = false
+        dialog.setOnShowListener { dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED }
+        dialog.show()
+        com.ai.kiss.videomz.generator.ads.AdsManager.loadNativeBottom(activity, frame, adConfig, adConfig.type)
+        return Pair(dialog, frame)
     }
 
     private fun showInvalid(

@@ -8,4 +8,8 @@
     <files-path
         name="works"
         path="works/" />
+    <!-- Copies shared with a timestamp name (WorkRepo.shareCopyUri) -->
+    <cache-path
+        name="shares"
+        path="shares/" />
 </paths>

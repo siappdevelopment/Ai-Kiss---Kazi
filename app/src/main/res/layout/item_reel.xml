@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ImageView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/ivReel"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/reelFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black"
-    android:importantForAccessibility="no"
-    android:scaleType="centerCrop" />
+    android:background="@android:color/black">
+
+    <FrameLayout
+        android:id="@+id/playerHost"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+    <!-- the picture stays on top until the video shows its first frame -->
+    <ImageView
+        android:id="@+id/ivReel"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@android:color/black"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop" />
+</FrameLayout>

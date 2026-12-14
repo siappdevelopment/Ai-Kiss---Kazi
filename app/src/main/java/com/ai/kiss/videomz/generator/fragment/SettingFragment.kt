@@ -77,7 +77,7 @@ class SettingFragment : Fragment() {
         binding.rowVersion.tvValue.text = appVersionName()
 
         binding.btnJoinPro.setOnClickListener { watchAd() }
-        com.ai.kiss.videomz.generator.repo.RewardRepo.watched.observe(viewLifecycleOwner) { renderReward(it) }
+        com.ai.kiss.videomz.generator.repo.RewardRepo.state.observe(viewLifecycleOwner) { renderReward(it) }
     }
 
     private fun bindRow(row: ItemSettingRowBinding, iconRes: Int, titleRes: Int, onClick: (() -> Unit)?) {
@@ -110,32 +110,38 @@ class SettingFragment : Fragment() {
     }
 
     private var rewardLoading = false
+    private val tick = object : Runnable {
+        override fun run() {
+            if (!isAdded || _binding == null) return
+            renderReward(com.ai.kiss.videomz.generator.repo.RewardRepo.state.value)
+            binding.root.postDelayed(this, 30_000)
+        }
+    }
 
-    private fun renderReward(watched: Int) {
-        val max = com.ai.kiss.videomz.generator.repo.RewardRepo.MAX_PER_DAY
-        val coins = com.ai.kiss.videomz.generator.repo.RewardRepo.COINS
-        binding.tvProDesc.text = getString(R.string.setting_reward_desc, coins, watched, max)
-        val done = watched >= max
-        binding.btnJoinPro.setText(if (done) R.string.setting_reward_done else R.string.setting_reward_watch)
+    private fun renderReward(s: com.ai.kiss.videomz.generator.repo.RewardRepo.State?) {
+        val repo = com.ai.kiss.videomz.generator.repo.RewardRepo
+        s ?: return
+        binding.tvProDesc.text = getString(R.string.setting_reward_desc, s.coins, s.watched, s.limit)
+        val done = s.loaded && s.remaining <= 0 && s.resetsInSeconds() > 0
+        binding.btnJoinPro.text = if (done) getString(R.string.setting_reward_done, repo.formatWait(s.resetsInSeconds())) else getString(R.string.setting_reward_watch)
         binding.btnJoinPro.alpha = if (done || rewardLoading) 0.5f else 1f
     }
 
     override fun onResume() {
         super.onResume()
-        com.ai.kiss.videomz.generator.repo.RewardRepo.refresh() // the day may have changed
+        com.ai.kiss.videomz.generator.repo.RewardRepo.refresh() // the server knows the day and the count
+        binding.root.removeCallbacks(tick)
+        binding.root.post(tick)
     }
 
+    override fun onPause() {
+        super.onPause()
+        if (_binding != null) binding.root.removeCallbacks(tick)
+    }
+
+    /** Opens the Watch & Earn Coins screen (ads list); the ad itself is watched from there. */
     private fun watchAd() {
-        val repo = com.ai.kiss.videomz.generator.repo.RewardRepo
-        if (rewardLoading) return
-        if (!repo.canWatch()) {
-            toast(getString(R.string.setting_reward_limit, repo.MAX_PER_DAY))
-            return
-        }
-        com.ai.kiss.videomz.generator.view.NoCoinsSheet.loadRewarded(requireActivity()) { earned ->
-            if (earned && repo.claim()) { if (isAdded) com.ai.kiss.videomz.generator.view.CoinEarnedDialog.show(requireActivity(), repo.COINS) }
-            else if (!earned && isAdded) toast(R.string.setting_reward_failed)
-        }
+        startActivity(Intent(requireContext(), com.ai.kiss.videomz.generator.activity.WatchEarnActivity::class.java))
     }
 
     private fun openPurchase() {

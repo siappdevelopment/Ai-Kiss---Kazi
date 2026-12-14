@@ -54,21 +54,22 @@
             android:layout_height="36dp"
             android:background="@drawable/bg_home_chip_large"
             android:paddingStart="8dp"
-            android:paddingEnd="12dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:paddingEnd="6dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
             <ImageView
                 android:id="@+id/ivCoin"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_d_coin"
+                android:src="@drawable/ic_coin_gold"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:tint="@color/app_text_secondary2" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <TextView
                 android:id="@+id/tvCredits"
@@ -79,10 +80,30 @@
                 android:textSize="14sp"
                 android:textStyle="bold"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/tvEarn"
                 app:layout_constraintStart_toEndOf="@id/ivCoin"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="0" />
+
+            <TextView
+                android:id="@+id/tvEarn"
+                android:layout_width="wrap_content"
+                android:layout_height="28dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_purchase_pill"
+                android:drawableStart="@drawable/ic_d_play"
+                android:drawablePadding="4dp"
+                android:drawableTint="@color/app_color_on"
+                android:gravity="center"
+                android:paddingHorizontal="10dp"
+                android:text="@string/home_earn"
+                android:textColor="@color/app_color_on"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/tvCredits"
+                app:layout_constraintTop_toTopOf="parent" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 

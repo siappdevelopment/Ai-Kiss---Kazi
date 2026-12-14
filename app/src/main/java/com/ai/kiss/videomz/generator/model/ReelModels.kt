@@ -1,15 +1,14 @@
 package com.ai.kiss.videomz.generator.model
 
-import androidx.annotation.DrawableRes
-
-/** One reel of the Reels tab: a template showcase with its counters. */
+/** One reel of the Reels tab: an API template (mytrend) with its real preview video. */
 data class Reel(
     val id: String,
     val name: String,
     val category: String,
-    @DrawableRes val thumbRes: Int,
-    val isVideo: Boolean,
-    val twoPhotos: Boolean,
-    val likes: Int,
-    val shares: Int
-)
+    /** The template behind the reel (preview video url, photo slots...); Remix opens it. */
+    val template: Template,
+    val likes: Int = 0,
+    val shares: Int = 0
+) {
+    val videoUrl: String? get() = template.videoUrl
+}

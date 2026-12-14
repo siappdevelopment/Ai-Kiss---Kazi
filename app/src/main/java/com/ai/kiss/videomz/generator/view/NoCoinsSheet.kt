@@ -15,15 +15,15 @@ object NoCoinsSheet {
 
     fun show(activity: Activity, cost: Int) {
         val have = CreditsRepo.balance
+        val s = RewardRepo.state.value
         val canWatch = RewardRepo.canWatch()
         val body = if (canWatch) {
-            activity.getString(
-                R.string.no_coins_body, cost, have, RewardRepo.COINS, RewardRepo.watchedToday(), RewardRepo.MAX_PER_DAY
-            )
+            activity.getString(R.string.no_coins_body, cost, have, RewardRepo.coins, s?.watched ?: 0, s?.limit ?: 5)
         } else {
-            activity.getString(R.string.no_coins_body_limit, cost, have, RewardRepo.MAX_PER_DAY)
+            activity.getString(R.string.no_coins_body_limit, cost, have, s?.limit ?: 5, RewardRepo.formatWait(s?.resetsInSeconds() ?: 0))
         }
-        showPopup(activity, body, if (canWatch) activity.getString(R.string.no_coins_watch, RewardRepo.COINS) else null)
+        showPopup(activity, body, if (canWatch) activity.getString(R.string.no_coins_watch, RewardRepo.coins) else null)
+        RewardRepo.refresh() // the next popup shows the server's latest numbers
     }
 
     /** The popup in the middle of the screen: coin badge, title, text, the primary "Watch Ad" button and Cancel. */
@@ -150,12 +150,55 @@ object NoCoinsSheet {
         )
     }
 
-    private fun watch(activity: Activity) {
-        loadRewarded(activity) { earned ->
-            if (earned && RewardRepo.claim()) {
-                CoinEarnedDialog.show(activity, RewardRepo.COINS)
-            } else if (!earned) {
-                Toast.makeText(activity, R.string.setting_reward_failed, Toast.LENGTH_SHORT).show()
+    private fun watch(activity: Activity) = watchForCoins(activity)
+
+    /**
+     * The whole "watch an ad, get coins" flow, all checked by the server: status (limit left?) → rewarded ad → claim.
+     * A claim that fails (no internet) shows a Retry dialog, the ad is not shown again. [onDone] gets true when coins were added.
+     */
+    fun watchForCoins(activity: Activity, onDone: ((Boolean) -> Unit)? = null) {
+        RewardRepo.refresh { s ->
+            if (activity.isFinishing || activity.isDestroyed) return@refresh
+            when {
+                s == null -> {
+                    Toast.makeText(activity, R.string.reward_no_internet, Toast.LENGTH_LONG).show()
+                    onDone?.invoke(false)
+                }
+                s.remaining <= 0 -> {
+                    Toast.makeText(activity, activity.getString(R.string.setting_reward_limit, s.limit, RewardRepo.formatWait(s.resetsInSeconds())), Toast.LENGTH_LONG).show()
+                    onDone?.invoke(false)
+                }
+                else -> loadRewarded(activity) { earned ->
+                    if (earned) claim(activity, onDone)
+                    else {
+                        Toast.makeText(activity, R.string.setting_reward_failed, Toast.LENGTH_SHORT).show()
+                        onDone?.invoke(false)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun claim(activity: Activity, onDone: ((Boolean) -> Unit)?) {
+        RewardRepo.claim { result ->
+            if (activity.isFinishing || activity.isDestroyed) return@claim
+            result.onSuccess { info ->
+                activity.startActivity(com.ai.kiss.videomz.generator.activity.CoinEarnedActivity.newIntent(activity, info.rewardTokens))
+                onDone?.invoke(true)
+            }.onFailure { e ->
+                if ((e as? com.ai.kiss.videomz.generator.api.ApiException)?.code == "LIMIT") {
+                    val s = RewardRepo.state.value
+                    Toast.makeText(activity, activity.getString(R.string.setting_reward_limit, s?.limit ?: 0, RewardRepo.formatWait(s?.resetsInSeconds() ?: 0)), Toast.LENGTH_LONG).show()
+                    onDone?.invoke(false)
+                } else {
+                    com.google.android.material.dialog.MaterialAlertDialogBuilder(activity)
+                        .setTitle(R.string.reward_claim_failed_title)
+                        .setMessage(R.string.reward_claim_failed_body)
+                        .setCancelable(false)
+                        .setPositiveButton(R.string.reward_retry) { _, _ -> claim(activity, onDone) }
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> onDone?.invoke(false) }
+                        .show()
+                }
             }
         }
     }
