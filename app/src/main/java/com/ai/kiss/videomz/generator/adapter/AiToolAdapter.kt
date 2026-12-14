@@ -36,9 +36,9 @@ class AiToolAdapter(
         val b = holder.b
         val density = b.root.resources.displayMetrics.density
         b.tvTitle.setText(tool.titleRes)
-        b.tvSub.setText(tool.subRes)
+        b.tvSub.visibility = android.view.View.GONE
         b.cardRoot.layoutParams = b.cardRoot.layoutParams.apply {
-            height = (150 * density).toInt()
+            height = (200 * density).toInt()
         }
         b.cardRoot.background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR, intArrayOf(tool.colorTop, tool.colorBottom)

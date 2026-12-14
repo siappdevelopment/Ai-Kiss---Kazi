@@ -63,7 +63,7 @@ class TempCategoryActivity : AdScreenActivity() {
         }
 
         val category = loadCategory()
-        binding.tvTitle.text = category?.title.orEmpty()
+        binding.tvTitle.text = category?.let { if (it.title.isEmpty() && it.titleRes != 0) getString(it.titleRes) else it.title }.orEmpty()
         com.ai.kiss.videomz.generator.view.CoinBadge.bind(binding.tvCredits)
         items = category?.templates.orEmpty().mapIndexed { index, template ->
             val badge = when {
@@ -93,7 +93,7 @@ class TempCategoryActivity : AdScreenActivity() {
 
     private fun loadCategory(): TemplateCategory? {
         val id = intent.getStringExtra(EXTRA_CATEGORY_ID) ?: DEFAULT_CATEGORY_ID
-        return runCatching { HomeRepo.loadCategories().firstOrNull { it.id == id } }.getOrNull()
+        return runCatching { HomeRepo.cachedCategories().firstOrNull { it.id == id } }.getOrNull()
     }
 
     private fun setupChips() {

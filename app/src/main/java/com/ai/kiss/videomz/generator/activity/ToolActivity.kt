@@ -159,10 +159,12 @@ class ToolActivity : AdScreenActivity() {
             secondary = R.string.setting_cancel,
             options = listOf(
                 SheetOption(R.drawable.ic_d_image, R.string.tpl_choose_picker) {
+                    com.ai.kiss.videomz.generator.ads.AppOpenLimiter.skipNextReturn()
                     pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 SheetOption(R.drawable.ic_d_camera, R.string.tpl_take_photo) { launchCamera() }
-            )
+            ),
+            onDismiss = { reloadBottomAd() }
         )
     }
 
@@ -172,6 +174,7 @@ class ToolActivity : AdScreenActivity() {
             val file = File.createTempFile("capture_", ".jpg", folder)
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             viewModel.cameraUri = uri
+            com.ai.kiss.videomz.generator.ads.AppOpenLimiter.skipNextReturn()
             takePhoto.launch(uri)
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(this, R.string.tpl_no_camera, Toast.LENGTH_SHORT).show()
@@ -187,7 +190,7 @@ class ToolActivity : AdScreenActivity() {
             person == null -> Toast.makeText(this, R.string.ai_photo_need_photo, Toast.LENGTH_SHORT).show()
             tool.tryOn && viewModel.top == null && viewModel.bottom == null ->
                 Toast.makeText(this, R.string.tool_need_garment, Toast.LENGTH_SHORT).show()
-            credits < cost -> showNotEnoughCredits(credits)
+            credits < cost -> showNotEnoughCredits(cost)
             else -> ConfirmSheet.confirmGenerate(this, cost, credits) {
                 val files = HashMap<String, String>()
                 if (tool.tryOn) {
@@ -208,23 +211,8 @@ class ToolActivity : AdScreenActivity() {
         }
     }
 
-    private fun showNotEnoughCredits(credits: Int) {
-        com.ai.kiss.videomz.generator.analytics.Track.notEnoughCredits(cost, credits)
-        ConfirmSheet.show(
-            context = this,
-            icon = R.drawable.ic_d_coin,
-            title = R.string.tpl_no_credits_title,
-            messageText = getString(R.string.tpl_no_credits_body, cost, credits),
-            secondary = R.string.tpl_upgrade_pro,
-            onSecondary = {
-                startActivity(
-                    Intent(this, PurchaseActivity::class.java)
-                        .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
-                        .putExtra(PurchaseActivity.EXTRA_NEEDED_CREDITS, cost)
-                        .putExtra(PurchaseActivity.EXTRA_CURRENT_CREDITS, credits)
-                )
-            }
-        )
+    private fun showNotEnoughCredits(cost: Int) {
+        com.ai.kiss.videomz.generator.view.NoCoinsSheet.show(this, cost)
     }
 
 

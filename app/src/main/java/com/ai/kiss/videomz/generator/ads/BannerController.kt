@@ -22,12 +22,13 @@ class BannerController private constructor(
     private val isCollapse: Boolean,
 ) : DefaultLifecycleObserver {
 
+    private var stopped = false
     private var timeNeedReload = 0L
     private var handler: Handler? = null
 
     private val reloadRunnable: Runnable = object : Runnable {
         override fun run() {
-            if (activity.isDestroyed || activity.isFinishing) return
+            if (stopped || activity.isDestroyed || activity.isFinishing) return
             val reload = shouldReload()
             if (timeNeedReload < System.currentTimeMillis() && reload) load()
             if (reload) {
@@ -58,10 +59,17 @@ class BannerController private constructor(
         if (interval > 0) timeNeedReload = System.currentTimeMillis() + interval * 1000L
     }
 
+    /** Stops this banner for good (its reload timer too): the screen is about to show another ad config. */
+    fun stop() {
+        stopped = true
+        cleanup()
+        activity.lifecycle.removeObserver(this)
+    }
+
     override fun onCreate(owner: LifecycleOwner) = load()
 
     override fun onResume(owner: LifecycleOwner) {
-        if (shouldReload()) {
+        if (!stopped && shouldReload()) {
             if (handler == null) handler = Handler(Looper.getMainLooper())
             handler?.postDelayed(reloadRunnable, CHECK_EVERY_MS)
         } else {
@@ -86,9 +94,9 @@ class BannerController private constructor(
             config: AdUnitConfig,
             containerId: Int,
             isCollapse: Boolean = false,
-        ) {
+        ): BannerController {
             val frame = activity.findViewById<FrameLayout>(containerId)
-            activity.lifecycle.addObserver(BannerController(activity, config, frame, isCollapse))
+            return BannerController(activity, config, frame, isCollapse).also { activity.lifecycle.addObserver(it) }
         }
     }
 }

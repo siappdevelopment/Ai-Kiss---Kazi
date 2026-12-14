@@ -16,14 +16,16 @@ import com.ai.kiss.videomz.generator.R
  *  - [adKey]: the screen's object in assets/ad_config.json ("<Screen_Name>_Screen"). Its "type" is a banner
  *    ("banner", "banner_100", "banner_250", "banner_adp", "banner_coll") or a native ("native_50" .. "native_300");
  *    "isEnable" switches it, so both can change from Remote Config without an app update. null = no bottom ad.
- *  - [interScreen]: opening this screen is +1 on the interstitial count ("interads": "open"), leaving it is +1 for "back".
+ *  - [interScreen] (default true; Home and Generation switch it off): opening this screen is +1 on the interstitial count ("interads": "open"), leaving it is +1 for "back".
  *
  * The bottom ad frame is added around the screen's root in [setContentView]; it stays GONE until an ad is ready.
  */
 abstract class AdScreenActivity : AppCompatActivity() {
 
-    protected open val adKey: String? = null
-    protected open val interScreen: Boolean = false
+    protected open val adKey: String?
+        get() = null
+    private var bannerController: BannerController? = null
+    protected open val interScreen: Boolean = true
 
     private var adFrame: FrameLayout? = null
     private var contentRoot: View? = null
@@ -97,7 +99,46 @@ abstract class AdScreenActivity : AppCompatActivity() {
         root.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncBottomPadding() }
 
         if (config.type.startsWith("native")) AdsManager.loadNativeBottom(this, frame, config, config.type)
-        else BannerController.attach(this, config, R.id.fr_banner)
+        else bannerController = BannerController.attach(this, config, R.id.fr_banner)
+    }
+
+    /**
+     * The screen's [adKey] changed (e.g. progress -> result): the old bottom ad goes (with its reload timer) and the ad of the new key loads;
+     * with that key off, the bottom ad area closes.
+     */
+    protected fun switchBottomAd() {
+        val frame = adFrame ?: return
+        val key = adKey ?: return
+        if (isFinishing || isDestroyed) return
+        bannerController?.stop()
+        bannerController = null
+        destroyAdViews(frame)
+        frame.removeAllViews()
+        val config = bottomConfig(key)
+        if (config == null) {
+            frame.visibility = View.GONE
+            return
+        }
+        if (config.type.startsWith("native")) AdsManager.loadNativeBottom(this, frame, config, config.type)
+        else bannerController = BannerController.attach(this, config, R.id.fr_banner)
+    }
+
+    private fun destroyAdViews(v: View) {
+        if (v is com.google.android.gms.ads.AdView) { v.destroy(); return }
+        if (v is ViewGroup) for (i in 0 until v.childCount) destroyAdViews(v.getChildAt(i))
+    }
+
+    /** Loads the bottom ad again (e.g. after a sheet / dialog of the screen was closed). Does nothing when the screen has no bottom ad. */
+    protected fun reloadBottomAd() {
+        val frame = adFrame ?: return
+        val key = adKey ?: return
+        if (isFinishing || isDestroyed) return
+        val config = bottomConfig(key) ?: return
+        if (config.type.startsWith("native")) AdsManager.loadNativeBottom(this, frame, config, config.type)
+        else {
+            frame.visibility = View.VISIBLE
+            AdsManager.loadBanner(this, config, frame, false)
+        }
     }
 
     private fun syncBottomPadding() {
@@ -121,7 +162,8 @@ abstract class AdScreenActivity : AppCompatActivity() {
             val isNative = type.startsWith("native")
             val id = if (isNative) unit.nativeId.ifEmpty { base.nativeId } else unit.bannerId.ifEmpty { base.bannerId }
             if (id.isBlank()) return null
-            return unit.copy(type = type, id = id, reloadIntervalSeconds = 0) // only the main (Home) screen banner refreshes
+            // no refresh unless the screen's own object has "reloadEnable": true and "reloadIntervalSeconds" (seconds); "reloadEnable": false = off
+            return unit.copy(type = type, id = id, reloadIntervalSeconds = unit.reloadIntervalSeconds ?: 0)
         }
     }
 }

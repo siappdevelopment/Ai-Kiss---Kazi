@@ -29,7 +29,7 @@ class OpenTemplateViewModel : ViewModel() {
         if (slot == 0) photoA = uri else photoB = uri
     }
 
-    /** Valid when every needed photo is set and the consent is confirmed (same rule as the design). */
+    /** Valid when every needed photo is set. */
     fun isValid(twoPhotos: Boolean): Boolean =
-        (if (twoPhotos) photoA != null && photoB != null else photoA != null) && consent
+        (if (twoPhotos) photoA != null && photoB != null else photoA != null)
 }

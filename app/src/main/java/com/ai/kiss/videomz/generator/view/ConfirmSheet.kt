@@ -26,7 +26,11 @@ data class SheetOption(
 object ConfirmSheet {
 
     /** The design's "Generate this creation?" sheet; [onConfirm] runs only on the primary button. */
-    fun confirmGenerate(context: Context, cost: Int, balance: Int, onConfirm: () -> Unit) {
+    fun confirmGenerate(
+        context: Context, cost: Int, balance: Int, onDismiss: (() -> Unit)? = null,
+        /** true = the server does not charge this job (mytrend), the coins are taken in the app only. */
+        localOnly: Boolean = false, onConfirm: () -> Unit
+    ) {
         show(
             context = context,
             icon = com.ai.kiss.videomz.generator.R.drawable.ic_d_sparkles,
@@ -36,8 +40,12 @@ object ConfirmSheet {
             ),
             primaryText = context.getString(com.ai.kiss.videomz.generator.R.string.generate_confirm_button, cost),
             // The credits are taken when the user confirms; generation starts only if they were paid
-            onPrimary = { if (com.ai.kiss.videomz.generator.repo.CreditsRepo.spend(cost)) onConfirm() },
-            secondary = com.ai.kiss.videomz.generator.R.string.setting_cancel
+            onPrimary = {
+                val paid = if (localOnly) com.ai.kiss.videomz.generator.repo.CreditsRepo.spendLocal(cost) else com.ai.kiss.videomz.generator.repo.CreditsRepo.spend(cost)
+                if (paid) onConfirm()
+            },
+            secondary = com.ai.kiss.videomz.generator.R.string.setting_cancel,
+            onDismiss = onDismiss
         )
     }
 

@@ -18,6 +18,7 @@ class KissApp : AdsMultiDexApplication() {
         registerActivityLifecycleCallbacks(NavigationBarHider) // no system navigation bar on any screen
         ThemeRepo.apply(this)
         CreditsRepo.init(this)
+        com.ai.kiss.videomz.generator.repo.RewardRepo.init(this)
         // Registers the device on our server (welcome coins) and loads the balance and tool prices
         com.ai.kiss.videomz.generator.repo.ToolCatalog.init(this)
         com.ai.kiss.videomz.generator.repo.ToolCatalog.refreshAsync(this)

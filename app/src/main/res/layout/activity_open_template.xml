@@ -121,6 +121,15 @@
                 app:layout_constraintTop_toTopOf="parent"
                 app:shapeAppearanceOverlay="@style/PreviewShape" />
 
+            <VideoView
+                android:id="@+id/previewVideo"
+                android:layout_width="0dp"
+                android:layout_height="230dp"
+                android:visibility="gone"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
             <androidx.constraintlayout.widget.Guideline
                 android:id="@+id/guidePreviewFade"
                 android:layout_width="wrap_content"
@@ -323,76 +332,19 @@
                 app:layout_constraintTop_toTopOf="@id/slotA"
                 app:layout_goneMarginStart="0dp" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/btnGuidelines"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:minHeight="32dp"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/slotA">
-
-                <ImageView
-                    android:id="@+id/ivInfo"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_d_info"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/app_text_secondary2" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:text="@string/tpl_guidelines"
-                    android:textColor="@color/app_text_secondary2"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/ivInfo"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
-
-            <!-- Consent: padding 12, radius 16, checkbox 22 (radius 7), text 12sp -->
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/consentCard"
+            <!-- No checkbox: a plain notice under the photos (continuing = the user's confirmation) -->
+            <TextView
+                android:id="@+id/tvConsent"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:background="@drawable/bg_work_info_card16"
-                android:padding="12dp"
+                android:lineSpacingMultiplier="1.1"
+                android:text="@string/tpl_consent_notice"
+                android:textColor="@color/app_text_secondary2"
+                android:textSize="12sp"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/btnGuidelines">
-
-                <ImageView
-                    android:id="@+id/ivConsent"
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
-                    android:background="@drawable/bg_checkbox"
-                    android:importantForAccessibility="no"
-                    android:padding="4dp"
-                    android:src="@drawable/ic_d_check"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent"
-                    app:tint="@color/app_color_on" />
-
-                <TextView
-                    android:id="@+id/tvConsent"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="12dp"
-                    android:lineSpacingMultiplier="1.1"
-                    android:text="@string/tpl_consent"
-                    android:textColor="@color/app_text_secondary2"
-                    android:textSize="12sp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toEndOf="@id/ivConsent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                app:layout_constraintTop_toBottomOf="@id/slotA" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

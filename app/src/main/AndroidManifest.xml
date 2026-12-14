@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:name=".KissApp"
         android:allowBackup="true"
@@ -19,6 +21,7 @@
         android:theme="@style/Theme.KissHugVideo">
         <activity
             android:name=".activity.SplashActivity"
+            android:screenOrientation="portrait"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -28,55 +31,75 @@
         </activity>
         <activity
             android:name=".activity.LanguageActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".activity.IntroOneActivity"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KissHugVideo.Intro"
             android:exported="false" />
         <activity
             android:name=".activity.IntroTwoActivity"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KissHugVideo.Intro"
             android:exported="false" />
         <activity
             android:name=".activity.IntroThreeActivity"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KissHugVideo.Intro"
             android:exported="false" />
         <activity
             android:name=".activity.OpenTemplateActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".activity.TempCategoryActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".activity.TextToVideoActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activity.ImageToVideoActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activity.AiPhotoActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".activity.LipBiteActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".activity.ToolActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".activity.GenerationActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".activity.PurchaseActivity"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.KissHugVideo.Purchase"
             android:exported="false" />
         <activity
             android:name=".activity.MyWorkActivity"
+            android:screenOrientation="portrait"
+            android:exported="false" />
+        <activity
+            android:name=".activity.WorkViewerActivity"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|keyboardHidden"
             android:exported="false" />
         <activity
             android:name=".activity.HomeActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
 

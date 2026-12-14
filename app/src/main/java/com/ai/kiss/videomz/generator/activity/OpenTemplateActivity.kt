@@ -37,6 +37,10 @@ class OpenTemplateActivity : AdScreenActivity() {
     private var twoPhotos = false
     private var isVideo = true
 
+    /** Set for a template from the free mytrend API: generated for real, no coins. */
+    private var remote = false
+    private var templateId: String? = null
+
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val slot = viewModel.pendingSlot
         viewModel.pendingSlot = -1
@@ -55,9 +59,55 @@ class OpenTemplateActivity : AdScreenActivity() {
         }
     }
 
+    /** Real template preview video (API url or res/raw/mytrend_<id>); null = simulated progress only. */
+    private var previewUri: android.net.Uri? = null
+
+    private fun setupPreviewVideo() {
+        previewUri = intent.getStringExtra(EXTRA_VIDEO_URL)?.takeIf { it.isNotBlank() }?.let { android.net.Uri.parse(it) }
+            ?: templateId?.let { id ->
+                resources.getIdentifier("mytrend_" + id.lowercase(), "raw", packageName)
+                    .takeIf { it != 0 }
+                    ?.let { android.net.Uri.parse("android.resource://$packageName/$it") }
+            }
+        val uri = previewUri ?: return
+        val v = binding.previewVideo
+        val radius = 20f * resources.displayMetrics.density
+        v.outlineProvider = object : android.view.ViewOutlineProvider() {
+            override fun getOutline(view: android.view.View, outline: android.graphics.Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
+            }
+        }
+        v.clipToOutline = true
+        v.setVideoURI(uri)
+        v.setOnPreparedListener { it.isLooping = false; it.setVolume(0f, 0f) }
+        v.setOnCompletionListener {
+            viewModel.previewPlaying = false
+            viewModel.previewProgress = 100
+            binding.ivPreview.visibility = android.view.View.VISIBLE
+            v.visibility = android.view.View.GONE
+            renderPreview()
+        }
+        v.setOnErrorListener { _, _, _ ->
+            previewUri = null
+            viewModel.previewPlaying = false
+            v.visibility = android.view.View.GONE
+            binding.ivPreview.visibility = android.view.View.VISIBLE
+            renderPreview()
+            true
+        }
+    }
+
     /** Advances the simulated preview playback every 200ms (+4%), like the design. */
     private val previewTick = object : Runnable {
         override fun run() {
+            if (previewUri != null) {
+                val v = binding.previewVideo
+                val dur = v.duration
+                if (dur > 0) viewModel.previewProgress = (v.currentPosition * 100L / dur).toInt().coerceIn(0, 100)
+                if (viewModel.previewPlaying) binding.root.postDelayed(this, TICK_MS)
+                renderPreview()
+                return
+            }
             val next = viewModel.previewProgress + 4
             if (next >= 100) {
                 viewModel.previewProgress = 100
@@ -79,6 +129,8 @@ class OpenTemplateActivity : AdScreenActivity() {
         twoPhotos = intent.getBooleanExtra(EXTRA_TWO_PHOTOS, false)
         if (savedInstanceState == null) com.ai.kiss.videomz.generator.analytics.Track.templateOpen(intent.getStringExtra(EXTRA_NAME).orEmpty(), intent.getBooleanExtra(EXTRA_IS_VIDEO, true))
         isVideo = intent.getBooleanExtra(EXTRA_IS_VIDEO, true)
+        remote = intent.getBooleanExtra(EXTRA_REMOTE, false)
+        templateId = intent.getStringExtra(EXTRA_TEMPLATE_ID)
 
         val density = resources.displayMetrics.density
         ViewCompat.setOnApplyWindowInsetsListener(binding.templateRoot) { v, insets ->
@@ -95,17 +147,27 @@ class OpenTemplateActivity : AdScreenActivity() {
             binding.ivPreview.setImageResource(it)
             binding.ivPhotoC.setImageResource(it)
         }
+        if (remote) {
+            templateId?.let { com.ai.kiss.videomz.generator.view.RemoteImage.localThumb(this, it) }?.takeIf { it != 0 }?.let {
+                binding.ivPreview.setImageResource(it)
+                binding.ivPhotoC.setImageResource(it)
+            }
+        }
+        if (remote && (intent.getStringExtra(EXTRA_THUMB_URL) != null || intent.getStringExtra(EXTRA_VIDEO_URL) != null)) {
+            val thumb = intent.getStringExtra(EXTRA_THUMB_URL)
+            val video = intent.getStringExtra(EXTRA_VIDEO_URL)
+            com.ai.kiss.videomz.generator.view.RemoteImage.load(binding.ivPreview, thumb, video, R.drawable.template_thumb_1)
+            com.ai.kiss.videomz.generator.view.RemoteImage.load(binding.ivPhotoC, thumb, video, R.drawable.template_thumb_1)
+        }
 
         setupSlots()
+        setupPreviewVideo()
         binding.btnBack.setOnClickListener { finish() }
         binding.btnPlay.setOnClickListener { togglePreview() }
-        binding.btnGuidelines.setOnClickListener { showGuidelines() }
-        binding.consentCard.setOnClickListener { toggleConsent() }
         binding.btnGenerate.setOnClickListener { onGenerate() }
 
         renderSlots()
         renderPreview()
-        renderConsent()
         renderCta()
     }
 
@@ -124,6 +186,12 @@ class OpenTemplateActivity : AdScreenActivity() {
         first.tvSub.setText(if (twoPhotos) R.string.tpl_photo_1 else R.string.tpl_tap_upload)
         second.tvLabel.setText(R.string.tpl_add_second)
         second.tvSub.setText(R.string.tpl_photo_2)
+        // API templates say which person goes where; the order matters for the face swap
+        val labels = intent.getStringArrayListExtra(EXTRA_SLOT_LABELS).orEmpty()
+        if (remote && twoPhotos && labels.size >= 2) {
+            first.tvSub.text = labels[0]
+            second.tvSub.text = labels[1]
+        }
 
         bindSlotClicks(first, 0)
         bindSlotClicks(second, 1)
@@ -172,7 +240,7 @@ class OpenTemplateActivity : AdScreenActivity() {
             viewModel.setPhoto(slot, uri)
             renderSlots()
             renderCta()
-        }, { pick(slot) })
+        }, { pick(slot) }, { reloadBottomAd() })
 
     /** Tapping a slot (or Replace) first asks where the photo comes from, for exactly that slot. */
     private fun pick(index: Int) {
@@ -185,10 +253,12 @@ class OpenTemplateActivity : AdScreenActivity() {
             secondary = R.string.setting_cancel,
             options = listOf(
                 SheetOption(R.drawable.ic_d_image, R.string.tpl_choose_picker) {
+                    com.ai.kiss.videomz.generator.ads.AppOpenLimiter.skipNextReturn()
                     pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 SheetOption(R.drawable.ic_d_camera, R.string.tpl_take_photo) { launchCamera() }
-            )
+            ),
+            onDismiss = { reloadBottomAd() }
         )
     }
 
@@ -198,6 +268,7 @@ class OpenTemplateActivity : AdScreenActivity() {
             val file = java.io.File.createTempFile("capture_", ".jpg", folder)
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             viewModel.cameraUri = uri
+            com.ai.kiss.videomz.generator.ads.AppOpenLimiter.skipNextReturn()
             takePhoto.launch(uri)
         } catch (e: android.content.ActivityNotFoundException) {
             Toast.makeText(this, R.string.tpl_no_camera, Toast.LENGTH_SHORT).show()
@@ -234,12 +305,20 @@ class OpenTemplateActivity : AdScreenActivity() {
     // ---- preview --------------------------------------------------------------------------
 
     private fun togglePreview() {
+        val video = binding.previewVideo
+        val real = previewUri != null
         if (viewModel.previewPlaying) {
             viewModel.previewPlaying = false
             binding.root.removeCallbacks(previewTick)
+            if (real) video.pause()
         } else {
             if (viewModel.previewProgress >= 100) viewModel.previewProgress = 0
             viewModel.previewPlaying = true
+            if (real) {
+                video.visibility = android.view.View.VISIBLE
+                binding.ivPreview.visibility = android.view.View.INVISIBLE
+                video.start()
+            }
             binding.root.postDelayed(previewTick, TICK_MS)
         }
         renderPreview()
@@ -254,6 +333,7 @@ class OpenTemplateActivity : AdScreenActivity() {
         super.onResume()
         // The timer is stopped while the screen is not visible; continue if it was playing
         if (viewModel.previewPlaying) {
+            if (previewUri != null) binding.previewVideo.start()
             binding.root.removeCallbacks(previewTick)
             binding.root.postDelayed(previewTick, TICK_MS)
         }
@@ -261,56 +341,21 @@ class OpenTemplateActivity : AdScreenActivity() {
 
     override fun onPause() {
         binding.root.removeCallbacks(previewTick)
+        if (previewUri != null && binding.previewVideo.isPlaying) binding.previewVideo.pause()
         super.onPause()
-    }
-
-    // ---- consent, guidelines ---------------------------------------------------------------
-
-    private fun toggleConsent() {
-        if (viewModel.consent) {
-            viewModel.consent = false
-            renderConsent()
-            renderCta()
-        } else {
-            // Same behaviour as before (confirm = consent given, cancel = nothing); new bottom-sheet look
-            ConfirmSheet.show(
-                context = this,
-                icon = R.drawable.ic_d_shield,
-                title = R.string.tpl_consent_title,
-                message = R.string.tpl_consent_body,
-                primary = R.string.tpl_i_confirm,
-                onPrimary = {
-                    viewModel.consent = true
-                    renderConsent()
-                    renderCta()
-                },
-                secondary = R.string.setting_cancel
-            )
-        }
-    }
-
-    private fun renderConsent() {
-        binding.ivConsent.isSelected = viewModel.consent
-        // The check mark is only visible while confirmed
-        binding.ivConsent.imageAlpha = if (viewModel.consent) 255 else 0
-    }
-
-    private fun showGuidelines() {
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.tpl_guidelines_title)
-            .setMessage(R.string.tpl_guidelines_body)
-            .setPositiveButton(R.string.tpl_got_it, null)
-            .show()
     }
 
     // ---- generate --------------------------------------------------------------------------
 
+    /** Every video costs coins, the kissing templates of the mytrend API too. */
     private val cost: Int get() = if (isVideo) VIDEO_COST else PHOTO_COST
 
     private fun renderCta() {
         binding.btnGenerate.isSelected = viewModel.isValid(twoPhotos)
         binding.tvGenerate.setText(if (isVideo) R.string.tpl_generate_video else R.string.tpl_generate_photo)
         binding.tvCost.text = cost.toString()
+        binding.ivCostCoin.visibility = View.VISIBLE
+        binding.tvCost.visibility = View.VISIBLE
     }
 
     private fun onGenerate() {
@@ -318,32 +363,31 @@ class OpenTemplateActivity : AdScreenActivity() {
             !viewModel.isValid(twoPhotos) ->
                 Toast.makeText(this, R.string.tpl_need_photos, Toast.LENGTH_SHORT).show()
             viewModel.credits < cost -> showNotEnoughCredits()
-            else -> ConfirmSheet.confirmGenerate(this, cost, viewModel.credits) {
+            remote -> ConfirmSheet.confirmGenerate(this, cost, viewModel.credits, onDismiss = { reloadBottomAd() }, localOnly = true) {
+                startFreeGeneration()
+            }
+            else -> ConfirmSheet.confirmGenerate(this, cost, viewModel.credits, onDismiss = { reloadBottomAd() }) {
                 startActivity(GenerationActivity.newIntent(this, isVideo = isVideo, input = viewModel.photoA))
             }
         }
     }
 
-    private fun showNotEnoughCredits() {
-        val openPurchase = {
-            startActivity(
-                Intent(this, PurchaseActivity::class.java)
-                    .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
-                    // Premium then shows "You need N credits for this creation and have M"
-                    .putExtra(PurchaseActivity.EXTRA_NEEDED_CREDITS, cost)
-                    .putExtra(PurchaseActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
-            )
-        }
-        // Bottom sheet like the design: "Get Credits" opens the Credits screen, "Upgrade to Pro" opens
-        // Premium. Tapping outside or swiping down closes it.
-        ConfirmSheet.show(
-            context = this,
-            icon = R.drawable.ic_d_coin,
-            title = R.string.tpl_no_credits_title,
-            messageText = getString(R.string.tpl_no_credits_body, cost, viewModel.credits),
-            secondary = R.string.tpl_upgrade_pro,
-            onSecondary = { openPurchase() }
+    /** mytrend API: the coins were taken by the confirm sheet (app side only); the on-screen notice (continuing = confirming) becomes age_confirmed / rights_confirmed. */
+    private fun startFreeGeneration() {
+        val files = HashMap<String, String>()
+        viewModel.photoA?.let { files["image"] = it.toString() }
+        if (twoPhotos) viewModel.photoB?.let { files["image_2"] = it.toString() }
+        val fields = HashMap<String, String>()
+        templateId?.let { fields["template_id"] = it }
+        val request = com.ai.kiss.videomz.generator.repo.ToolRequest(
+            toolId = "mytrend", endpoint = "/api/mytrend/generate", files = files, fields = fields,
+            cost = cost, mytrend = true
         )
+        startActivity(GenerationActivity.newToolIntent(this, request, viewModel.photoA, isVideo = true))
+    }
+
+    private fun showNotEnoughCredits() {
+        com.ai.kiss.videomz.generator.view.NoCoinsSheet.show(this, cost)
     }
 
     companion object {
@@ -351,6 +395,11 @@ class OpenTemplateActivity : AdScreenActivity() {
         private const val EXTRA_THUMB_RES = "extra_thumb_res"
         private const val EXTRA_TWO_PHOTOS = "extra_two_photos"
         private const val EXTRA_IS_VIDEO = "extra_is_video"
+        private const val EXTRA_REMOTE = "extra_remote"
+        private const val EXTRA_TEMPLATE_ID = "extra_template_id"
+        private const val EXTRA_THUMB_URL = "extra_thumb_url"
+        private const val EXTRA_VIDEO_URL = "extra_video_url"
+        private const val EXTRA_SLOT_LABELS = "extra_slot_labels"
         private const val TICK_MS = 200L
         private const val VIDEO_COST = 30
         private const val PHOTO_COST = 20
@@ -361,5 +410,10 @@ class OpenTemplateActivity : AdScreenActivity() {
                 .putExtra(EXTRA_THUMB_RES, template.thumbRes)
                 .putExtra(EXTRA_TWO_PHOTOS, template.twoPhotos)
                 .putExtra(EXTRA_IS_VIDEO, template.isVideo)
+                .putExtra(EXTRA_REMOTE, template.remote)
+                .putExtra(EXTRA_TEMPLATE_ID, template.id.takeIf { template.remote })
+                .putExtra(EXTRA_THUMB_URL, template.thumbnailUrl)
+                .putExtra(EXTRA_VIDEO_URL, template.videoUrl)
+                .putStringArrayListExtra(EXTRA_SLOT_LABELS, ArrayList(template.slotLabels))
     }
 }

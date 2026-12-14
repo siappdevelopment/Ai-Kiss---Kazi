@@ -7,12 +7,9 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.InputType
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -25,7 +22,6 @@ import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.databinding.FragmentSettingBinding
 import com.ai.kiss.videomz.generator.databinding.ItemSettingRowBinding
 import com.ai.kiss.videomz.generator.repo.ThemeRepo
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /** The Settings tab: Unlock Pro card, GENERAL actions and About info. */
 class SettingFragment : Fragment() {
@@ -54,7 +50,9 @@ class SettingFragment : Fragment() {
         }
 
         bindRow(binding.rowMyWork, R.drawable.ic_d_folder, R.string.my_works_title) {
-            startActivity(Intent(requireContext(), MyWorkActivity::class.java))
+            com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_setting_mywork") {
+                if (isAdded) startActivity(Intent(requireContext(), MyWorkActivity::class.java))
+            }
         }
 
         // Theme: title shows the current theme, the right side offers the other one (no chevron)
@@ -63,12 +61,9 @@ class SettingFragment : Fragment() {
         binding.rowTheme.tvValue.visibility = View.VISIBLE
         renderTheme()
 
-        bindRow(binding.rowLanguage, R.drawable.ic_d_globe, R.string.setting_change_language) { openLanguage() }
-        bindRow(binding.rowRestore, R.drawable.ic_d_refresh, R.string.setting_restore_purchases) {
-            // Same behaviour as Restore on the purchase screen (billing is not connected yet)
-            toast(R.string.purchase_nothing_to_restore)
+        bindRow(binding.rowLanguage, R.drawable.ic_d_globe, R.string.setting_change_language) {
+            com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_setting_language") { if (isAdded) openLanguage() }
         }
-        bindRow(binding.rowRedeem, R.drawable.ic_d_gift, R.string.setting_redeem_code) { showRedeemDialog() }
         bindRow(binding.rowPrivacy, R.drawable.ic_d_shield, R.string.setting_privacy_policy) {
             openLink(PRIVACY_POLICY_URL)
         }
@@ -81,7 +76,8 @@ class SettingFragment : Fragment() {
         binding.rowVersion.tvValue.visibility = View.VISIBLE
         binding.rowVersion.tvValue.text = appVersionName()
 
-        binding.btnJoinPro.setOnClickListener { openPurchase() }
+        binding.btnJoinPro.setOnClickListener { watchAd() }
+        com.ai.kiss.videomz.generator.repo.RewardRepo.watched.observe(viewLifecycleOwner) { renderReward(it) }
     }
 
     private fun bindRow(row: ItemSettingRowBinding, iconRes: Int, titleRes: Int, onClick: (() -> Unit)?) {
@@ -111,6 +107,35 @@ class SettingFragment : Fragment() {
     private fun toggleTheme() {
         com.ai.kiss.videomz.generator.analytics.Track.setting("theme", if (isDarkNow()) "light" else "dark")
         ThemeRepo.setDark(requireContext(), !isDarkNow())
+    }
+
+    private var rewardLoading = false
+
+    private fun renderReward(watched: Int) {
+        val max = com.ai.kiss.videomz.generator.repo.RewardRepo.MAX_PER_DAY
+        val coins = com.ai.kiss.videomz.generator.repo.RewardRepo.COINS
+        binding.tvProDesc.text = getString(R.string.setting_reward_desc, coins, watched, max)
+        val done = watched >= max
+        binding.btnJoinPro.setText(if (done) R.string.setting_reward_done else R.string.setting_reward_watch)
+        binding.btnJoinPro.alpha = if (done || rewardLoading) 0.5f else 1f
+    }
+
+    override fun onResume() {
+        super.onResume()
+        com.ai.kiss.videomz.generator.repo.RewardRepo.refresh() // the day may have changed
+    }
+
+    private fun watchAd() {
+        val repo = com.ai.kiss.videomz.generator.repo.RewardRepo
+        if (rewardLoading) return
+        if (!repo.canWatch()) {
+            toast(getString(R.string.setting_reward_limit, repo.MAX_PER_DAY))
+            return
+        }
+        com.ai.kiss.videomz.generator.view.NoCoinsSheet.loadRewarded(requireActivity()) { earned ->
+            if (earned && repo.claim()) { if (isAdded) com.ai.kiss.videomz.generator.view.CoinEarnedDialog.show(requireActivity(), repo.COINS) }
+            else if (!earned && isAdded) toast(R.string.setting_reward_failed)
+        }
     }
 
     private fun openPurchase() {
@@ -150,30 +175,6 @@ class SettingFragment : Fragment() {
         }
     }
 
-    private fun showRedeemDialog() {
-        val context = requireContext()
-        val pad = (24 * resources.displayMetrics.density).toInt()
-        val input = EditText(context).apply {
-            setHint(R.string.setting_redeem_hint)
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
-            setSingleLine()
-        }
-        val holder = FrameLayout(context).apply {
-            setPadding(pad, pad / 2, pad, 0)
-            addView(input)
-        }
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.setting_redeem_code)
-            .setView(holder)
-            .setPositiveButton(R.string.setting_redeem_action) { _, _ ->
-                // No redeem backend yet: validate input and tell the user
-                if (input.text.isNullOrBlank()) toast(R.string.setting_redeem_empty)
-                else toast(R.string.setting_redeem_unavailable)
-            }
-            .setNegativeButton(R.string.setting_cancel, null)
-            .show()
-    }
-
     @Suppress("DEPRECATION")
     private fun appVersionName(): String {
         val context = requireContext()
@@ -189,6 +190,10 @@ class SettingFragment : Fragment() {
         } catch (e: PackageManager.NameNotFoundException) {
             ""
         }
+    }
+
+    private fun toast(text: String) {
+        Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
     }
 
     private fun toast(resId: Int) {

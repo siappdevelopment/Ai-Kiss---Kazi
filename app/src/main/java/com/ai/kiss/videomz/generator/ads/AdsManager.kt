@@ -119,7 +119,8 @@ object AdsManager {
             object : AdCallback() {
                 override fun onNativeAdLoaded(nativeAd: ApNativeAd) {
                     super.onNativeAdLoaded(nativeAd)
-                    frame.post {
+                    // main-thread handler (not frame.post): the frame may not be attached yet, e.g. a preloaded ad
+                    android.os.Handler(android.os.Looper.getMainLooper()).post {
                         if (activity.isDestroyed || activity.isFinishing) return@post
                         frame.visibility = android.view.View.VISIBLE
                         populateNativeAdView(activity, nativeAd, frame, shimmer)
@@ -128,7 +129,7 @@ object AdsManager {
 
                 override fun onAdFailedToLoad(adError: LoadAdError?) {
                     super.onAdFailedToLoad(adError)
-                    frame.post { frame.removeAllViews(); frame.visibility = android.view.View.GONE }
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { frame.removeAllViews(); frame.visibility = android.view.View.GONE }
                 }
             })
     }
@@ -318,6 +319,36 @@ object AdsManager {
         return showInter(activity, {}, proceed)
     }
 
+    /** Actions that open another screen (an ad only when "interads" is "open") and that leave one (only when "back"). */
+    private val OPEN_ACTIONS = setOf("inter_setting_mywork", "inter_setting_language", "inter_home_seeall")
+    private val BACK_ACTIONS = setOf("inter_result_back")
+
+    /**
+     * A row / button that opens another screen with its own interstitial switch ([unit] in the ad config, e.g. "inter_setting_mywork"):
+     * the interstitial shows first and [proceed] (open the screen) runs when it is closed; off, not ready or too soon = [proceed] at once.
+     */
+    fun onAction(activity: Activity, unit: String, proceed: () -> Unit) {
+        // "interads" decides which kind of screen change may show an ad: "open" = only a screen opening, "back" = only a screen being left
+        val mode = runCatching { AdRemoteConfig.getInstance().interAds }.getOrDefault("open")
+        if ((unit in OPEN_ACTIONS && mode == "back") || (unit in BACK_ACTIONS && mode == "open")) {
+            proceed()
+            return
+        }
+        val on = runCatching { AdRemoteConfig.getInstance().unit(unit).isEnable }.getOrDefault(false)
+        val shown = on && counting && !activity.isFinishing && showInter(activity, {}, proceed)
+        if (!shown) proceed()
+    }
+
+    /**
+     * A generation reached 100%: the interstitial shows (when one is ready and the inter_interval_by_day gap is over) and [proceed]
+     * (show the result) runs when it is closed; with no ad to show, [proceed] runs at once.
+     */
+    fun onGenerationDone(activity: Activity, proceed: () -> Unit) {
+        val on = runCatching { AdRemoteConfig.getInstance().generationDoneInter }.getOrDefault(true)
+        val shown = on && counting && !activity.isFinishing && showInter(activity, {}, proceed)
+        if (!shown) proceed()
+    }
+
     /** Shows the preloaded interstitial if it is ready (then [onShown] resets the counter and [afterClose] runs when it closes). */
     private fun showInter(activity: Activity, onShown: () -> Unit, afterClose: (() -> Unit)?): Boolean {
         val ad = interCount
@@ -389,7 +420,13 @@ object AdsManager {
         frAds.removeAllViews()
         if (config.id.isBlank()) { frAds.visibility = android.view.View.GONE; return }
         val adView = AdView(activity).apply {
-            setAdSize(FIXED_BANNER_SIZES[config.type] ?: AdSize.BANNER)
+            // banner_250 is a full-width ad (up to 250 dp high), not the 300 x 250 box that leaves white gaps at the sides
+            setAdSize(
+                if (config.type == "banner_250") {
+                    val widthDp = (activity.resources.displayMetrics.widthPixels / activity.resources.displayMetrics.density).toInt()
+                    AdSize.getInlineAdaptiveBannerAdSize(widthDp, 250)
+                } else FIXED_BANNER_SIZES[config.type] ?: AdSize.BANNER
+            )
             adUnitId = config.id
             adListener = object : AdListener() {
                 override fun onAdLoaded() {
@@ -436,6 +473,52 @@ object AdsManager {
             frAds.addView(shimmerFrameLayout)
         } catch (_: Exception) {
         }
+    }
+
+    /** AdMob rewarded unit for "watch an ad, collect coins". This is Google's test id: put the real unit id here before release. */
+    private const val REWARD_AD_ID = "ca-app-pub-3940256099942544/5224354917"
+
+    /**
+     * Loads and shows one rewarded ad. [onResult] gets true only when the user earned the reward (watched it to the end),
+     * false when the ad could not be loaded or shown, or was closed early.
+     */
+    /** true when the last rewarded ad could not be shown at all (no network, no fill, failed to show), false when it was shown (watched or closed early). */
+    @Volatile
+    var rewardedUnavailable = false
+        private set
+
+    fun showRewarded(activity: Activity, onLoading: (Boolean) -> Unit, onResult: (Boolean) -> Unit) {
+        rewardedUnavailable = false
+        if (!activity.isNetworkAvailable()) {
+            rewardedUnavailable = true
+            onResult(false)
+            return
+        }
+        onLoading(true)
+        RewardedAd.load(activity, REWARD_AD_ID, AdRequest.Builder().build(), object : com.google.android.gms.ads.rewarded.RewardedAdLoadCallback() {
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                onLoading(false)
+                rewardedUnavailable = true
+                onResult(false)
+            }
+
+            override fun onAdLoaded(ad: RewardedAd) {
+                onLoading(false)
+                var earned = false
+                ad.fullScreenContentCallback = object : com.google.android.gms.ads.FullScreenContentCallback() {
+                    override fun onAdDismissedFullScreenContent() = onResult(earned)
+                    override fun onAdFailedToShowFullScreenContent(error: com.google.android.gms.ads.AdError) {
+                        rewardedUnavailable = true
+                        onResult(false)
+                    }
+                }
+                if (activity.isFinishing || activity.isDestroyed) {
+                    rewardedUnavailable = true
+                    return onResult(false)
+                }
+                ad.show(activity) { earned = true }
+            }
+        })
     }
 
     private fun Context.isNetworkAvailable(): Boolean {

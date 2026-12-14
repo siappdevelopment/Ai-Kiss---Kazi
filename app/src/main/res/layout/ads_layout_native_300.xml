@@ -41,7 +41,7 @@
                 android:background="@drawable/ads_bg_ad_icon"
                 android:paddingHorizontal="5dp"
                 android:paddingVertical="2dp"
-                android:text="Ad"
+                android:text="@string/ad_label"
                 android:textColor="#ffffff"
                 android:textSize="11dp"
                 app:layout_constraintStart_toEndOf="@id/ad_app_icon"

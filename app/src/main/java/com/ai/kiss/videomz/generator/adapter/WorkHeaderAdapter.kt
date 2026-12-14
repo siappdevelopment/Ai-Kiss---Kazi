@@ -12,6 +12,7 @@ import com.ai.kiss.videomz.generator.viewmodel.MyWorkViewModel
  * It sits in front of the grid inside one ConcatAdapter so the whole page scrolls together.
  */
 class WorkHeaderAdapter(
+    private val onBack: () -> Unit,
     private val onCredits: () -> Unit,
     private val onFilter: (Int) -> Unit,
     private val onCreateNow: () -> Unit
@@ -38,6 +39,7 @@ class WorkHeaderAdapter(
     inner class Holder(private val b: ItemWorkHeaderBinding) : RecyclerView.ViewHolder(b.root) {
         init {
             com.ai.kiss.videomz.generator.view.CoinBadge.bind(b.tvCredits)
+            b.btnBack.setOnClickListener { onBack() }
             b.btnCredits.setOnClickListener { onCredits() }
             b.btnCreateNow.setOnClickListener { onCreateNow() }
             b.chipAll.setOnClickListener { onFilter(MyWorkViewModel.FILTER_ALL) }

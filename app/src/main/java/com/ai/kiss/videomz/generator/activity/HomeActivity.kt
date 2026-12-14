@@ -29,6 +29,9 @@ import com.ai.kiss.videomz.generator.view.ConfirmSheet
  */
 class HomeActivity : AdScreenActivity() {
 
+    /** the main screen: not a counted open (it has the exit dialog) */
+    override val interScreen = false
+
     private lateinit var binding: ActivityHomeBinding
     private var currentTab = TAB_HOME
     private var barsBottom = 0
@@ -47,16 +50,76 @@ class HomeActivity : AdScreenActivity() {
         override fun handleOnBackPressed() {
             if (currentTab != TAB_HOME) {
                 selectTab(TAB_HOME)
+            } else if (runCatching { AdRemoteConfig.getInstance().exitDialogEnabled }.getOrDefault(true)) {
+                showExitDialog()
             } else {
-                com.ai.kiss.videomz.generator.notify.ExitNotification.show(this@HomeActivity)
-                isEnabled = false
-                onBackPressedDispatcher.onBackPressed()
+                leaveApp()
             }
         }
+
+        fun leaveApp() {
+            com.ai.kiss.videomz.generator.notify.ExitNotification.show(this@HomeActivity)
+            isEnabled = false
+            onBackPressedDispatcher.onBackPressed()
+        }
+    }
+
+    private var exitDialog: com.google.android.material.bottomsheet.BottomSheetDialog? = null
+    private var exitAdFrame: android.widget.FrameLayout? = null
+
+    /** Loads the big native ad of the exit sheet now (Exit_Dialog: Native), so it is ready when Back opens the sheet. */
+    private fun preloadExitAd() {
+        val cfg = runCatching { AdRemoteConfig.getInstance() }.getOrNull() ?: return
+        val ad = cfg.exit_native
+        exitAdFrame = null
+        if (!cfg.exitDialogEnabled || !ad.isEnable || ad.id.isBlank()) return
+        val frame = android.widget.FrameLayout(this)
+        exitAdFrame = frame
+        AdsManager.loadNativeBottom(this, frame, ad, "native_300")
+    }
+
+    /** "Exit app?" bottom sheet: Stay / Exit buttons on top, the big native ad (Exit_Dialog: isEnable / Native in the ad config) under them. */
+    private fun showExitDialog() {
+        if (exitDialog?.isShowing == true) return
+        val view = layoutInflater.inflate(R.layout.dialog_exit, null)
+        val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(this)
+        dialog.setContentView(view)
+        // the layout draws the rounded sheet itself
+        dialog.findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+        dialog.window?.setDimAmount(0.65f)
+        dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        dialog.behavior.skipCollapsed = true
+        view.findViewById<android.view.View>(R.id.btnExitStay).setOnClickListener { dialog.dismiss() }
+        view.findViewById<android.view.View>(R.id.btnExitConfirm).setOnClickListener {
+            dialog.dismiss()
+            backToHome.leaveApp()
+        }
+        // the ad was loaded ahead (preloadExitAd): it only moves into the sheet; none ready = no ad
+        val holder = view.findViewById<android.widget.FrameLayout>(R.id.frExitNative)
+        exitAdFrame?.let { frame ->
+            (frame.parent as? android.view.ViewGroup)?.removeView(frame)
+            holder.addView(frame, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+            ))
+        }
+        dialog.setOnDismissListener {
+            exitDialog = null
+            holder.removeAllViews()
+            if (!isFinishing) preloadExitAd() // the next time the sheet opens it has a fresh ad
+        }
+        exitDialog = dialog
+        dialog.show()
+    }
+
+    override fun onDestroy() {
+        exitDialog?.dismiss()
+        super.onDestroy()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        preloadExitAd()
         enableEdgeToEdge()
         binding = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(binding.root)

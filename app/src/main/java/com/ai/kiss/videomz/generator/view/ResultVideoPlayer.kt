@@ -105,7 +105,7 @@ class ResultVideoPlayer(
             mp.setOnPreparedListener {
                 ready = true
                 onDuration(it.duration)
-                if (autoStart) play()
+                if (autoStart) play() else runCatching { it.seekTo(1) } // paints the first frame
             }
             mp.setOnCompletionListener {
                 onProgress(1f)

@@ -37,6 +37,8 @@ class MyWorkFragment : Fragment() {
 
     private var headerAdapter: WorkHeaderAdapter? = null
     private var workAdapter: WorkAdapter? = null
+    private var pendingAdapter: com.ai.kiss.videomz.generator.adapter.PendingWorkAdapter? = null
+    private var pendingCount = 0
 
     /** Latest full list from disk; the filter chips narrow it down for the grid. */
     private var allWorks: List<WorkItem> = emptyList()
@@ -67,6 +69,7 @@ class MyWorkFragment : Fragment() {
         }
 
         val header = WorkHeaderAdapter(
+            onBack = { requireActivity().onBackPressedDispatcher.onBackPressed() },
             onCredits = { },
             onFilter = { setFilter(it) },
             onCreateNow = { goHome() }
@@ -76,8 +79,11 @@ class MyWorkFragment : Fragment() {
             onDownload = { viewModel.download(it) },
             onDelete = { confirmDelete(it) }
         )
+        // Generations still running (user chose "Continue in background") come first
+        val pending = com.ai.kiss.videomz.generator.adapter.PendingWorkAdapter { com.ai.kiss.videomz.generator.repo.PendingJobs.remove(it.id) }
         headerAdapter = header
         workAdapter = works
+        pendingAdapter = pending
 
         // Header row spans both columns; cards take one column each
         val layoutManager = GridLayoutManager(requireContext(), 2)
@@ -85,7 +91,7 @@ class MyWorkFragment : Fragment() {
             override fun getSpanSize(position: Int) = if (position == 0) 2 else 1
         }
         binding.rvWorks.layoutManager = layoutManager
-        binding.rvWorks.adapter = ConcatAdapter(header, works)
+        binding.rvWorks.adapter = ConcatAdapter(header, pending, works)
         binding.rvWorks.setHasFixedSize(true)
         // Root cause of the flicker: selecting a chip re-binds the header row, and the default change
         // animation cross-fades the whole row (chips, banner, empty state). Updates must be instant.
@@ -94,6 +100,14 @@ class MyWorkFragment : Fragment() {
 
         binding.btnRetry.setOnClickListener { viewModel.retry() }
         viewModel.state.observe(viewLifecycleOwner) { render(it) }
+        com.ai.kiss.videomz.generator.repo.PendingJobs.jobs.observe(viewLifecycleOwner) { jobs ->
+            val finished = jobs.size < pendingCount
+            pendingCount = jobs.size
+            pendingAdapter?.submitList(jobs)
+            // A job that left the list finished: its file is in My Works now, so reload
+            if (finished) viewModel.refresh()
+            applyFilter()
+        }
         viewModel.message.observe(viewLifecycleOwner) { res ->
             if (res != null) {
                 Toast.makeText(requireContext(), res, Toast.LENGTH_SHORT).show()
@@ -128,7 +142,7 @@ class MyWorkFragment : Fragment() {
             else -> allWorks
         }
         workAdapter?.submitList(filtered)
-        headerAdapter?.update(viewModel.filter, showEmpty = allWorks.isEmpty())
+        headerAdapter?.update(viewModel.filter, showEmpty = allWorks.isEmpty() && pendingCount == 0)
     }
 
     private fun confirmDelete(item: WorkItem) {
@@ -150,16 +164,11 @@ class MyWorkFragment : Fragment() {
         activity?.finish()
     }
 
-    /** Opens the creation in the user's video / photo viewer. */
+    /** Opens the creation on the result screen (Download / Share); its play icon opens the player. */
     private fun open(item: WorkItem) {
-        val view = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(WorkRepo.shareUri(requireContext(), item), WorkRepo.mimeType(item))
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            startActivity(view)
-        } catch (e: ActivityNotFoundException) {
-            Toast.makeText(requireContext(), R.string.my_works_open_failed, Toast.LENGTH_SHORT).show()
-        }
+        startActivity(
+            com.ai.kiss.videomz.generator.activity.GenerationActivity.viewIntent(requireContext(), item.path, item.isVideo)
+        )
     }
 
     /** Pick up new creations (or deletions) whenever the screen comes back. */
@@ -172,6 +181,7 @@ class MyWorkFragment : Fragment() {
         binding.rvWorks.adapter = null
         headerAdapter = null
         workAdapter = null
+        pendingAdapter = null
         _binding = null
         super.onDestroyView()
     }

@@ -152,10 +152,12 @@ class ImageToVideoActivity : AdScreenActivity() {
             secondary = R.string.setting_cancel,
             options = listOf(
                 SheetOption(R.drawable.ic_d_image, R.string.tpl_choose_picker) {
+                    com.ai.kiss.videomz.generator.ads.AppOpenLimiter.skipNextReturn()
                     pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                 },
                 SheetOption(R.drawable.ic_d_camera, R.string.tpl_take_photo) { launchCamera() }
-            )
+            ),
+            onDismiss = { reloadBottomAd() }
         )
     }
 
@@ -165,6 +167,7 @@ class ImageToVideoActivity : AdScreenActivity() {
             val file = File.createTempFile("capture_", ".jpg", folder)
             val uri = FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             viewModel.cameraUri = uri
+            com.ai.kiss.videomz.generator.ads.AppOpenLimiter.skipNextReturn()
             takePhoto.launch(uri)
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(this, R.string.tpl_no_camera, Toast.LENGTH_SHORT).show()
@@ -249,21 +252,7 @@ class ImageToVideoActivity : AdScreenActivity() {
     }
 
     private fun showNotEnoughCredits() {
-        ConfirmSheet.show(
-            context = this,
-            icon = R.drawable.ic_d_coin,
-            title = R.string.tpl_no_credits_title,
-            messageText = getString(R.string.tpl_no_credits_body, VIDEO_COST, viewModel.credits),
-            secondary = R.string.tpl_upgrade_pro,
-            onSecondary = {
-                startActivity(
-                    Intent(this, PurchaseActivity::class.java)
-                        .putExtra(PurchaseActivity.EXTRA_FROM_HOME, true)
-                        .putExtra(PurchaseActivity.EXTRA_NEEDED_CREDITS, VIDEO_COST)
-                        .putExtra(PurchaseActivity.EXTRA_CURRENT_CREDITS, viewModel.credits)
-                )
-            }
-        )
+        com.ai.kiss.videomz.generator.view.NoCoinsSheet.show(this, VIDEO_COST)
     }
 
 

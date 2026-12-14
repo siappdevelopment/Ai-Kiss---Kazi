@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import com.ai.kiss.videomz.generator.ads.AdRemoteConfig
 import com.ai.kiss.videomz.generator.ads.AdScreenActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -36,13 +37,20 @@ import java.util.concurrent.Executors
  */
 class GenerationActivity : AdScreenActivity() {
 
-    override val adKey = "Generation_Screen"
+    /** its own ads: the interstitial at 100%, and Result_Screen back / download */
+    override val interScreen = false
+
+    /** The progress screen has the "Generation_Screen" bottom ad, the result the "Result_Screen" one (when that object has its own ad settings). */
+    override val adKey: String
+        get() = if ((showingResult || viewPath != null) && runCatching { AdRemoteConfig.getInstance().ads.containsKey("Result_Screen") }.getOrDefault(false)) "Result_Screen" else "Generation_Screen"
 
     private lateinit var binding: ActivityGenerationBinding
     private val viewModel: GenerationViewModel by viewModels()
     private val io = Executors.newSingleThreadExecutor()
 
     private val isVideo get() = intent.getBooleanExtra(EXTRA_IS_VIDEO, true)
+    /** Set when My Works opens a finished creation: this screen then only shows it (no job, no generation ad). */
+    private val viewPath: String? get() = intent.getStringExtra(EXTRA_VIEW_PATH)
     private val inputUri: Uri? get() = intent.getStringExtra(EXTRA_INPUT_URI)?.let(Uri::parse)
 
     /** Present when an AI tool started this flow (API-backed instead of the demo). */
@@ -54,6 +62,7 @@ class GenerationActivity : AdScreenActivity() {
     private var player: ResultVideoPlayer? = null
     private var durationText = ""
     private var showingResult = false
+    private var resultAdPending = false
 
     private val backWhileRunning = object : OnBackPressedCallback(true) {
         override fun handleOnBackPressed() = askCancel()
@@ -61,6 +70,8 @@ class GenerationActivity : AdScreenActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // TODO: screenshot protection is off for now; remove the comment to block screenshots / screen recording of the result
+        // window.setFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE, android.view.WindowManager.LayoutParams.FLAG_SECURE)
         enableEdgeToEdge()
         binding = ActivityGenerationBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -71,12 +82,15 @@ class GenerationActivity : AdScreenActivity() {
             insets
         }
         onBackPressedDispatcher.addCallback(this, backWhileRunning)
+        onBackPressedDispatcher.addCallback(this, backOnResult)
 
         setupProgress()
         setupFailed()
         setupResultTexts()
 
-        viewModel.startIfNeeded(isVideo, toolRequest)
+        val existing = viewPath
+        if (existing != null) viewModel.showExisting(WorkItem(existing, isVideo, File(existing).lastModified()))
+        else viewModel.startIfNeeded(isVideo, toolRequest)
         viewModel.progress.observe(this) { renderProgress(it) }
         viewModel.phase.observe(this) { renderPhase(it) }
     }
@@ -140,11 +154,26 @@ class GenerationActivity : AdScreenActivity() {
     // ---- phases ------------------------------------------------------------------------------
 
     private fun renderPhase(phase: GenPhase) {
+        // 100% -> interstitial -> result: the screen stays on the finished ring until the ad is closed
+        if (phase == GenPhase.RESULT && !viewModel.resultAdDone) {
+            if (resultAdPending) return
+            resultAdPending = true
+            binding.root.postDelayed({
+                if (isFinishing || isDestroyed) return@postDelayed
+                com.ai.kiss.videomz.generator.ads.AdsManager.onGenerationDone(this) {
+                    viewModel.resultAdDone = true
+                    resultAdPending = false
+                    if (!isFinishing && !isDestroyed) renderPhase(GenPhase.RESULT)
+                }
+            }, 600)
+            return
+        }
         binding.panelProgress.visibility = if (phase == GenPhase.RUNNING) View.VISIBLE else View.GONE
         binding.panelFailed.visibility = if (phase == GenPhase.FAILED) View.VISIBLE else View.GONE
         binding.panelResult.visibility = if (phase == GenPhase.RESULT) View.VISIBLE else View.GONE
         // While running, Back asks to cancel; afterwards it just leaves
         backWhileRunning.isEnabled = phase == GenPhase.RUNNING
+        backOnResult.isEnabled = phase == GenPhase.RESULT
         if (phase == GenPhase.FAILED) {
             val msg = viewModel.errorMessage
             if (!msg.isNullOrBlank() && toolRequest != null) binding.tvFailedBody.text = msg
@@ -161,58 +190,81 @@ class GenerationActivity : AdScreenActivity() {
         binding.tvShare.setText(if (video) R.string.gen_share_video else R.string.gen_share_photo)
         binding.btnAgain.setText(if (video) R.string.gen_again_video else R.string.gen_again_photo)
         binding.btnAnotherStyle.visibility = if (video) View.GONE else View.VISIBLE
-        binding.rowSeek.visibility = if (video) View.VISIBLE else View.GONE
-        binding.rowBeforeAfter.visibility = if (video) View.GONE else View.VISIBLE
+        // the video plays in its own screen (the play icon), so there is no seek bar here
+        binding.rowSeek.visibility = View.GONE
+        binding.rowBeforeAfter.visibility = if (video || viewPath != null) View.GONE else View.VISIBLE
     }
 
     private fun showResult(item: WorkItem) {
         if (showingResult) return
         showingResult = true
+        // opened from My Works the screen started with the result ad already
+        if (viewPath == null && adKey == "Result_Screen") switchBottomAd()
 
-        binding.btnResultBack.setOnClickListener { finish() }
+        binding.btnResultBack.setOnClickListener { leaveResult() }
         binding.btnToWorks.setOnClickListener { openWorks() }
-        binding.btnDownload.setOnClickListener { download(item) }
+        binding.btnDownload.setOnClickListener { downloadAfterAd(item) }
+        renderDownloadButton()
         binding.btnShare.setOnClickListener { share(item) }
-        binding.btnAgain.setOnClickListener { finish() }
-        binding.btnAnotherStyle.setOnClickListener { finish() }
-        binding.btnReport.setOnClickListener { report() }
 
         if (item.isVideo) showVideo(item) else showPhoto(item)
+    }
+
+    /** The back arrow (and the back key on the result): the interstitial of Result_Screen "Back_Interstitial" first, then the screen closes. */
+    private fun leaveResult() {
+        // AdsManager.onAction: with "interads": "open" the back ad is skipped, it only runs in "back" mode
+        com.ai.kiss.videomz.generator.ads.AdsManager.onAction(this, "inter_result_back") { finish() }
+    }
+
+    private val backOnResult = object : androidx.activity.OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = leaveResult()
+    }
+
+    private fun downloadAdKind(): String = runCatching { com.ai.kiss.videomz.generator.ads.AdRemoteConfig.getInstance().resultDownloadAd }.getOrDefault("none")
+
+    /** With a Download ad on (Result_Screen "Download_Ad") the button wears the premium crown and says "Show Ad". */
+    private fun renderDownloadButton() {
+        val withAd = downloadAdKind() != "none" && !com.ads.module.billing.AppPurchase.getInstance().isPurchased(this)
+        binding.ivDownload.setImageResource(if (withAd) R.drawable.ic_d_crown else R.drawable.ic_d_download)
+        binding.tvDownload.setText(if (isVideo) R.string.gen_download_video else R.string.gen_download_photo)
+        binding.tvDownloadAd.visibility = if (withAd) View.VISIBLE else View.GONE
+    }
+
+    /** Download: first the ad ("reward" = a rewarded ad, "inter" = an interstitial), then the file is saved. An ad that cannot load never blocks the download. */
+    private fun downloadAfterAd(item: WorkItem) {
+        val premium = com.ads.module.billing.AppPurchase.getInstance().isPurchased(this)
+        when (if (premium) "none" else downloadAdKind()) {
+            "reward" -> com.ai.kiss.videomz.generator.view.NoCoinsSheet.loadRewarded(this) { earned ->
+                // watched = download; ad that could not be shown = download anyway; closed early = no download
+                if (earned || !com.ai.kiss.videomz.generator.ads.AdsManager.rewardedUnavailable) download(item)
+            }
+            "inter" -> com.ai.kiss.videomz.generator.ads.AdsManager.onAction(this, "inter_result_download") { download(item) }
+            else -> download(item)
+        }
     }
 
     private fun showVideo(item: WorkItem) {
         binding.resultVideo.visibility = View.VISIBLE
         binding.tvMediaInfo.visibility = View.VISIBLE
-        binding.btnPlay.visibility = View.GONE
-        var dragging = false
+        // The preview only shows the first frame; the play icon (or a tap on the video) opens the player screen
+        binding.btnPlay.visibility = View.VISIBLE
         val p = ResultVideoPlayer(
             textureView = binding.resultVideo,
             path = item.path,
-            onProgress = { if (!dragging) binding.seek.progress = (it * 1000).toInt() },
-            onPlayingChanged = { binding.btnPlay.visibility = if (it) View.GONE else View.VISIBLE },
+            onProgress = { },
+            onPlayingChanged = { },
             onDuration = { ms ->
                 durationText = formatDuration(ms)
                 binding.tvMediaInfo.text = durationText
             }
         )
         player = p
-        binding.resultVideo.setOnClickListener { p.toggle() }
-        binding.btnPlay.setOnClickListener { p.toggle() }
-        binding.btnReplay.setOnClickListener { p.replay() }
-        binding.seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) p.seekTo(progress / 1000f)
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar) {
-                dragging = true
-            }
-
-            override fun onStopTrackingTouch(seekBar: SeekBar) {
-                dragging = false
-            }
-        })
-        p.play()
+        val openPlayer = View.OnClickListener {
+            startActivity(com.ai.kiss.videomz.generator.activity.WorkViewerActivity.intent(this, item.path, true))
+        }
+        binding.resultVideo.setOnClickListener(openPlayer)
+        binding.btnPlay.setOnClickListener(openPlayer)
+        binding.btnReplay.setOnClickListener(openPlayer)
     }
 
     private fun showPhoto(item: WorkItem) {
@@ -294,6 +346,8 @@ class GenerationActivity : AdScreenActivity() {
 
     /** Leaves this screen and opens My Works (generation keeps going in the ViewModel only while open). */
     private fun openWorks() {
+        // opened from My Works: it is the screen below this one
+        if (viewPath != null) { finish(); return }
         startActivity(
             Intent(this, MyWorkActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -317,10 +371,15 @@ class GenerationActivity : AdScreenActivity() {
         private const val EXTRA_IS_VIDEO = "is_video"
         private const val EXTRA_INPUT_URI = "input_uri"
         private const val EXTRA_TOOL = "tool_request"
+        private const val EXTRA_VIEW_PATH = "view_path"
+
+        /** A finished creation from My Works: shows the result screen (Download / Share) for that file. */
+        fun viewIntent(context: android.content.Context, path: String, isVideo: Boolean): Intent =
+            newIntent(context, isVideo = isVideo).putExtra(EXTRA_VIEW_PATH, path)
 
         /** An AI tool job: the photos and fields in [request] are sent to our API; [input] is the "Before" photo. */
-        fun newToolIntent(context: android.content.Context, request: ToolRequest, input: Uri?): Intent =
-            newIntent(context, isVideo = false, input = input).putExtra(EXTRA_TOOL, request)
+        fun newToolIntent(context: android.content.Context, request: ToolRequest, input: Uri?, isVideo: Boolean = false): Intent =
+            newIntent(context, isVideo = isVideo, input = input).putExtra(EXTRA_TOOL, request)
 
         /** [input] is the user's photo (shown in the progress ring and as the "Before" image). */
         fun newIntent(context: android.content.Context, isVideo: Boolean, input: Uri? = null): Intent =

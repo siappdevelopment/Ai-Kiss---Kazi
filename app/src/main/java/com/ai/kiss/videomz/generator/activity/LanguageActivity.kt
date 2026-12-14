@@ -115,6 +115,17 @@ class LanguageActivity : AppCompatActivity() {
     private val fromSettings: Boolean
         get() = intent.getBooleanExtra(EXTRA_FROM_SETTINGS, false)
 
+    private var leaveCounted = false
+
+    /** Opened from Settings: leaving it (Back / Done) counts for "interads": "back". The first-run Language screen is not counted. */
+    override fun finish() {
+        if (fromSettings && !leaveCounted && !isFinishing) {
+            leaveCounted = true
+            if (com.ai.kiss.videomz.generator.ads.AdsManager.onScreenBack(this) { super.finish() }) return
+        }
+        super.finish()
+    }
+
     private fun refreshList() {
         val list = viewModel.filtered()
         adapter.submitList(list)

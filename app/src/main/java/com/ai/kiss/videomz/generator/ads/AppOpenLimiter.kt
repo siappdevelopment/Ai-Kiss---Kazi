@@ -28,6 +28,15 @@ object AppOpenLimiter {
         // every time the app goes to the background the on / off state for the next return is decided (also covers a new day)
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) { apply() }
+
+            // back from the camera / gallery: the skip lasts a moment longer (the App Open check runs as the app starts), then it is over
+            override fun onStart(owner: LifecycleOwner) {
+                if (skipUntil == 0L) return
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    skipUntil = 0L
+                    apply()
+                }, 2000)
+            }
         })
         val manager = AppOpenManager.getInstance()
         manager.setEnableScreenContentCallback(true)
@@ -64,10 +73,25 @@ object AppOpenLimiter {
         return System.currentTimeMillis() - prefs().getLong("last", 0L) >= gapMs
     }
 
+    /** Until this time (uptime ms) the return-to-app App Open ad is off: set while the camera / gallery picker is open. 0 = not skipping. */
+    @Volatile private var skipUntil = 0L
+
+    /**
+     * Call right before opening the camera or the gallery picker: coming back from them is not "returning to the app", so no
+     * App Open ad shows (and it is not counted in appopen_count_by_day). Only the next return is skipped; the skip also ends after 5 minutes.
+     */
+    fun skipNextReturn() {
+        if (!started) return
+        skipUntil = android.os.SystemClock.elapsedRealtime() + 5 * 60 * 1000L
+        AppOpenManager.getInstance().disableAppResume()
+    }
+
+    private fun skipping(): Boolean = skipUntil != 0L && android.os.SystemClock.elapsedRealtime() < skipUntil
+
     /** Switches the return-to-app App Open ad on (Remote Config on, limit not reached) or off. */
     fun apply() {
         if (!started) return
         val m = AppOpenManager.getInstance()
-        if (ResumeAdsEntryRule.shouldEnableOpenResume() && canShow()) m.enableAppResume() else m.disableAppResume()
+        if (!skipping() && ResumeAdsEntryRule.shouldEnableOpenResume() && canShow()) m.enableAppResume() else m.disableAppResume()
     }
 }

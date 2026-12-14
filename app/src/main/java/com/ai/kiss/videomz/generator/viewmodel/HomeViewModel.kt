@@ -38,7 +38,8 @@ class HomeViewModel : ViewModel() {
                 } else {
                     val items = buildList<HomeItem> {
                         add(HomeItem.Header)
-                        add(HomeItem.Hero(HomeRepo.heroBanners))
+                        // all tools switched off in "AI_Tools": no slider at all
+                        HomeRepo.visibleHeroBanners().takeIf { it.isNotEmpty() }?.let { add(HomeItem.Hero(it)) }
                         categories.forEach { add(HomeItem.Category(it)) }
                     }
                     HomeUiState.Success(items)

@@ -43,6 +43,7 @@ class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
         // The Premium design is always dark (its own dark palette), whatever the app theme is
         delegate.localNightMode = AppCompatDelegate.MODE_NIGHT_YES
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) window.decorView.post { com.ai.kiss.videomz.generator.ads.AdsManager.onScreenOpened(this) }
         enableEdgeToEdge()
         binding = ActivityPurchaseBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -221,5 +222,16 @@ class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
         /** Optional: show the "You need N credits" notice (credits needed / credits the user has). */
         const val EXTRA_NEEDED_CREDITS = "extra_needed_credits"
         const val EXTRA_CURRENT_CREDITS = "extra_current_credits"
+    }
+
+    // counted like the AdScreenActivity screens: "interads" "open" = an ad when this screen opens, "back" = an ad when it is left
+    private var leaveCounted = false
+
+    override fun finish() {
+        if (!leaveCounted && !isFinishing) {
+            leaveCounted = true
+            if (com.ai.kiss.videomz.generator.ads.AdsManager.onScreenBack(this) { super.finish() }) return
+        }
+        super.finish()
     }
 }

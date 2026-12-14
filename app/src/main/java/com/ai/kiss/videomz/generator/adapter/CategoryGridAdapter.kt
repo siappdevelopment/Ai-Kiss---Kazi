@@ -31,10 +31,15 @@ class CategoryGridAdapter(
             val context = b.root.context
             b.tvName.text = template.name
             b.ivPlay.visibility = if (template.isVideo) View.VISIBLE else View.GONE
-            b.ivThumb.setImageResource(
-                if (template.thumbRes != 0) template.thumbRes
-                else PLACEHOLDERS[abs(template.id.hashCode()) % PLACEHOLDERS.size]
-            )
+            val local = if (template.remote) com.ai.kiss.videomz.generator.view.RemoteImage.localThumb(b.root.context, template.id) else 0
+            val placeholder = if (local != 0) local
+            else if (template.thumbRes != 0) template.thumbRes
+            else PLACEHOLDERS[abs(template.id.hashCode()) % PLACEHOLDERS.size]
+            if (template.remote) {
+                com.ai.kiss.videomz.generator.view.RemoteImage.load(b.ivThumb, template.thumbnailUrl, template.videoUrl, placeholder)
+            } else {
+                b.ivThumb.setImageResource(placeholder)
+            }
             when (item.badge) {
                 CategoryBadge.FREE -> {
                     b.tvBadge.setText(R.string.category_badge_free)

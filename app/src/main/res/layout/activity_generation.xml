@@ -103,6 +103,7 @@
 
         <TextView
             android:id="@+id/btnBackground"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="50dp"
             android:background="@drawable/bg_gen_btn_outline"
@@ -423,32 +424,60 @@
                     android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
-                    <LinearLayout
+                    <FrameLayout
                         android:id="@+id/btnDownload"
                         android:layout_width="0dp"
                         android:layout_height="52dp"
                         android:layout_marginEnd="5dp"
                         android:layout_weight="1"
-                        android:background="@drawable/bg_gen_btn_solid"
-                        android:gravity="center"
-                        android:orientation="horizontal">
+                        android:background="@drawable/bg_gen_btn_solid">
 
-                        <ImageView
-                            android:layout_width="18dp"
-                            android:layout_height="18dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_d_download"
-                            app:tint="@color/app_color_on" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:gravity="center"
+                            android:orientation="horizontal"
+                            android:paddingHorizontal="8dp">
 
+                            <ImageView
+                                android:id="@+id/ivDownload"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:contentDescription="@null"
+                                android:src="@drawable/ic_d_download"
+                                app:tint="@color/app_color_on" />
+
+                            <TextView
+                                android:id="@+id/tvDownload"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/app_color_on"
+                                android:textSize="15sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <!-- small "AD" badge in the top corner, only while a Download ad is on -->
                         <TextView
-                            android:id="@+id/tvDownload"
+                            android:id="@+id/tvDownloadAd"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
+                            android:layout_gravity="top|end"
+                            android:layout_marginTop="5dp"
+                            android:layout_marginEnd="7dp"
+                            android:background="@drawable/bg_ad_pill"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:paddingHorizontal="4dp"
+                            android:paddingVertical="1dp"
+                            android:text="@string/gen_ad_pill"
                             android:textColor="@color/app_color_on"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:id="@+id/btnShare"
@@ -479,6 +508,8 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/rowAgain"
+                    android:visibility="gone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
@@ -511,6 +542,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:visibility="gone"
                     android:id="@+id/btnReport"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

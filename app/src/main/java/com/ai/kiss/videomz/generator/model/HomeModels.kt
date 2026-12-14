@@ -15,14 +15,22 @@ data class Template(
     /** Real preview image (drawable) when the design has one for this template; 0 = use the placeholder. */
     @DrawableRes val thumbRes: Int = 0,
     /** The template needs two photos (couple) instead of one. */
-    val twoPhotos: Boolean = false
+    val twoPhotos: Boolean = false,
+    /** Preview video url of an API template (mytrend). */
+    val videoUrl: String? = null,
+    /** True for a template from the free mytrend API: real generation, no coins. */
+    val remote: Boolean = false,
+    /** Who goes in each photo slot ("Person on the left"...), from the API. */
+    val slotLabels: List<String> = emptyList()
 )
 
 /** A named group of templates shown as one horizontal row. */
 data class TemplateCategory(
     val id: String,
     val title: String,
-    val templates: List<Template>
+    val templates: List<Template>,
+    /** Title string used when [title] is empty (API rows without a category name). */
+    @StringRes val titleRes: Int = 0
 )
 
 /** The three big action tiles at the top of Home. */
@@ -37,7 +45,10 @@ data class HeroBanner(
     @StringRes val titleRes: Int,
     @StringRes val descriptionRes: Int,
     /** The AI tool this slide opens (its title string); 0 = none. */
-    @StringRes val toolRes: Int = 0
+    @StringRes val toolRes: Int = 0,
+    /** Photo behind the slide (0 = the plain hero background) and the height point (0..1) kept in view. */
+    @DrawableRes val photoRes: Int = 0,
+    val focusY: Float = 0.35f
 )
 
 /** Rows of the outer (vertical) Home list. */

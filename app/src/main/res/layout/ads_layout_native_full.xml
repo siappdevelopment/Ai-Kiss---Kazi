@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Full-screen native ad (the reels): the media on top, under it one info card with
-     icon + "Ad" badge + headline / advertiser, the body and the install button. -->
 <com.google.android.gms.ads.nativead.NativeAdView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -68,7 +66,7 @@
                         android:background="@drawable/ads_bg_ad_icon"
                         android:paddingHorizontal="7dp"
                         android:paddingVertical="3dp"
-                        android:text="Ad"
+                        android:text="@string/ad_label"
                         android:textColor="#ffffff"
                         android:textSize="12dp"
                         android:textStyle="bold"

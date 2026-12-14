@@ -70,6 +70,7 @@
         "isEnable": true,
         "reloadEnable": false,
         "reloadIntervalSeconds": 10,
+        "See_All_Interstitial": true,
         "banner_id": "",
         "native_id": ""
       },
@@ -78,6 +79,25 @@
         "isEnable": true,
         "banner_id": "",
         "native_id": ""
+      },
+      "Settings_Screen": {
+        "My_Work_Interstitial": true,
+        "Language_Interstitial": true
+      },
+      "Result_Screen": {
+        "Back_Interstitial": true,
+        "Download_Ad": "reward",
+        "type": "banner_adp",
+        "isEnable": true,
+        "reloadEnable": true,
+        "reloadIntervalSeconds": 30,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Exit_Dialog": {
+        "isEnable": true,
+        "Native": true,
+        "Native_Id": ""
       },
       "Open_Template_Screen": {
         "type": "banner_adp",
@@ -116,8 +136,11 @@
         "native_id": ""
       },
       "Generation_Screen": {
+        "Result_Interstitial": true,
         "type": "banner_adp",
         "isEnable": true,
+        "reloadEnable": true,
+        "reloadIntervalSeconds": 30,
         "banner_id": "",
         "native_id": ""
       },
@@ -198,6 +221,7 @@
         "isEnable": true,
         "reloadEnable": false,
         "reloadIntervalSeconds": 10,
+        "See_All_Interstitial": true,
         "banner_id": "",
         "native_id": ""
       },
@@ -206,6 +230,25 @@
         "isEnable": true,
         "banner_id": "",
         "native_id": ""
+      },
+      "Settings_Screen": {
+        "My_Work_Interstitial": true,
+        "Language_Interstitial": true
+      },
+      "Result_Screen": {
+        "Back_Interstitial": true,
+        "Download_Ad": "reward",
+        "type": "banner_adp",
+        "isEnable": true,
+        "reloadEnable": true,
+        "reloadIntervalSeconds": 30,
+        "banner_id": "",
+        "native_id": ""
+      },
+      "Exit_Dialog": {
+        "isEnable": true,
+        "Native": true,
+        "Native_Id": ""
       },
       "Open_Template_Screen": {
         "type": "banner_adp",
@@ -244,8 +287,11 @@
         "native_id": ""
       },
       "Generation_Screen": {
+        "Result_Interstitial": true,
         "type": "banner_adp",
         "isEnable": true,
+        "reloadEnable": true,
+        "reloadIntervalSeconds": 30,
         "banner_id": "",
         "native_id": ""
       },

@@ -25,7 +25,7 @@ data class AdRemoteConfig(
     val onboardingPages: Int = 4,
     /** "privacy_policy_url": the page Settings → Privacy policy opens (http / https). "" = the one in strings.xml. */
     val privacyPolicyUrl: String = "",
-    /** "interads": "open" = the interstitial shows when a counted screen opens (Verify: Save Account), "back" = when it is left (Verify: back). One of the two; default "open". */
+    /** "interads": "open" = the interstitial shows only when a counted screen opens, "back" = only when it is left (back). One of the two; default "open". */
     val interAds: String = "open",
     /** "inter_interval_by_day": the day of the install ("1", "2", ...) -> seconds that must pass after an interstitial before the next one; "default" for any other day. */
     val interIntervalByDay: Map<String, Int> = emptyMap(),
@@ -220,7 +220,41 @@ data class AdRemoteConfig(
                             is JSONObject -> map["banner_splash"] = banner(v)
                         }
                     }
-                    "Home_Screen" -> map["banner_home"] = banner(o)
+                    "Home_Screen" -> {
+                        map["banner_home"] = banner(o)
+                        // "See_All_Interstitial": true / false (+ "_Id", empty = common_inter): the interstitial before a "See All" opens its list
+                        map["inter_home_seeall"] = AdUnitConfig(id = o.optString("See_All_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean("See_All_Interstitial", false))
+                    }
+                    // Settings_Screen: "My_Work_Interstitial" / "Language_Interstitial" = true / false, the interstitial before that row opens its screen
+                    // (plus "_Id", empty = common_inter); it follows the same ready / inter_interval_by_day gap as every other interstitial
+                    "Settings_Screen" -> mapOf("My_Work_Interstitial" to "inter_setting_mywork", "Language_Interstitial" to "inter_setting_language").forEach { (k, unit) ->
+                        map[unit] = AdUnitConfig(id = o.optString(k + "_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean(k, false))
+                    }
+                    // Generation_Screen (the progress screen): its bottom ad (type + isEnable) and "Result_Interstitial" true / false =
+                    // the interstitial between 100% and the result (+ "Result_Interstitial_Id", empty = common_inter; default true)
+                    "Generation_Screen" -> {
+                        map[name] = readUnit(o)
+                        map["inter_generation_done"] = AdUnitConfig(id = o.optString("Result_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean("Result_Interstitial", true))
+                    }
+                    // Result_Screen (the generated video / photo): "Back_Interstitial" true / false = interstitial when the back arrow is used;
+                    // "Download_Ad": "reward" (rewarded ad), "inter" (interstitial) or "none" = the ad the user sees before Download starts
+                    "Result_Screen" -> {
+                        // its bottom ad: "type", "isEnable", "banner_id" / "native_id", "reloadEnable" / "reloadIntervalSeconds" like any screen;
+                        // without "type" and "isEnable" the result keeps the bottom ad of Generation_Screen
+                        if (o.has("type") || o.has("isEnable")) map[name] = readUnit(o)
+                        map["inter_result_back"] = AdUnitConfig(id = o.optString("Back_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean("Back_Interstitial", false))
+                        val kind = o.optString("Download_Ad", "none").trim().lowercase(Locale.US)
+                        map["result_download"] = AdUnitConfig(id = "", isEnable = kind == "reward" || kind == "inter", type = kind)
+                        map["inter_result_download"] = AdUnitConfig(id = o.optString("Download_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = kind == "inter")
+                    }
+                    // Exit_Dialog: "isEnable" = ask before the app closes, "Native" = the big native ad inside it (+ "Native_Id", empty = common_native)
+                    "Exit_Dialog" -> {
+                        map["exit_dialog"] = AdUnitConfig(id = "", isEnable = o.optBoolean("isEnable", true))
+                        map["exit_native"] = AdUnitConfig(
+                            id = o.optString("Native_Id", "").ifEmpty { commonNative.id },
+                            isEnable = o.optBoolean("Native", true) && commonNative.isEnable, type = "native_300"
+                        )
+                    }
                     "Language_Selection_Screen" -> {
                         // "type": native_50 / native_100 / native_200 / native_300 = the layout of the Language screen ad (default native_300)
                         map["language_type"] = AdUnitConfig(id = "", isEnable = true, type = o.optString("type", "").lowercase(Locale.US))
@@ -394,6 +428,22 @@ data class AdRemoteConfig(
     val native_onboarding_fullscreen_2_3: AdUnitConfig
         get() = getAdUnit("native_onboarding_fullscreen_2_3")
 
+
+    /** Exit_Dialog "isEnable": ask before leaving the app. Independent of the ads master switch; on when the config has no Exit_Dialog. */
+    val exitDialogEnabled: Boolean
+        get() = ads["exit_dialog"]?.isEnable ?: true
+
+    /** Generation_Screen "Result_Interstitial": the interstitial between 100% and the result. On when the config does not say. */
+    val generationDoneInter: Boolean
+        get() = adsShow && (ads["inter_generation_done"]?.isEnable ?: true)
+
+    /** Result_Screen "Download_Ad": "reward", "inter" or "none" (also when the config has none, or the ads master switch is off). */
+    val resultDownloadAd: String
+        get() = if (adsShow) ads["result_download"]?.takeIf { it.isEnable }?.type ?: "none" else "none"
+
+    /** The 300dp native ad of the exit dialog (Exit_Dialog "Native"); off when the config has none. */
+    val exit_native: AdUnitConfig
+        get() = getAdUnit("exit_native")
 
     val banner_home: AdUnitConfig
         get() = getAdUnit("banner_home")

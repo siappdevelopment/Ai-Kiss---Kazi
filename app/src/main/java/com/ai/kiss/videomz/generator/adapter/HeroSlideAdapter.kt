@@ -1,6 +1,12 @@
 package com.ai.kiss.videomz.generator.adapter
 
+import android.graphics.Color
+import android.graphics.Matrix
 import android.view.LayoutInflater
+import android.view.View
+import android.widget.ImageView
+import androidx.core.content.res.ResourcesCompat
+import com.ai.kiss.videomz.generator.R
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.ai.kiss.videomz.generator.databinding.ItemHeroSlideBinding
@@ -54,6 +60,38 @@ class HeroSlideAdapter(
             current = banner
             b.tvHeroTitle.setText(banner.titleRes)
             b.tvHeroDesc.setText(banner.descriptionRes)
+            bindPhoto(banner)
+        }
+
+        private fun bindPhoto(banner: HeroBanner) {
+            val hasPhoto = banner.photoRes != 0
+            val vis = if (hasPhoto) View.VISIBLE else View.GONE
+            val plain = if (hasPhoto) View.GONE else View.VISIBLE
+            b.ivHeroPhoto.visibility = vis
+            b.heroScrim.visibility = vis
+            b.avatarLeft.visibility = plain
+            b.avatarRight.visibility = plain
+            b.ivHeroPlay.visibility = plain
+            val res = b.root.resources
+            if (hasPhoto) {
+                b.tvHeroTitle.setTextColor(Color.WHITE)
+                b.tvHeroDesc.setTextColor(0xE6FFFFFF.toInt())
+            } else {
+                b.tvHeroTitle.setTextColor(ResourcesCompat.getColor(res, R.color.app_fg, b.root.context.theme))
+                b.tvHeroDesc.setTextColor(ResourcesCompat.getColor(res, R.color.app_text_secondary2, b.root.context.theme))
+            }
+            if (!hasPhoto) return
+            b.ivHeroPhoto.setImageResource(banner.photoRes)
+            b.ivHeroPhoto.addOnLayoutChangeListener { v, l, t, r, bt, _, _, _, _ ->
+                val d = (v as ImageView).drawable ?: return@addOnLayoutChangeListener
+                val vw = (r - l).toFloat(); val vh = (bt - t).toFloat()
+                if (vw <= 0f || vh <= 0f || d.intrinsicWidth <= 0) return@addOnLayoutChangeListener
+                val scale = maxOf(vw / d.intrinsicWidth, vh / d.intrinsicHeight)
+                val dy = (vh / 2 - banner.focusY * d.intrinsicHeight * scale).coerceIn(vh - d.intrinsicHeight * scale, 0f)
+                v.imageMatrix = Matrix().apply {
+                    postScale(scale, scale); postTranslate((vw - d.intrinsicWidth * scale) / 2, dy)
+                }
+            }
         }
     }
 

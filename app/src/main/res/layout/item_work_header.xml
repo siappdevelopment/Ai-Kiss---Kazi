@@ -6,6 +6,20 @@
     android:layout_height="wrap_content">
 
     <!-- Title row: padding 8 12 -->
+    <ImageView
+        android:id="@+id/btnBack"
+        android:layout_width="44dp"
+        android:layout_height="44dp"
+        android:layout_marginStart="12dp"
+        android:background="@drawable/bg_circle_card"
+        android:contentDescription="@string/language_back"
+        android:padding="12dp"
+        android:src="@drawable/ic_d_back"
+        app:layout_constraintBottom_toBottomOf="@id/btnCredits"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@id/btnCredits"
+        app:tint="@color/app_fg" />
+
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
@@ -22,7 +36,7 @@
         android:textStyle="bold"
         app:layout_constraintBottom_toBottomOf="@id/btnCredits"
         app:layout_constraintEnd_toStartOf="@id/btnCredits"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@id/btnBack"
         app:layout_constraintTop_toTopOf="@id/btnCredits" />
 
     <!-- Credits chip: 36 high, padding 0 12 0 8, coin 18, gap 6 -->
@@ -131,7 +145,6 @@
             app:layout_constraintTop_toTopOf="parent" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Empty state: padding 50 32, 96 tile (r28) with layers icon 40, 22sp title, 14sp text, 50 high button -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/groupEmpty"
         android:layout_width="0dp"

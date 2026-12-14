@@ -17,10 +17,14 @@ object CreditsRepo {
     private const val KEY_BALANCE = "balance"
     private const val KEY_PENDING = "pending"
     private const val KEY_PREMIUM = "premium"
+    private const val KEY_LOCAL = "local_spent"
 
     private var prefs: android.content.SharedPreferences? = null
     private var server = 0
     private var pending = 0
+
+    /** Coins taken for jobs the server does not charge (mytrend videos): kept here so a server sync does not give them back. */
+    private var localSpent = 0
 
     /** Total shown in the app: server coins + purchases the server has not credited yet. */
     @Volatile
@@ -41,7 +45,8 @@ object CreditsRepo {
         prefs = p
         server = p.getInt(KEY_BALANCE, 0)
         pending = p.getInt(KEY_PENDING, 0)
-        balance = server + pending
+        localSpent = p.getInt(KEY_LOCAL, 0)
+        balance = (server + pending - localSpent).coerceAtLeast(0)
         _live.postValue(balance)
         isPremium = p.getBoolean(KEY_PREMIUM, false)
     }
@@ -74,6 +79,22 @@ object CreditsRepo {
         return true
     }
 
+    /** Takes [cost] coins for a job the server does not charge; stays taken after the next server sync. */
+    @Synchronized
+    fun spendLocal(cost: Int): Boolean {
+        if (balance < cost) return false
+        localSpent += cost
+        save()
+        return true
+    }
+
+    /** A job paid with [spendLocal] failed or was cancelled: the coins come back. */
+    @Synchronized
+    fun refundLocal(cost: Int) {
+        localSpent = (localSpent - cost).coerceAtLeast(0)
+        save()
+    }
+
     @Synchronized
     fun setPremium(value: Boolean) {
         isPremium = value
@@ -81,8 +102,8 @@ object CreditsRepo {
     }
 
     private fun save() {
-        balance = server + pending
+        balance = (server + pending - localSpent).coerceAtLeast(0)
         _live.postValue(balance)
-        prefs?.edit()?.putInt(KEY_BALANCE, server)?.putInt(KEY_PENDING, pending)?.apply()
+        prefs?.edit()?.putInt(KEY_BALANCE, server)?.putInt(KEY_PENDING, pending)?.putInt(KEY_LOCAL, localSpent)?.apply()
     }
 }

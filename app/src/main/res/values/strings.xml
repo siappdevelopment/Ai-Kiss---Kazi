@@ -86,6 +86,23 @@
     <string name="setting_unlock_pro">Unlock Pro</string>
     <string name="setting_unlock_pro_desc">Get unlimited generations</string>
     <string name="setting_join_pro">Join Pro</string>
+    <string name="setting_reward_title">Watch &amp; Earn Coins</string>
+    <string name="setting_reward_desc">+%1$d coins per ad · %2$d/%3$d today</string>
+    <string name="reward_loading">Loading ad…</string>
+    <string name="no_coins_title">You don\'t have enough coins</string>
+    <string name="no_coins_body">This needs %1$d coins and you have %2$d. Watch an ad to get %3$d coins (%4$d/%5$d today).</string>
+    <string name="no_coins_body_limit">This needs %1$d coins and you have %2$d. You watched all %3$d reward ads today, come back tomorrow.</string>
+    <string name="no_coins_watch">Watch Ad · +%1$d coins</string>
+    <string name="setting_reward_watch">Watch</string>
+    <string name="setting_reward_done">Done today</string>
+    <string name="setting_reward_limit">You watched all %1$d ads today. Come back tomorrow!</string>
+    <string name="coin_earned_amount">+%1$d</string>
+    <string name="coin_earned_balance">Balance: %1$d coins</string>
+    <string name="coin_earned_ok">Awesome!</string>
+    <string name="face_checking">Checking photo…</string>
+    <string name="coin_earned_label">You earned %1$d coins!</string>
+    <string name="setting_reward_earned">You earned %1$d coins!</string>
+    <string name="setting_reward_failed">Ad is not available right now. Try again later.</string>
     <string name="setting_general">GENERAL</string>
     <string name="setting_about">About</string>
     <string name="setting_theme_light">Theme: Light</string>
@@ -101,6 +118,10 @@
     <string name="setting_redeem_hint">Enter your code</string>
     <string name="setting_redeem_action">Redeem</string>
     <string name="setting_cancel">Cancel</string>
+    <string name="exit_title">Exit app?</string>
+    <string name="exit_message">Are you sure you want to exit?</string>
+    <string name="exit_stay">Stay</string>
+    <string name="exit_confirm">Exit</string>
     <string name="setting_redeem_empty">Please enter a code</string>
     <string name="setting_redeem_unavailable">Code redemption isn\'t available yet</string>
     <string name="my_works_title">My Works</string>
@@ -149,6 +170,7 @@
     <string name="tpl_guidelines_body">• Clear, front-facing photos of adults\n• Good lighting, one face per photo\n• No sunglasses or heavy filters\n• Only photos you have permission to use</string>
     <string name="tpl_got_it">Got it</string>
     <string name="tpl_consent">I confirm the people in these photos are adults and have given permission for their photos to be used.</string>
+    <string name="tpl_consent_notice">By continuing, you confirm that everyone in these photos is an adult and has given permission for their photos to be used.</string>
     <string name="tpl_consent_title">Consent Confirmation</string>
     <string name="tpl_consent_body">Only upload photos of adults who have given permission. Romantic videos of minors, or of people who have not consented, are not allowed.</string>
     <string name="tpl_i_confirm">I Confirm</string>
@@ -263,6 +285,7 @@
     <string name="gen_replay">Play again</string>
     <string name="gen_before">Before</string>
     <string name="gen_after">After</string>
+    <string name="gen_ad_pill">AD</string>
     <string name="gen_download_video">Download Video</string>
     <string name="gen_download_photo">Download Photo</string>
     <string name="gen_share_video">Share Video</string>
@@ -341,4 +364,10 @@
     <string name="age_gate_body">This app creates AI videos and photos and is meant for adults only. Please confirm that you are 18 years of age or older to continue.</string>
     <string name="age_gate_confirm">I am 18 or older</string>
     <string name="age_gate_exit">Exit</string>
+    <string name="ad_label">Ad</string>
+    <string name="home_trend_title">Kissing &amp; Romantic Videos</string>
+    <string name="invalid_photo_use_anyway">Use This Photo Anyway</string>
+    <string name="trend_photos_rejected">The server could not use these photos. Use a clear, front-facing photo with one adult face in each slot and try again.</string>
+    <string name="my_works_processing">Creating your video…</string>
+    <string name="my_works_processing_percent">Creating your video… %1$d%%</string>
 </resources>

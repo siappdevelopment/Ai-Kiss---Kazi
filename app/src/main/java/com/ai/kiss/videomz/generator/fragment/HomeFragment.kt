@@ -18,15 +18,10 @@ import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.activity.TempCategoryActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
-import com.ai.kiss.videomz.generator.model.HomeItem
 import com.ai.kiss.videomz.generator.model.HomeUiState
 import com.ai.kiss.videomz.generator.viewmodel.HomeViewModel
 
-/**
- * The Home tab: header, quick actions and the category-wise nested template lists.
- * The data lives in [HomeViewModel] (scoped to this fragment), so tab switches and rotation never
- * reload it; the view itself is released in [onDestroyView].
- */
+
 class HomeFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
@@ -66,7 +61,9 @@ class HomeFragment : Fragment() {
             onTryNow = { openTool(it) },
             onQuickAction = { },
             onSeeAll = { category ->
-                startActivity(TempCategoryActivity.newIntent(requireContext(), category.id))
+                com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_home_seeall") {
+                    if (isAdded) startActivity(TempCategoryActivity.newIntent(requireContext(), category.id))
+                }
             },
             onTemplate = { _, template ->
                 startActivity(OpenTemplateActivity.newIntent(requireContext(), template))

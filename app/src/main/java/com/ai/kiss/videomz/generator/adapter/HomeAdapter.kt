@@ -100,7 +100,7 @@ class HomeAdapter(
     /** Hero banner: tap anywhere (or a dot) to change the slide; "Try Now" opens the create flow. */
     private inner class HeroHolder(private val b: ItemHomeHeroBinding) : RecyclerView.ViewHolder(b.root) {
         private var count = 0
-        private val dots = listOf(b.dotOne, b.dotTwo, b.dotThree)
+        private val dots = listOf(b.dotOne, b.dotTwo, b.dotThree, b.dotFour, b.dotFive, b.dotSix)
         private val slideAdapter = HeroSlideAdapter { onTryNow(it) }
         private val layoutManager = LinearLayoutManager(b.root.context, LinearLayoutManager.HORIZONTAL, false)
         private val snapHelper = PagerSnapHelper()
@@ -252,7 +252,7 @@ class HomeAdapter(
 
         fun bind(data: TemplateCategory) {
             category = data
-            b.tvTitle.text = data.title
+            b.tvTitle.text = if (data.title.isEmpty() && data.titleRes != 0) b.root.context.getString(data.titleRes) else data.title
             // Restore this row's horizontal position once its list is in place
             templateAdapter.submitList(data.templates) {
                 layoutManager.onRestoreInstanceState(scrollStates[data.id])
