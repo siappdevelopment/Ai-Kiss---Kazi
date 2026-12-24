@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">KissHugVideo</string>
+    <string name="app_name">Kiss AI &amp; Hug AI Generator</string>
     <string name="splash_title">Kiss AI</string>
     <string name="splash_tagline">Bring Your Moments to Life</string>
     <string name="splash_loading">Loading</string>
@@ -124,6 +124,11 @@
     <string name="setting_redeem_hint">Enter your code</string>
     <string name="setting_redeem_action">Redeem</string>
     <string name="setting_cancel">Cancel</string>
+    <string name="notif_reward_title">Reward unlocked!</string>
+    <string name="notif_reward_body">You got %1$s bonus coins for opening this notification.</string>
+    <string name="notif_reward_body_plain">You got bonus coins for opening this notification.</string>
+    <string name="notif_reward_claim">Claim</string>
+    <string name="notif_reward_failed_body">We couldn\'t add your coins. Check your internet and tap Retry.</string>
     <string name="exit_title">Exit app?</string>
     <string name="exit_message">Are you sure you want to exit?</string>
     <string name="exit_stay">Stay</string>
@@ -163,6 +168,7 @@
     <string name="tpl_headline">Create Your Romantic Moment</string>
     <string name="tpl_description">Upload your photos and transform them into a beautiful AI video.</string>
     <string name="tpl_photos_head">Your photos</string>
+    <string name="tpl_style_hint">Describe the look you want (optional)…</string>
     <string name="tpl_add_first">Add First Photo</string>
     <string name="tpl_photo_1">Photo 1</string>
     <string name="tpl_add_second">Add Second Photo</string>
@@ -348,8 +354,8 @@
     <string name="generate_confirm_body">This will use %1$d credits. You will have %2$d left.</string>
     <string name="generate_confirm_button">Generate (%1$d credits)</string>
     <string name="notif_channel_name">Reminders</string>
-    <string name="notif_exit_title">Leaving so soon? 💋</string>
-    <string name="notif_exit_text">Your next kiss video is one tap away. Come back and create it!</string>
+    <string name="notif_exit_title">Leaving so soon?</string>
+    <string name="notif_exit_text">Your next AI video is one tap away. Come back and create it!</string>
     <string name="push_channel">Announcements</string>
     <string name="tool_top_head">Top garment (optional photo of a top)</string>
     <string name="tool_bottom_head">Bottom garment (optional)</string>
@@ -386,6 +392,8 @@
     <string name="earn_left">%1$d ads left today</string>
     <string name="earn_ad_n">Ad %1$d</string>
     <string name="earn_claimed">Claimed</string>
+    <string name="earn_plus_coins">+%1$d coins</string>
+    <string name="earn_watch_to_earn">Watch video to earn coins</string>
     <string name="earn_coins_earned">+%1$d coins earned</string>
     <string name="earn_resets">Resets in %1$s</string>
     <string name="earn_all_done">All ads watched today</string>
@@ -410,4 +418,26 @@
     <string name="coin_earned_desc_done">Thanks for watching! %1$d coins were added to your balance. You have watched all of today\'s ads, come back tomorrow for more.</string>
     <string name="reels_empty">Couldn\'t load the reels.\nTap to try again.</string>
     <string name="face_checking_sub">Looking for a face in your photo</string>
+    <string name="get_coins_title">Get Coins</string>
+    <string name="get_coins_available">%1$d Coins Available</string>
+    <string name="get_coins_sub">Watch a short ad or buy coins to keep creating.</string>
+    <string name="get_coins_earn_line">Earn %1$d coins for each ad you watch</string>
+    <string name="get_coins_today">Today\'s Earnings</string>
+    <string name="get_coins_today_value">%1$d / %2$d Coins</string>
+    <string name="get_coins_ads_watched">Ads Watched: %1$d / %2$d</string>
+    <string name="get_coins_watch">WATCH AD for +%1$d COINS</string>
+    <string name="get_coins_resets">Daily limit resets at midnight</string>
+    <string name="get_coins_or">OR</string>
+    <string name="get_coins_purchase">Purchase Coins</string>
+    <string name="get_coins_purchase_sub">Coin packs � Kiss AI Pro plans</string>
+    <string name="reward_claimed_title">Congratulations!</string>
+    <string name="reward_claimed_sub">Reward Claimed Successfully</string>
+    <string name="reward_claimed_received">YOU RECEIVED</string>
+    <string name="reward_claimed_amount">+%1$d Coins</string>
+    <string name="reward_claimed_added">Added to your coin balance</string>
+    <string name="reward_claimed_total">Total Coin Balance</string>
+    <string name="reward_claimed_total_value">%1$d Coins</string>
+    <string name="reward_claimed_left">You can watch %1$d more ads today.</string>
+    <string name="reward_claimed_more">Watch another ad</string>
+    <string name="reward_claimed_more_wait">Watch another ad (%1$ds)</string>
 </resources>

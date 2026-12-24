@@ -3,9 +3,7 @@ package com.ai.kiss.videomz.generator.view
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
-import android.content.Intent
 import android.view.View
-import com.ai.kiss.videomz.generator.activity.WatchEarnActivity
 
 /**
  * The "[coin] 50 | Watch & Earn" chip of the screens (same as the Home toolbar): the balance stays live,
@@ -16,7 +14,7 @@ object EarnChip {
         CoinBadge.bind(balance)
         chip.setOnClickListener {
             EarnGuide.markUsed(chip.context)
-            chip.context.startActivity(Intent(chip.context, WatchEarnActivity::class.java))
+            (chip.context as? android.app.Activity)?.let { GetCoinsDialog.show(it) }
         }
         var pulser: ObjectAnimator? = null
         fun startPulse() {

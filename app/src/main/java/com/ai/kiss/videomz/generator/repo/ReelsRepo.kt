@@ -3,14 +3,12 @@ package com.ai.kiss.videomz.generator.repo
 import com.ai.kiss.videomz.generator.model.Reel
 
 /**
- * Source of the Reels tab: the templates of GET /api/mytrend/templates that have a preview video, the same list Home shows
- * (no demo data). Blocking: run it off the main thread; it throws when the API gives nothing.
+ * Source of the Reels tab: the photo templates Home shows (GET /api/images), one page per photo (no demo data). Blocking: run it off the main thread; it throws when the API gives nothing.
  */
 object ReelsRepo {
     fun load(): List<Reel> {
-        val categories = HomeRepo.cachedCategories().ifEmpty { HomeRepo.loadCategories() }
-        return categories.flatMap { c ->
-            c.templates.filter { !it.videoUrl.isNullOrBlank() }.map { Reel(it.id, it.name, c.title, it, likes = randomLikes(it.id)) }
+        return HomeRepo.loadCategories().flatMap { c ->
+            c.templates.filter { !it.thumbnailUrl.isNullOrBlank() }.map { Reel(it.id, it.name, c.title, it, likes = randomLikes(it.id)) }
         }
     }
 

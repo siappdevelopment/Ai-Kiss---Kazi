@@ -38,7 +38,7 @@ class AiToolsFragment : Fragment() {
         val listBottom = (96 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(binding.toolsRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            v.updatePadding(left = bars.left, top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top, right = bars.right)
             binding.rvTools.updatePadding(bottom = bars.bottom + listBottom)
             insets
         }

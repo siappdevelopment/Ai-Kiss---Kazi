@@ -39,6 +39,7 @@ class MyWorkFragment : Fragment() {
     private var workAdapter: WorkAdapter? = null
     private var pendingAdapter: com.ai.kiss.videomz.generator.adapter.PendingWorkAdapter? = null
     private var pendingCount = 0
+    private var pendingImageCount = 0
 
     /** Latest full list from disk; the filter chips narrow it down for the grid. */
     private var allWorks: List<WorkItem> = emptyList()
@@ -62,7 +63,7 @@ class MyWorkFragment : Fragment() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.workRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            v.updatePadding(left = bars.left, top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top, right = bars.right)
             // Design: page padding-bottom 96 (the bottom bar overlaps the end of the list)
             binding.rvWorks.updatePadding(bottom = bars.bottom + (96 * resources.displayMetrics.density).toInt())
             insets
@@ -103,7 +104,10 @@ class MyWorkFragment : Fragment() {
         com.ai.kiss.videomz.generator.repo.PendingJobs.jobs.observe(viewLifecycleOwner) { jobs ->
             val finished = jobs.size < pendingCount
             pendingCount = jobs.size
-            pendingAdapter?.submitList(jobs)
+            // My Works shows images only: video generations are not listed
+            val imageJobs = jobs.filter { !it.isVideo }
+            pendingImageCount = imageJobs.size
+            pendingAdapter?.submitList(imageJobs)
             // A job that left the list finished: its file is in My Works now, so reload
             if (finished) viewModel.refresh()
             applyFilter()
@@ -136,13 +140,10 @@ class MyWorkFragment : Fragment() {
     }
 
     private fun applyFilter() {
-        val filtered = when (viewModel.filter) {
-            MyWorkViewModel.FILTER_VIDEOS -> allWorks.filter { it.isVideo }
-            MyWorkViewModel.FILTER_PHOTOS -> allWorks.filter { !it.isVideo }
-            else -> allWorks
-        }
+        // My Works shows images only: videos are never listed
+        val filtered = allWorks.filter { !it.isVideo }
         workAdapter?.submitList(filtered)
-        headerAdapter?.update(viewModel.filter, showEmpty = allWorks.isEmpty() && pendingCount == 0)
+        headerAdapter?.update(viewModel.filter, showEmpty = filtered.isEmpty() && pendingImageCount == 0)
     }
 
     private fun confirmDelete(item: WorkItem) {

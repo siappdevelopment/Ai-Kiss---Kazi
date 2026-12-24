@@ -19,6 +19,7 @@ import com.ads.module.funtion.AdCallback
 import com.ads.module.funtion.AdType
 import com.ads.module.funtion.RewardCallback
 import com.ads.module.util.AppConstant
+import com.ai.kiss.videomz.generator.analytics.Track
 import com.google.android.gms.ads.AdValue
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdRequest
@@ -141,19 +142,63 @@ object AdsManager {
             })
     }
 
+    /**
+     * Collapsible native ad: opens expanded (the 300dp look); the arrow on it folds it to the 50dp native look for good.
+     * [onFailed] runs (main thread) when no ad can be shown, so the screen can use its banner instead.
+     */
+    fun loadNativeCollapsible(activity: Activity, frame: FrameLayout, config: AdUnitConfig, onFailed: () -> Unit) {
+        if (!config.isEnable || config.id.isBlank() || AppPurchase.getInstance().isPurchased(activity) || !activity.isNetworkAvailable()) {
+            onFailed()
+            return
+        }
+        val shimmerView = LayoutInflater.from(activity).inflate(nativeShimmerLayout("native_100"), frame, false)
+        val shimmer = shimmerView as com.facebook.shimmer.ShimmerFrameLayout
+        frame.removeAllViews()
+        frame.addView(shimmerView)
+        frame.visibility = android.view.View.VISIBLE
+        shimmer.startShimmer()
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        ERainAd.getInstance().loadNativeAdResultCallback(
+            activity, config.id, com.ai.kiss.videomz.generator.R.layout.ads_layout_native_coll,
+            object : AdCallback() {
+                override fun onNativeAdLoaded(nativeAd: ApNativeAd) {
+                    super.onNativeAdLoaded(nativeAd)
+                    main.post {
+                        if (activity.isDestroyed || activity.isFinishing) return@post
+                        populateNativeAdView(activity, nativeAd, frame, shimmer)
+                        val expanded = frame.getChildAt(0)
+                        // folded = the 50dp native look (the same ad bound to a second view); once folded it stays folded
+                        val folded = android.widget.LinearLayout(activity).apply {
+                            orientation = android.widget.LinearLayout.HORIZONTAL
+                            gravity = android.view.Gravity.CENTER_VERTICAL
+                            setBackgroundResource(com.ai.kiss.videomz.generator.R.color.app_bg)
+                        }
+                        val small = LayoutInflater.from(activity).inflate(com.ai.kiss.videomz.generator.R.layout.ads_layout_native_50, folded, false)
+                        com.ads.module.admob.Admob.getInstance().populateUnifiedNativeAdView(nativeAd.admobNativeAd, small as com.google.android.gms.ads.nativead.NativeAdView)
+                        folded.addView(small, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+                        // opens expanded, like a collapsible banner
+                        fun show(v: android.view.View) {
+                            (v.parent as? android.view.ViewGroup)?.removeView(v)
+                            frame.removeAllViews()
+                            frame.addView(v)
+                        }
+                        expanded.findViewById<android.view.View>(com.ai.kiss.videomz.generator.R.id.ad_collapse)?.setOnClickListener { show(folded) }
+                    }
+                }
+
+                override fun onAdFailedToLoad(adError: LoadAdError?) {
+                    super.onAdFailedToLoad(adError)
+                    main.post { frame.removeAllViews(); frame.visibility = android.view.View.GONE; onFailed() }
+                }
+            })
+    }
+
     fun loadNativeLanguage(activity: Activity, isFirst: Boolean, layoutRes: Int) {
         languageRequested = true
         val config =
             if (isFirst) AdRemoteConfig.native_language_1 else AdRemoteConfig.native_language_2
-        // a wrong Native_Id: the ad of the tap (its id is the shared common_native one when left empty) is tried as the second chance
-        val fallback = (if (isFirst) AdRemoteConfig.native_language_1_click else AdRemoteConfig.native_language_2_click).id
-        loadNativeInternal(
-            activity,
-            config,
-            layoutRes,
-            nativeLanguageAdLive,
-            fallbackId = fallback
-        )
+        // a failed ad is not replaced by another one: the slot stays hidden
+        loadNativeInternal(activity, config, layoutRes, nativeLanguageAdLive)
     }
 
     fun loadNativeLanguageClick(activity: Activity, isFirst: Boolean, layoutRes: Int) {
@@ -299,6 +344,68 @@ object AdsManager {
         })
     }
 
+    // ---- Language_Button_Interstitial: its own ad (its own _Id), separate from inter_count; not counted, no day gap ----
+    private var interLanguageButton: ApInterstitialAd? = null
+
+    /** First-run Language screen: loads the interstitial of its Continue button (its own id; the count starts only in MainActivity). */
+    fun preloadLanguageInter(context: Context) {
+        val config = runCatching { AdRemoteConfig.getInstance().unit("inter_language_button") }.getOrNull() ?: return
+        if (!config.isEnable || config.id.isBlank() || interLanguageButton != null || AppPurchase.getInstance().isPurchased(context)) return
+        interLanguageButton = ERainAd.getInstance().getInterstitialAds(context, config.id, object : AdCallback() {
+            override fun onApInterstitialLoad(apInterstitialAd: ApInterstitialAd?) {
+                super.onApInterstitialLoad(apInterstitialAd)
+                if (apInterstitialAd != null) interLanguageButton = apInterstitialAd
+            }
+
+            override fun onAdFailedToLoad(adError: LoadAdError?) {
+                super.onAdFailedToLoad(adError)
+                interLanguageButton = null
+            }
+        })
+    }
+
+    /**
+     * First-run Language screen Continue: the interstitial shows first when it is on and ready. [proceed] (open the next screen) runs
+     * behind the ad, so that screen is already drawn when the ad is closed (no black screen); [close] runs when the ad is gone.
+     * With no ad both run at once.
+     */
+    fun onLanguageContinue(activity: Activity, proceed: () -> Unit, close: () -> Unit) {
+        val on = runCatching { AdRemoteConfig.getInstance().unit("inter_language_button").isEnable }.getOrDefault(false)
+        val ad = interLanguageButton
+        if (!on || activity.isFinishing || ad == null || !ad.isReady) {
+            proceed()
+            close()
+            return
+        }
+        interLanguageButton = null
+        val admob = com.ads.module.admob.Admob.getInstance()
+        admob.setOpenActivityAfterShowInterAds(true) // for this ad only, see AdsInit
+        var opened = false
+        fun end() {
+            admob.setOpenActivityAfterShowInterAds(false)
+            // not before: the library's loading popup still belongs to this screen
+            if (opened) close()
+        }
+        ERainAd.getInstance().forceShowInterstitial(activity, ad, object : AdCallback() {
+            override fun onNextAction() {
+                super.onNextAction()
+                if (opened) return
+                opened = true
+                proceed()
+            }
+
+            override fun onAdClosed() {
+                super.onAdClosed()
+                end()
+            }
+
+            override fun onAdFailedToShow(adError: com.google.android.gms.ads.AdError?) {
+                super.onAdFailedToShow(adError)
+                end()
+            }
+        }, false)
+    }
+
     /**
      * A counted screen (BaseActivity.interScreen) opened: the interstitial shows (when "interads" is "open" and the gap of
      * inter_interval_by_day is over). Recreating a screen (language change, rotation) is not an open, and going back to a screen never counts.
@@ -328,7 +435,6 @@ object AdsManager {
 
     /** Actions that open another screen (an ad only when "interads" is "open") and that leave one (only when "back"). */
     private val OPEN_ACTIONS = setOf("inter_setting_mywork", "inter_setting_language", "inter_home_seeall", "inter_home_earn")
-    private val BACK_ACTIONS = setOf("inter_result_back")
 
     /**
      * A row / button that opens another screen with its own interstitial switch ([unit] in the ad config, e.g. "inter_setting_mywork"):
@@ -337,12 +443,12 @@ object AdsManager {
     fun onAction(activity: Activity, unit: String, proceed: () -> Unit) {
         // "interads" decides which kind of screen change may show an ad: "open" = only a screen opening, "back" = only a screen being left
         val mode = runCatching { AdRemoteConfig.getInstance().interAds }.getOrDefault("open")
-        if ((unit in OPEN_ACTIONS && mode == "back") || (unit in BACK_ACTIONS && mode == "open")) {
+        if (unit in OPEN_ACTIONS && mode == "back") {
             proceed()
             return
         }
         val on = runCatching { AdRemoteConfig.getInstance().unit(unit).isEnable }.getOrDefault(false)
-        val shown = on && counting && !activity.isFinishing && showInter(activity, {}, proceed)
+        val shown = on && counting && !activity.isFinishing && showInter(activity, {}, proceed, ignoreGap = unit == "inter_result_back")
         if (!shown) proceed()
     }
 
@@ -357,9 +463,9 @@ object AdsManager {
     }
 
     /** Shows the preloaded interstitial if it is ready (then [onShown] resets the counter and [afterClose] runs when it closes). */
-    private fun showInter(activity: Activity, onShown: () -> Unit, afterClose: (() -> Unit)?): Boolean {
+    private fun showInter(activity: Activity, onShown: () -> Unit, afterClose: (() -> Unit)?, ignoreGap: Boolean = false): Boolean {
         val ad = interCount
-        if (!interGapPassed(activity)) return false // too soon after the last interstitial
+        if (!ignoreGap && !interGapPassed(activity)) return false // too soon after the last interstitial
         if (ad == null || !ad.isReady) {
             if (ad == null) loadInterCount(activity) // nothing loaded yet: try again, the next count shows it
             return false
@@ -436,6 +542,7 @@ object AdsManager {
                 } else FIXED_BANNER_SIZES[config.type] ?: AdSize.BANNER
             )
             adUnitId = config.id
+            setOnPaidEventListener { value -> Track.adImpression("banner", config.type, value, responseInfo?.loadedAdapterResponseInfo?.adSourceName) }
             adListener = object : AdListener() {
                 override fun onAdLoaded() {
                     frAds.findViewWithTag<android.view.View>(BANNER_SHIMMER_TAG)?.let { (it as? com.facebook.shimmer.ShimmerFrameLayout)?.stopShimmer(); frAds.removeView(it) }
@@ -524,6 +631,7 @@ object AdsManager {
                         onResult(false)
                     }
                 }
+                ad.setOnPaidEventListener { value -> Track.adImpression("rewarded", "rewarded", value, ad.responseInfo.loadedAdapterResponseInfo?.adSourceName) }
                 if (activity.isFinishing || activity.isDestroyed) {
                     rewardedUnavailable = true
                     return onResult(false)
@@ -532,6 +640,8 @@ object AdsManager {
             }
         })
     }
+
+    fun hasNetwork(context: Context): Boolean = context.isNetworkAvailable()
 
     private fun Context.isNetworkAvailable(): Boolean {
         val connectivityManager =

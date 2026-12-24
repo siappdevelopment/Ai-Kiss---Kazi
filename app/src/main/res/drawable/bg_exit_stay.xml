@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exit sheet "Stay" button: white pill with a pink outline -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FF2D87">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#FFFFFFFF" />
+            <stroke android:width="1.5dp" android:color="#FFFF2D87" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</ripple>

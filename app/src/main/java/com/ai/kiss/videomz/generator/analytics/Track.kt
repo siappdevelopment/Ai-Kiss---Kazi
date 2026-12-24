@@ -10,6 +10,7 @@ import androidx.activity.OnBackPressedCallback
 import com.ai.kiss.videomz.generator.BuildConfig
 import com.ai.kiss.videomz.generator.ads.AdRemoteConfig
 import com.ai.kiss.videomz.generator.ads.AdsPrefs
+import com.google.android.gms.ads.AdValue
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 
@@ -44,6 +45,7 @@ object Track : Application.ActivityLifecycleCallbacks {
             when (v) {
                 is Int -> b.putLong(k, v.toLong())
                 is Long -> b.putLong(k, v)
+                is Double -> b.putDouble(k, v)
                 is Boolean -> b.putString(k, v.toString())
                 else -> b.putString(k, v.toString().take(40))
             }
@@ -94,6 +96,22 @@ object Track : Application.ActivityLifecycleCallbacks {
     fun introComplete() = event("intro_complete")
     fun languageSelected(code: String) = event("language_selected_" + code.lowercase().replace(Regex("[^a-z0-9]+"), "_"))
     fun setting(name: String, value: Any) = event("setting_changed", "name" to name, "value" to value)
+
+    // ---- popups and ads ----
+
+    /** A button of a popup / sheet: positive (main action), negative (cancel / secondary), neutral (close). */
+    fun dialogButton(screen: String, button: String) = event("dialog_button", "screen" to screen, "button" to button)
+
+    /** Revenue of one shown ad: format = banner / rewarded, value in currency units. */
+    fun adImpression(format: String, unit: String, value: AdValue, source: String?) = event(
+        "ad_impression",
+        "ad_platform" to "admob",
+        "ad_source" to (source ?: "unknown"),
+        "ad_format" to format,
+        "ad_unit_name" to unit,
+        "value" to value.valueMicros / 1_000_000.0,
+        "currency" to value.currencyCode
+    )
 
     // ---- this app: templates, generation, credits, purchase ----
 

@@ -11,6 +11,18 @@
     android:layout_height="match_parent"
     android:background="@android:color/black">
 
+    <!-- Toolbar area (status bar + 56dp, height set from the insets): the reels start below it -->
+    <View
+        android:id="@+id/reelsBar"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:background="@android:color/black"
+        android:outlineProvider="none"
+        android:translationZ="2dp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/vpReels"
         android:layout_width="0dp"
@@ -19,7 +31,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/reelsBar" />
 
     <ProgressBar
         android:id="@+id/reelsProgress"
@@ -49,17 +61,20 @@
     <View
         android:id="@+id/scrimTop"
         android:layout_width="0dp"
-        android:layout_height="120dp"
+        android:layout_height="60dp"
         android:background="@drawable/bg_reel_scrim_top"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/reelsBar" />
 
     <View
         android:id="@+id/scrimBottom"
         android:layout_width="0dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginBottom="14dp"
         android:layout_height="300dp"
-        android:background="@drawable/bg_reel_scrim_bottom"
+        android:background="@drawable/bg_reel_scrim_bottom_card"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -74,6 +89,7 @@
         android:textColor="@android:color/white"
         android:textSize="20sp"
         android:textStyle="bold"
+        android:translationZ="3dp"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -91,15 +107,15 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.2" />
+        app:layout_constraintVertical_bias="0.5" />
 
     <!-- Right-hand actions -->
     <LinearLayout
         android:id="@+id/actions"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="10dp"
-        android:layout_marginBottom="206dp"
+        android:layout_marginEnd="24dp"
+        android:layout_marginBottom="150dp"
         android:gravity="center_horizontal"
         android:orientation="vertical"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -164,8 +180,8 @@
         android:id="@+id/btnMute"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginBottom="150dp"
+        android:layout_marginStart="26dp"
+        android:layout_marginBottom="164dp"
         android:background="@drawable/bg_reel_circle"
         android:contentDescription="@string/reels_mute"
         android:padding="11dp"
@@ -177,29 +193,14 @@
         android:id="@+id/tvReelName"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="70dp"
-        android:layout_marginBottom="2dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="84dp"
+        android:layout_marginBottom="104dp"
         android:ellipsize="end"
         android:maxLines="1"
         android:textColor="@android:color/white"
         android:textSize="18sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/tvReelCategory"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <TextView
-        android:id="@+id/tvReelCategory"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="70dp"
-        android:layout_marginBottom="86dp"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:textColor="#D4D4D8"
-        android:textSize="12sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
@@ -209,9 +210,9 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="0dp"
         android:layout_height="4dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:layout_marginBottom="76dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="28dp"
+        android:layout_marginBottom="90dp"
         android:max="1000"
         android:progressDrawable="@drawable/bg_reel_progress"
         app:layout_constraintBottom_toBottomOf="parent"
@@ -223,9 +224,9 @@
         android:id="@+id/btnGenerate"
         android:layout_width="0dp"
         android:layout_height="52dp"
-        android:layout_marginStart="14dp"
-        android:layout_marginEnd="14dp"
-        android:layout_marginBottom="12dp"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="28dp"
+        android:layout_marginBottom="26dp"
         android:background="@drawable/bg_reel_generate"
         android:gravity="center"
         android:text="@string/reels_generate"

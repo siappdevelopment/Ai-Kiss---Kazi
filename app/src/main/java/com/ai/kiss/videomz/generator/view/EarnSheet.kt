@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.view.LayoutInflater
 import androidx.lifecycle.Observer
+import com.ai.kiss.videomz.generator.analytics.Track
 import com.ai.kiss.videomz.generator.databinding.SheetEarnBinding
 import com.ai.kiss.videomz.generator.repo.RewardRepo
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -53,8 +54,9 @@ object EarnSheet {
         val observer = Observer<RewardRepo.State> { render(it) }
         RewardRepo.state.observeForever(observer)
         RewardRepo.refresh()
-        b.btnClose.setOnClickListener { dialog.dismiss() }
+        b.btnClose.setOnClickListener { Track.dialogButton(Track.currentScreen, "neutral"); dialog.dismiss() }
         b.btnSeeAll.setOnClickListener {
+            Track.dialogButton(Track.currentScreen, "positive")
             dialog.dismiss()
             activity.startActivity(android.content.Intent(activity, com.ai.kiss.videomz.generator.activity.WatchEarnActivity::class.java))
         }
@@ -70,7 +72,7 @@ object EarnSheet {
             if (current === dialog) current = null
         }
         current = dialog
-        dialog.show()
+        DialogGate.show(dialog)
     }
 
     private var watchRef: (() -> Unit)? = null

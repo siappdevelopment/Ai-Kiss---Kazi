@@ -19,6 +19,7 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.LanguageActivity
 import com.ai.kiss.videomz.generator.activity.MyWorkActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
+import com.ai.kiss.videomz.generator.ads.RemoteConfigUtils
 import com.ai.kiss.videomz.generator.databinding.FragmentSettingBinding
 import com.ai.kiss.videomz.generator.databinding.ItemSettingRowBinding
 import com.ai.kiss.videomz.generator.repo.ThemeRepo
@@ -44,15 +45,15 @@ class SettingFragment : Fragment() {
         val listBottom = (96 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(binding.settingRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            v.updatePadding(left = bars.left, top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top, right = bars.right)
             binding.scroll.updatePadding(bottom = bars.bottom + listBottom)
             insets
         }
 
+        binding.btnBack.setOnClickListener { requireActivity().onBackPressedDispatcher.onBackPressed() }
+
         bindRow(binding.rowMyWork, R.drawable.ic_d_folder, R.string.my_works_title) {
-            com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_setting_mywork") {
-                if (isAdded) startActivity(Intent(requireContext(), MyWorkActivity::class.java))
-            }
+            startActivity(Intent(requireContext(), MyWorkActivity::class.java))
         }
 
         // Theme: title shows the current theme, the right side offers the other one (no chevron)
@@ -62,12 +63,11 @@ class SettingFragment : Fragment() {
         renderTheme()
 
         bindRow(binding.rowLanguage, R.drawable.ic_d_globe, R.string.setting_change_language) {
-            com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_setting_language") { if (isAdded) openLanguage() }
+            openLanguage()
         }
         bindRow(binding.rowPrivacy, R.drawable.ic_d_shield, R.string.setting_privacy_policy) {
-            openLink(PRIVACY_POLICY_URL)
+            openLink(com.ai.kiss.videomz.generator.ads.RemoteConfigUtils.getPrivacyPolicyUrl())
         }
-        bindRow(binding.rowTerms, R.drawable.ic_d_file, R.string.purchase_terms) { openLink(TERMS_URL) }
         bindRow(binding.rowRate, R.drawable.ic_d_star, R.string.setting_rate_us) { openRateUs() }
 
         // App version is read from the installed package, never hardcoded
@@ -77,6 +77,10 @@ class SettingFragment : Fragment() {
         binding.rowVersion.tvValue.text = appVersionName()
 
         binding.btnJoinPro.setOnClickListener { watchAd() }
+        // the reward card is always in English, whatever the app language
+        binding.tvProTitle.text = enRes.getString(R.string.setting_reward_title)
+        binding.tvProDesc.text = ""
+        binding.btnJoinPro.text = enRes.getString(R.string.setting_reward_watch)
         com.ai.kiss.videomz.generator.repo.RewardRepo.state.observe(viewLifecycleOwner) { renderReward(it) }
     }
 
@@ -109,6 +113,12 @@ class SettingFragment : Fragment() {
         ThemeRepo.setDark(requireContext(), !isDarkNow())
     }
 
+    /** English resources for the reward card (default strings.xml). */
+    private val enRes by lazy {
+        val config = Configuration(resources.configuration).apply { setLocale(java.util.Locale.ENGLISH) }
+        requireContext().createConfigurationContext(config).resources
+    }
+
     private var rewardLoading = false
     private val tick = object : Runnable {
         override fun run() {
@@ -121,9 +131,9 @@ class SettingFragment : Fragment() {
     private fun renderReward(s: com.ai.kiss.videomz.generator.repo.RewardRepo.State?) {
         val repo = com.ai.kiss.videomz.generator.repo.RewardRepo
         s ?: return
-        binding.tvProDesc.text = getString(R.string.setting_reward_desc, s.coins, s.watched, s.limit)
+        binding.tvProDesc.text = enRes.getString(R.string.setting_reward_desc, s.coins, s.watched, s.limit)
         val done = s.loaded && s.remaining <= 0 && s.resetsInSeconds() > 0
-        binding.btnJoinPro.text = if (done) getString(R.string.setting_reward_done, repo.formatWait(s.resetsInSeconds())) else getString(R.string.setting_reward_watch)
+        binding.btnJoinPro.text = if (done) enRes.getString(R.string.setting_reward_done, repo.formatWait(s.resetsInSeconds())) else enRes.getString(R.string.setting_reward_watch)
         binding.btnJoinPro.alpha = if (done || rewardLoading) 0.5f else 1f
     }
 
@@ -141,7 +151,7 @@ class SettingFragment : Fragment() {
 
     /** Opens the Watch & Earn Coins screen (ads list); the ad itself is watched from there. */
     private fun watchAd() {
-        startActivity(Intent(requireContext(), com.ai.kiss.videomz.generator.activity.WatchEarnActivity::class.java))
+        com.ai.kiss.videomz.generator.view.GetCoinsDialog.show(requireActivity())
     }
 
     private fun openPurchase() {
@@ -211,11 +221,4 @@ class SettingFragment : Fragment() {
         super.onDestroyView()
     }
 
-    private companion object {
-        /** TODO: set the real privacy policy link; while empty the row shows "Link not available yet". */
-        const val PRIVACY_POLICY_URL = ""
-
-        /** TODO: set the real Terms of Use link; while empty the row shows "Link not available yet". */
-        const val TERMS_URL = ""
-    }
 }

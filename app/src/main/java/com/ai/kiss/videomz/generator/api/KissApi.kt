@@ -21,6 +21,7 @@ class GenResult(val imageUrl: String, val tokens: Int)
  */
 object KissApi {
     const val BASE_URL = "https://aikiss.triviawealth.com"
+    private const val TAG = "KissUpload"
 
     private const val PREFS = "device"
     private const val KEY_ID = "device_id"
@@ -95,6 +96,41 @@ object KissApi {
         return rewardInfoOf(json, fallbackReward)
     }
 
+    /** One still-image template of GET /api/images. */
+    class ImageTemplate(
+        val id: String, val name: String, val category: String, val previewUrl: String?,
+        val cost: Int, val endpoint: String, val numInputs: Int, val fields: List<String>,
+        val isPaid: Boolean = false
+    )
+
+    /**
+     * GET /api/images?category=<category>: the still-image templates (all categories when [category] is null).
+     * [list] is the reply array to read: "paid" (campaign users), "unpaid" (Play Store users) or "data" (everything);
+     * "data" is the fallback when the reply has no such array.
+     */
+    fun imageTemplates(category: String?, list: String = "data"): List<ImageTemplate> {
+        val q = if (category.isNullOrBlank()) "limit=50" else "category=$category&limit=50"
+        val json = request("/api/images?$q", "GET", null, null, 20_000)
+        val arr = json.optJSONArray(list) ?: json.optJSONArray("data") ?: return emptyList()
+        val out = ArrayList<ImageTemplate>()
+        for (i in 0 until arr.length()) {
+            val o = arr.optJSONObject(i) ?: continue
+            val id = o.optString("id").ifEmpty { continue }
+            out += ImageTemplate(
+                id = id,
+                name = o.optString("name").ifEmpty { id },
+                category = o.optString("category").ifEmpty { "ai_photography" },
+                previewUrl = o.optString("preview_url").takeIf { it.isNotBlank() && it != "null" },
+                cost = o.optInt("cost_coins", 30),
+                endpoint = o.optString("endpoint").ifEmpty { "/api/templates/$id/generate" },
+                numInputs = o.optInt("num_inputs", 1).coerceAtLeast(1),
+                fields = o.optJSONArray("fields")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty(),
+                isPaid = o.optBoolean("is_paid", false)
+            )
+        }
+        return out
+    }
+
     /** GET /api/images: tool id -> coin cost. */
     fun catalogCosts(): Map<String, Int> {
         val json = request("/api/images?limit=50", "GET", null, null, 20_000)
@@ -148,11 +184,15 @@ object KissApi {
                     conn.doOutput = true
                     conn.setChunkedStreamingMode(0)
                     conn.setRequestProperty("Content-Type", "multipart/form-data; boundary=$boundary")
+                    android.util.Log.d(TAG, "UPLOAD POST $path fields=${multipart.fields.keys} files=${multipart.files.size}")
                     conn.outputStream.use { out ->
                         multipart.fields.forEach { (k, v) ->
                             out.write("--$boundary\r\nContent-Disposition: form-data; name=\"$k\"\r\n\r\n$v\r\n".toByteArray())
                         }
-                        multipart.files.forEach { (k, f) ->
+                        multipart.files.forEach { (key, f) ->
+                            // "image#2" = the same field sent a second time (two photos of one template)
+                            val k = key.substringBefore('#')
+                            android.util.Log.d(TAG, "UPLOAD part: appKey=$key -> sentFieldName=$k file=${f.name} size=${f.length()} bytes")
                             out.write(
                                 ("--$boundary\r\nContent-Disposition: form-data; name=\"$k\"; filename=\"${f.name}\"\r\n" +
                                     "Content-Type: image/jpeg\r\n\r\n").toByteArray()
@@ -171,6 +211,7 @@ object KissApi {
             }
             val stream = if (conn.responseCode in 200..299) conn.inputStream else conn.errorStream
             val text = stream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (multipart != null) android.util.Log.d(TAG, "UPLOAD response $path HTTP ${conn.responseCode}: ${text.take(800)}")
             return try {
                 JSONObject(text).also { it.put("_http", conn.responseCode) }
             } catch (e: Exception) {

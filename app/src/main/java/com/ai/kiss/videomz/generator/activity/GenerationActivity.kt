@@ -77,7 +77,8 @@ class GenerationActivity : AdScreenActivity() {
         setContentView(binding.root)
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.genRoot) { v, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            // ignoringVisibility: the share sheet hides the status bar for a moment, and the screen must not jump up with it
+            val bars = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
             insets
         }
@@ -269,15 +270,19 @@ class GenerationActivity : AdScreenActivity() {
 
     private fun showPhoto(item: WorkItem) {
         binding.resultImage.visibility = View.VISIBLE
+        binding.resultBlur.visibility = View.VISIBLE
         val after = Uri.fromFile(File(item.path))
         val before = inputUri
         fun render(showAfter: Boolean) {
             binding.btnAfter.isSelected = showAfter
             binding.btnBefore.isSelected = !showAfter
-            when {
-                showAfter -> binding.resultImage.setImageURI(after)
-                before != null -> binding.resultImage.setImageURI(before)
-                else -> binding.resultImage.setImageResource(R.drawable.tpl_casual)
+            val uri = if (showAfter) after else before
+            if (uri != null) {
+                binding.resultImage.setImageURI(uri)
+                binding.resultBlur.setImageBitmap(com.ai.kiss.videomz.generator.view.CreateForm.blurSource(binding.resultBlur, uri))
+            } else {
+                binding.resultImage.setImageResource(R.drawable.tpl_casual)
+                binding.resultBlur.setImageResource(R.drawable.tpl_casual)
             }
         }
         binding.btnBefore.setOnClickListener { render(false) }

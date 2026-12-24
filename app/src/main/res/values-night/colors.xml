@@ -18,4 +18,22 @@
     <color name="app_chip_start">#FFFFC9E2</color>
     <color name="app_chip_end">#FFF3D9FF</color>
     <color name="app_chip_on">#FF151515</color>
+    <!-- Reward Claimed dialog -->
+    <color name="reward_card_bg">#FF1E1218</color>
+    <color name="reward_card_stroke">#FF4A2433</color>
+    <color name="reward_disc_bg">#FF3A1828</color>
+    <color name="reward_disc_stroke">#FFB02A66</color>
+    <color name="reward_close_bg">#FF2E1A24</color>
+    <color name="reward_close_fg">#FFFFFFFF</color>
+    <color name="reward_recv_start">#FF3A1727</color>
+    <color name="reward_recv_end">#FF2A111C</color>
+    <color name="reward_recv_stroke">#FFFF4D8F</color>
+    <color name="reward_gold_text">#FFFF6FA8</color>
+    <color name="reward_box_bg">#FF281620</color>
+    <color name="reward_chip_bg">#FF140A10</color>
+    <color name="reward_chip_stroke">#FF5A2A40</color>
+    <color name="reward_fg">#FFFFFFFF</color>
+    <color name="reward_secondary">#FFC9A3B4</color>
+    <color name="reward_ok_bg">#FFFFFFFF</color>
+    <color name="reward_ok_text">#FFFFFFFF</color>
 </resources>

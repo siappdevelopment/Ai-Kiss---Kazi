@@ -1,14 +1,16 @@
 package com.ai.kiss.videomz.generator.viewmodel
 
+import android.app.Application
+import android.content.Context
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.ViewModel
 import com.ai.kiss.videomz.generator.model.Reel
 import com.ai.kiss.videomz.generator.repo.ReelsRepo
 import kotlin.concurrent.thread
 
 /** State of the Reels tab; it survives rotation and theme changes. */
-class ReelsViewModel : ViewModel() {
+class ReelsViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _reels = MutableLiveData<List<Reel>?>(null) // null = not loaded yet
     val reelsLive: LiveData<List<Reel>?> = _reels
@@ -37,7 +39,9 @@ class ReelsViewModel : ViewModel() {
     /** Playback progress of the current reel, 0..100. */
     var progress = 0f
 
-    private val liked = mutableSetOf<String>()
+    // only the likes are kept on the device (SharedPreferences); save stays per session
+    private val prefs = app.getSharedPreferences("reels", Context.MODE_PRIVATE)
+    private val liked = (prefs.getStringSet("liked", null) ?: emptySet()).toMutableSet()
     private val saved = mutableSetOf<String>()
 
     fun isLiked(reel: Reel) = reel.id in liked
@@ -45,6 +49,7 @@ class ReelsViewModel : ViewModel() {
 
     fun toggleLike(reel: Reel) {
         if (!liked.add(reel.id)) liked.remove(reel.id)
+        prefs.edit().putStringSet("liked", HashSet(liked)).apply()
     }
 
     fun toggleSave(reel: Reel) {

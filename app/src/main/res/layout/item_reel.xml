@@ -1,21 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One reel: the video (and its first-frame picture) fills a rounded card, like the native ad page -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/reelFrame"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/black">
+    android:background="@android:color/black"
+    android:paddingStart="14dp"
+    android:paddingTop="4dp"
+    android:paddingEnd="14dp"
+    android:paddingBottom="14dp">
 
-    <FrameLayout
-        android:id="@+id/playerHost"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
-
-    <!-- the picture stays on top until the video shows its first frame -->
-    <ImageView
-        android:id="@+id/ivReel"
+    <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="@android:color/black"
-        android:importantForAccessibility="no"
-        android:scaleType="centerCrop" />
+        app:cardBackgroundColor="#FF1B1B22"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="0dp">
+
+        <FrameLayout
+            android:id="@+id/playerHost"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <!-- the picture stays on top until the video shows its first frame -->
+        <ImageView
+            android:id="@+id/ivReel"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#FF1B1B22"
+            android:importantForAccessibility="no"
+            android:scaleType="centerCrop" />
+    </com.google.android.material.card.MaterialCardView>
 </FrameLayout>

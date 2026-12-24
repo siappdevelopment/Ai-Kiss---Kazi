@@ -13,10 +13,12 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.activity.CarouselCategoryActivity
 import com.ai.kiss.videomz.generator.activity.OpenTemplateActivity
 import com.ai.kiss.videomz.generator.activity.PurchaseActivity
 import com.ai.kiss.videomz.generator.activity.TempCategoryActivity
 import com.ai.kiss.videomz.generator.adapter.HomeAdapter
+import com.ai.kiss.videomz.generator.ads.AdsManager
 import com.ai.kiss.videomz.generator.databinding.FragmentHomeBinding
 import com.ai.kiss.videomz.generator.model.HomeUiState
 import com.ai.kiss.videomz.generator.viewmodel.HomeViewModel
@@ -50,30 +52,26 @@ class HomeFragment : Fragment() {
         val listBottom = (96 * resources.displayMetrics.density).toInt()
         ViewCompat.setOnApplyWindowInsetsListener(binding.homeRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            v.updatePadding(left = bars.left, top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top, right = bars.right)
             binding.rvHome.updatePadding(bottom = bars.bottom + listBottom)
             insets
         }
 
         val adapter = HomeAdapter(
             onCredits = { },
-            onEarn = {
-                // interstitial first ("interads" mode + inter_interval_by_day decide), then Watch & Earn opens
-                com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_home_earn") {
-                    if (isAdded) startActivity(Intent(requireContext(), com.ai.kiss.videomz.generator.activity.WatchEarnActivity::class.java))
-                }
-            },
+            onEarn = { com.ai.kiss.videomz.generator.view.GetCoinsDialog.show(requireActivity()) },
             onPremium = { openPurchase() },
             onTryNow = { openTool(it) },
             onQuickAction = { },
             onSeeAll = { category ->
                 com.ai.kiss.videomz.generator.ads.AdsManager.onAction(requireActivity(), "inter_home_seeall") {
-                    if (isAdded) startActivity(TempCategoryActivity.newIntent(requireContext(), category.id))
+                    if (isAdded) startActivity(CarouselCategoryActivity.newIntent(requireContext(), category.id))
                 }
             },
-            onTemplate = { _, template ->
-                com.ai.kiss.videomz.generator.view.PreviewCache.prefetch(requireContext(), template.videoUrl)
-                startActivity(OpenTemplateActivity.newIntent(requireContext(), template))
+            onTemplate = { category, template ->
+                AdsManager.onAction(requireActivity(), "inter_home_seeall") {
+                    if (isAdded) startActivity(CarouselCategoryActivity.newIntent(requireContext(), category.id, template.id))
+                }
             }
         )
         binding.rvHome.layoutManager = LinearLayoutManager(requireContext())
@@ -122,12 +120,6 @@ class HomeFragment : Fragment() {
     // Auto-slide only runs while Home is really visible: resumed AND not hidden by another tab
     override fun onResume() {
         super.onResume()
-        // fresh install: show the day's reward ads once, on the main screen
-        if (!isHidden && com.ai.kiss.videomz.generator.view.EarnSheet.shouldShow(requireContext())) {
-            view?.postDelayed({
-                if (isAdded && !isHidden && isResumed) com.ai.kiss.videomz.generator.view.EarnSheet.showOnce(requireActivity())
-            }, 900)
-        }
         homeAdapter?.setAutoSlide(!isHidden)
     }
 

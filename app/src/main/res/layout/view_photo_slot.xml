@@ -9,12 +9,26 @@
     android:background="@drawable/bg_photo_slot"
     android:clipToOutline="true">
 
+    <!-- Filled: a blurred copy of the photo fills the slot behind it (the sides left by the centred photo) -->
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/ivBlur"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:importantForAccessibility="no"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:shapeAppearanceOverlay="@style/SlotShape" />
+
     <com.google.android.material.imageview.ShapeableImageView
         android:id="@+id/ivPhoto"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:contentDescription="@null"
-        android:scaleType="centerCrop"
+        android:scaleType="fitCenter"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

@@ -90,39 +90,25 @@
             android:maxLines="1"
             android:textColor="@color/app_text_secondary"
             android:textSize="11sp"
-            app:layout_constraintBottom_toBottomOf="@id/btnDownload"
-            app:layout_constraintEnd_toStartOf="@id/btnDownload"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/btnDownload"
-            tools:text="Today" />
-
-        <ImageView
-            android:id="@+id/btnDownload"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/my_works_download"
-            android:padding="8dp"
-            android:src="@drawable/ic_d_download"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@id/btnDelete"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/ivThumb"
-            app:tint="@color/app_fg" />
+            tools:text="Today" />
 
         <ImageView
             android:id="@+id/btnDelete"
             android:layout_width="32dp"
             android:layout_height="32dp"
+            android:layout_marginVertical="8dp"
             android:layout_marginEnd="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/my_works_delete"
             android:padding="8dp"
             android:src="@drawable/ic_d_trash"
-            app:layout_constraintBottom_toBottomOf="@id/btnDownload"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="@id/btnDownload"
+            app:layout_constraintTop_toBottomOf="@id/ivThumb"
             app:tint="@color/app_danger" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 

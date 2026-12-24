@@ -23,5 +23,15 @@ class KissApp : AdsMultiDexApplication() {
         com.ai.kiss.videomz.generator.repo.ToolCatalog.init(this)
         com.ai.kiss.videomz.generator.repo.ToolCatalog.refreshAsync(this)
         BillingRepo.init(this)
+        if (BuildConfig.DEBUG) logDeviceIds()
+    }
+
+    /** Debug only: prints the device ids in logcat (filter: DeviceId). AdMob test device id = MD5 of the Android ID. */
+    @android.annotation.SuppressLint("HardwareIds")
+    private fun logDeviceIds() {
+        val androidId = android.provider.Settings.Secure.getString(contentResolver, android.provider.Settings.Secure.ANDROID_ID) ?: return
+        val admobId = java.security.MessageDigest.getInstance("MD5").digest(androidId.toByteArray())
+            .joinToString("") { "%02X".format(it) }
+        android.util.Log.d("DeviceId", "androidId=$androidId admobTestDeviceId=$admobId")
     }
 }

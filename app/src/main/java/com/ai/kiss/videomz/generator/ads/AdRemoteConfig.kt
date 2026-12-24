@@ -165,14 +165,13 @@ data class AdRemoteConfig(
             }
             val commonNative = common("common_native")
             val commonInter = common("common_inter")
-            // the ids every screen shares, all at the top: common_banner, common_native, banner_reload_seconds
+            // the ids every screen shares, all at the top: common_banner, common_native
             // (an old All_Screen.Default_Ad_Ids object is still read for what the top does not say)
             val legacy = screens.optJSONObject("Default_Ad_Ids")?.let(::readUnit) ?: empty
             val default = AdUnitConfig(
                 id = "", isEnable = true,
                 bannerId = root.optString("common_banner", "").ifEmpty { legacy.bannerId },
                 nativeId = commonNative.id.ifEmpty { legacy.nativeId },
-                reloadIntervalSeconds = if (root.has("banner_reload_seconds")) root.optInt("banner_reload_seconds") else legacy.reloadIntervalSeconds,
             )
 
             // "app_open": just the ad id, no object ("" = off); an old object with id / isEnable is still read
@@ -195,9 +194,21 @@ data class AdRemoteConfig(
             fun AdUnitConfig.withUa(unit: String) = if (unit.startsWith("fullscreen")) copy(enableUaCheck = fullscreenUaCheck) else this
             fun inter(o: JSONObject) = readUnit(o).let { it.copy(id = it.id.ifEmpty { commonInter.id }) }
             fun banner(o: JSONObject) = readUnit(o).let {
-                it.copy(id = it.id.ifEmpty { it.bannerId }.ifEmpty { default.bannerId }, reloadIntervalSeconds = it.reloadIntervalSeconds ?: default.reloadIntervalSeconds)
+                it.copy(id = it.id.ifEmpty { it.bannerId }.ifEmpty { default.bannerId })
             }
 
+            // a tab's bottom ad: "type" (banner_adp / banner_coll / native_50 .. native_300 / native_coll / none), "isEnable" (default true), "banner_id" / "native_id" (empty = common)
+            // refresh: "reloadEnable" + "reloadIntervalSeconds"; without them the ad never refreshes
+            fun tabAd(o: JSONObject, defaultType: String): AdUnitConfig {
+                val type = o.optString("type", "").lowercase(Locale.US).ifEmpty { defaultType }
+                val b = banner(o)
+                return b.copy(
+                    isEnable = o.optBoolean("isEnable", true),
+                    type = type,
+                    nativeId = o.optString("native_id", "").ifEmpty { o.optString("Native_Id", "") },
+                    reloadIntervalSeconds = if (type.startsWith("native") && !o.has("reloadIntervalSeconds")) 0 else b.reloadIntervalSeconds,
+                )
+            }
             screens.keys().forEach { name ->
                 val o = screens.optJSONObject(name) ?: return@forEach
                 when (name) {
@@ -216,7 +227,7 @@ data class AdRemoteConfig(
                         }
                         when (val v = o.opt("Banner")) {
                             is Boolean -> map["banner_splash"] = AdUnitConfig(
-                                id = o.optString("Banner_Id", "").ifEmpty { default.bannerId }, isEnable = v, reloadIntervalSeconds = default.reloadIntervalSeconds,
+                                id = o.optString("Banner_Id", "").ifEmpty { default.bannerId }, isEnable = v,
                                 type = o.optString("type", "").lowercase(Locale.US), // any banner type; empty = adaptive
                             )
                             is JSONObject -> map["banner_splash"] = banner(v)
@@ -281,6 +292,8 @@ data class AdRemoteConfig(
                             }
                         }
                         LANGUAGE.forEach { (k, unit) -> nativeOf(if (o.has("isEnable")) o.optBoolean("isEnable") else o.opt(k))?.let { map.putIfAbsent("native_language_$unit", it) } }
+                        // "Language_Button_Interstitial": true / false (+ "_Id", empty = common_inter): the interstitial when the first-run Continue button is tapped
+                        map["inter_language_button"] = AdUnitConfig(id = o.optString("Language_Button_Interstitial_Id", "").ifEmpty { commonInter.id }, isEnable = o.optBoolean("Language_Button_Interstitial", false))
                     }
                     "Onboarding_Screen" -> {
                         fullscreenUaCheck = o.optBoolean("Fullscreen_UA_Check", true)
@@ -308,6 +321,10 @@ data class AdRemoteConfig(
                             )
                         }
                     }
+                    // the bottom ad of one tab of the main bar, each with its own "type" / switch / id; a missing block = no ad on that tab
+                    "Reels_Tab" -> map["banner_reels"] = tabAd(o, "banner_adp")
+                    "AI_Tools_Tab" -> map["native_ai_tools"] = tabAd(o, "native_coll")
+                    "Settings_Tab" -> map["native_settings"] = tabAd(o, "native_coll")
                     "Verify_Screen" -> {
                         map[name] = readUnit(o) // its bottom ad (type + isEnable)
                         // "Back_Interstitial" (the back arrow / back key) and "Save_Interstitial" (Save Account): true / false plus _Id (empty = common_inter)

@@ -25,7 +25,24 @@ class ConsentHandler(
         onConsentFlowCompleted(true)
     }
 
+    private var requested = false
+    private var answered = false
+
+    /** Consent asked and the library has not answered yet (the GDPR form may be on screen); the timeout does not count as an answer. */
+    val isAsking: Boolean
+        get() = requested && !answered
+
+    /** Called once the library answers (the GDPR form, if shown, is closed). */
+    var onAnswered: (() -> Unit)? = null
+
+    private fun markAnswered() {
+        answered = true
+        onAnswered?.invoke()
+    }
+
     fun requestConsent() {
+        requested = true
+        answered = false
         consentCallbackHandled = false
         timeoutHandler.postDelayed(timeoutRunnable, AdsConstants.DEFAULT_TIME_OUT_GDPR)
         ITGAdConsent.loadAndShowConsent(true, this)
@@ -42,6 +59,7 @@ class ConsentHandler(
     override fun isUnderAgeAd(): Boolean = false
 
     override fun onConsentError(formError: FormError) {
+        markAnswered()
         if (consentCallbackHandled) return
         consentCallbackHandled = true
         clear()
@@ -54,6 +72,7 @@ class ConsentHandler(
     }
 
     override fun onConsentSuccess(consentAccepted: Boolean) {
+        markAnswered()
         if (consentCallbackHandled) return
         consentCallbackHandled = true
         clear()
@@ -63,6 +82,7 @@ class ConsentHandler(
     }
 
     override fun onNotUsingAdConsent() {
+        markAnswered()
         if (consentCallbackHandled) return
         consentCallbackHandled = true
         clear()

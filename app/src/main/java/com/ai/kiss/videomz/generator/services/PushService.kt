@@ -12,6 +12,7 @@ import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.activity.SplashActivity
 import com.ai.kiss.videomz.generator.analytics.Track
 import com.ai.kiss.videomz.generator.notify.ExitNotification
+import com.ai.kiss.videomz.generator.view.NotifReward
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -32,7 +33,13 @@ class PushService : FirebaseMessagingService() {
         if (!ExitNotification.canNotify(this)) return
         ensureChannel(this)
         val open = PendingIntent.getActivity(
-            this, ID, Intent(this, SplashActivity::class.java).putExtra(EXTRA_FROM_PUSH, true),
+            this, ID,
+            Intent(this, SplashActivity::class.java).putExtra(EXTRA_FROM_PUSH, true).apply {
+                // a reward push has "coin" (and maybe "campaign_id"); without campaign_id the message id is used
+                message.data[NotifReward.EXTRA_COIN]?.let { putExtra(NotifReward.EXTRA_COIN, it) }
+                (message.data[NotifReward.EXTRA_CAMPAIGN] ?: message.messageId.takeIf { NotifReward.EXTRA_COIN in message.data })
+                    ?.let { putExtra(NotifReward.EXTRA_CAMPAIGN, it) }
+            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val n = NotificationCompat.Builder(this, CHANNEL)

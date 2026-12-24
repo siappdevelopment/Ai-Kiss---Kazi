@@ -1,0 +1,73 @@
+PRIVACY POLICY
+
+Kiss AI & Hug AI Generator
+Last updated: [DATE]
+
+Developer: [DEVELOPER / COMPANY NAME]
+Contact: [CONTACT EMAIL]
+
+
+1. THE SHORT VERSION
+
+- You do not need an account. We do not ask for your name, email or phone number.
+- The photos you pick are sent to our server only to make your picture.
+- We use a device ID (a hashed version of your phone's Android ID) to keep your coins.
+- We use Google Firebase for anonymous stats, crash reports and notifications.
+- We show ads. Ad networks may use an advertising ID.
+
+
+2. PHOTOS YOU SEND
+
+- When you create something, the photos you choose are uploaded to our server (https://aikiss.triviawealth.com). The result is sent back to your phone.
+- We only get the photos you pick. The app does not look through your photo library.
+- Uploaded photos are kept on our server for: [RETENTION PERIOD].
+- Your creations are saved on your phone. You can delete them in the app.
+
+
+3. DEVICE ID AND COINS
+
+- The app makes a hashed device ID from your phone's Android ID. We store only this hash, not the Android ID itself.
+- We use the device ID to keep your coin balance and rewards.
+
+
+4. ANALYTICS AND CRASH REPORTS
+
+- We use Firebase Analytics to count things like app opens, screens viewed, buttons tapped, and whether a creation worked.
+- Crash reports show your phone model, Android version and app version when the app crashes.
+- We never collect your photos, file names or anything you type in these reports.
+
+
+5. ADS
+
+- The app shows ads from Google AdMob and other ad networks (Meta, Liftoff/Vungle, Pangle, InMobi, Unity).
+- Ad networks may use your advertising ID, your approximate location and how you use ads, to show and measure ads.
+- In the EEA, UK and Switzerland, we ask for your consent first.
+- You can reset your advertising ID in Android settings (Google > Ads).
+
+
+6. PERMISSIONS
+
+- Notifications: optional. We use it to send you messages. You can say no.
+- Internet, network status, vibration and billing: needed for the app to work.
+- The app does not ask for your location, contacts, microphone, SMS, or access to your files.
+
+
+7. DELETING YOUR DATA
+
+- Uninstalling the app deletes the creations stored on your phone.
+- To delete your coin data and photos on our server, email [CONTACT EMAIL] with the subject "Delete my data". Include your app version. We will reply within [DELETION PERIOD].
+
+
+8. CHILDREN
+
+The app is not for children under 13. We do not knowingly collect information from children. If you think a child sent us photos, email us and we will delete them.
+
+
+9. CHANGES
+
+We may update this policy. The date at the top shows the latest version.
+
+
+10. QUESTIONS
+
+Email [CONTACT EMAIL].

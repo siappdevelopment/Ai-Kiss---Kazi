@@ -41,4 +41,22 @@
 
     <!-- Fixed base colors (not themed): only used as ripple masks -->
     <color name="white">#FFFFFFFF</color>
+    <!-- Reward Claimed dialog -->
+    <color name="reward_card_bg">#FFFFF6F9</color>
+    <color name="reward_card_stroke">#FFFFCFE0</color>
+    <color name="reward_disc_bg">#FFFFE0EC</color>
+    <color name="reward_disc_stroke">#FFFF7AAE</color>
+    <color name="reward_close_bg">#FFFFE4EE</color>
+    <color name="reward_close_fg">#FF151515</color>
+    <color name="reward_recv_start">#FFFFE6F0</color>
+    <color name="reward_recv_end">#FFFFCFE2</color>
+    <color name="reward_recv_stroke">#FFFF5C9A</color>
+    <color name="reward_gold_text">#FFE0246E</color>
+    <color name="reward_box_bg">#FFFFEAF2</color>
+    <color name="reward_chip_bg">#FFFFFFFF</color>
+    <color name="reward_chip_stroke">#FFFFC2D8</color>
+    <color name="reward_fg">#FF151515</color>
+    <color name="reward_secondary">#FF8A6475</color>
+    <color name="reward_ok_bg">#FF151515</color>
+    <color name="reward_ok_text">#FFFFFFFF</color>
 </resources>

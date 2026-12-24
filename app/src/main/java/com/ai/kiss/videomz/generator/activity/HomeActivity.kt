@@ -19,7 +19,6 @@ import com.ai.kiss.videomz.generator.databinding.ActivityHomeBinding
 import com.ai.kiss.videomz.generator.fragment.HomeFragment
 import com.ai.kiss.videomz.generator.fragment.AiToolsFragment
 import com.ai.kiss.videomz.generator.fragment.ReelsFragment
-import com.ai.kiss.videomz.generator.fragment.SettingFragment
 import com.ai.kiss.videomz.generator.repo.OnboardingRepo
 import com.ai.kiss.videomz.generator.view.ConfirmSheet
 
@@ -39,10 +38,94 @@ class HomeActivity : AdScreenActivity() {
     /** The system bar room goes under the banner while it shows (the banner is the last thing on screen), else under the bottom bar. */
     private fun syncBottomInset() {
         val adShown = binding.frBanner.visibility == android.view.View.VISIBLE
-        val navBottom = (if (adShown) 0 else barsBottom) + (6 * resources.displayMetrics.density).toInt()
+        // only Home keeps the banner under the bottom bar; the other tabs show it above the bar
+        val adBelow = adShown && currentTab == TAB_HOME
+        val navBottom = (if (adBelow) 0 else barsBottom) + (6 * resources.displayMetrics.density).toInt()
         if (binding.navBar.paddingBottom != navBottom) binding.navBar.updatePadding(bottom = navBottom)
-        val adBottom = if (adShown) barsBottom else 0
+        val adBottom = if (adBelow) barsBottom else 0
         if (binding.frBanner.paddingBottom != adBottom) binding.frBanner.updatePadding(bottom = adBottom)
+    }
+
+    /** Home: banner at the very bottom, bar above it. Other tabs: bar at the very bottom, banner above it. */
+    private fun placeBanner() {
+        val below = currentTab == TAB_HOME
+        val set = androidx.constraintlayout.widget.ConstraintSet()
+        set.clone(binding.hostRoot)
+        val bottom = androidx.constraintlayout.widget.ConstraintSet.BOTTOM
+        val top = androidx.constraintlayout.widget.ConstraintSet.TOP
+        val parent = androidx.constraintlayout.widget.ConstraintSet.PARENT_ID
+        set.clear(R.id.fr_banner, bottom)
+        set.clear(R.id.navBar, bottom)
+        if (below) {
+            set.connect(R.id.fr_banner, bottom, parent, bottom)
+            set.connect(R.id.navBar, bottom, R.id.fr_banner, top)
+        } else {
+            set.connect(R.id.navBar, bottom, parent, bottom)
+            set.connect(R.id.fr_banner, bottom, R.id.navBar, top)
+        }
+        set.applyTo(binding.hostRoot)
+        syncBottomInset()
+        placeCollapsibleNative()
+    }
+
+    private var collLoaded = false
+    private var collCfg: com.ai.kiss.videomz.generator.ads.AdUnitConfig? = null
+
+    /** The bottom ad of the open tab (type / on-off from its own config key), null = none. */
+    private fun tabAd() = bottomConfig(
+        when (currentTab) {
+            TAB_REELS -> "banner_reels"
+            TAB_TOOLS -> "native_ai_tools"
+            else -> "banner_home"
+        }
+    )
+
+    /** "native_coll" tabs show the collapsible native (own frame, nothing when it cannot load); the other types use the banner frame. */
+    private fun useCollapsible() = tabAd()?.type == "native_coll"
+
+    private fun placeCollapsibleNative() {
+        val coll = binding.frCollNative
+        val ad = tabAd()?.takeIf { it.type == "native_coll" }
+        if (ad == null) {
+            collRefresh.stop()
+            coll.visibility = android.view.View.GONE
+            if (binding.frBanner.childCount > 0) binding.frBanner.visibility = android.view.View.VISIBLE
+            return
+        }
+        binding.frBanner.visibility = android.view.View.GONE
+        if (collLoaded && collCfg == ad) {
+            coll.visibility = android.view.View.VISIBLE
+            collRefresh.start(ad) { loadColl(ad) }
+            return
+        }
+        coll.removeAllViews() // another tab's config: its ad goes, this one loads
+        collLoaded = true
+        collCfg = ad
+        loadColl(ad)
+        collRefresh.start(ad) { loadColl(ad) }
+    }
+
+    private val collRefresh by lazy { com.ai.kiss.videomz.generator.ads.NativeRefresher(this, binding.frCollNative) }
+    private val nativeRefresh by lazy { com.ai.kiss.videomz.generator.ads.NativeRefresher(this, binding.frBanner) }
+
+    private fun loadColl(ad: com.ai.kiss.videomz.generator.ads.AdUnitConfig) {
+        val coll = binding.frCollNative
+        AdsManager.loadNativeCollapsible(this, coll, ad) {
+            // no ad now (e.g. no network): nothing shows, and the next visit of the tab asks again
+            collLoaded = false
+            coll.visibility = android.view.View.GONE
+        }
+    }
+
+    /** The tab's list ends above whichever bottom ad shows. */
+    private fun syncContainerMargin() {
+        val ad = if (binding.frCollNative.visibility == android.view.View.VISIBLE) binding.frCollNative else binding.frBanner
+        val want = if (ad.visibility == android.view.View.VISIBLE) ad.height else 0
+        val lp = binding.fragmentContainer.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
+        if (lp.bottomMargin != want) {
+            lp.bottomMargin = want
+            binding.fragmentContainer.layoutParams = lp
+        }
     }
 
     // Back on another tab returns to Home; Back on Home leaves the app, with the "come back" notification
@@ -84,9 +167,9 @@ class HomeActivity : AdScreenActivity() {
         val view = layoutInflater.inflate(R.layout.dialog_exit, null)
         val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(this)
         dialog.setContentView(view)
-        // the layout draws the rounded sheet itself
+        // the sheet container gets the pink rounded base (the default sheet background is replaced)
         dialog.findViewById<android.widget.FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)
-            ?.setBackgroundColor(android.graphics.Color.TRANSPARENT)
+            ?.setBackgroundResource(R.drawable.bg_exit_pink_sheet)
         dialog.window?.setDimAmount(0.65f)
         dialog.behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
         dialog.behavior.skipCollapsed = true
@@ -142,11 +225,12 @@ class HomeActivity : AdScreenActivity() {
         }
 
         setupAds()
+        placeBanner() // restored tab may not be Home
         com.ai.kiss.videomz.generator.analytics.UserEvents.onMainScreen() // mainscreen_normal_user / mainscreen_paid_user (first time) or mainscreen_repeat_user
         binding.navHome.setOnClickListener { selectTab(TAB_HOME) }
         binding.navReels.setOnClickListener { selectTab(TAB_REELS) }
         binding.navTools.setOnClickListener { selectTab(TAB_TOOLS) }
-        binding.navSettings.setOnClickListener { selectTab(TAB_SETTINGS) }
+        binding.navSettings.setOnClickListener { startActivity(Intent(this, SettingsActivity::class.java)) }
         onBackPressedDispatcher.addCallback(this, backToHome)
         updateNav()
         if (savedInstanceState == null) showAgeGateIfNeeded()
@@ -179,25 +263,47 @@ class HomeActivity : AdScreenActivity() {
     private fun setupAds() {
         AdsManager.startInterCounting(this)
         AppOpenLimiter.active = true
-        val cfg = AdRemoteConfig.getInstance()
-        val home = cfg.banner_home
-        val base = cfg.unit("bottom_default")
-        val config = home.copy(
-            id = home.id.ifEmpty { base.bannerId },
-            reloadIntervalSeconds = home.reloadIntervalSeconds ?: base.reloadIntervalSeconds
-        )
-        // the list ends above the ad (and the bar) while the banner shows
-        val container = binding.fragmentContainer
+        // the list ends above the ad (and the bar) while a bottom ad shows
         binding.frBanner.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            // a banner reload may show the frame again while the collapsible native owns the place
+            if (useCollapsible() && v.visibility == android.view.View.VISIBLE) v.visibility = android.view.View.GONE
             syncBottomInset()
-            val want = if (v.visibility == android.view.View.VISIBLE) v.height else 0
-            val lp = container.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
-            if (lp.bottomMargin != want) {
-                lp.bottomMargin = want
-                container.layoutParams = lp
-            }
+            syncContainerMargin()
         }
-        if (config.isEnable && config.id.isNotBlank()) BannerController.attach(this, config, R.id.fr_banner)
+        binding.frCollNative.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> syncContainerMargin() }
+        // a frame that turns GONE is not laid out, so the listeners above miss it and the list kept the old
+        // ad height as an empty gap: every layout pass checks again (no change = nothing done)
+        binding.hostRoot.viewTreeObserver.addOnGlobalLayoutListener {
+            syncBottomInset()
+            syncContainerMargin()
+        }
+        applyBanner()
+    }
+
+    private var bannerCtl: BannerController? = null
+    private var bannerCfg: com.ai.kiss.videomz.generator.ads.AdUnitConfig? = null
+
+    /** The bottom ad of this tab in the banner frame (banner or a plain native by its "type"); swapped when the tab's config differs from the one showing. */
+    private fun applyBanner() {
+        if (useCollapsible()) { nativeRefresh.stop(); return }
+        val config = tabAd()
+        if (config == bannerCfg) {
+            if (config?.type?.startsWith("native") == true) nativeRefresh.start(config) { AdsManager.loadNativeBottom(this, binding.frBanner, config, config.type) }
+            return
+        }
+        nativeRefresh.stop()
+        bannerCfg = config
+        bannerCtl?.stop()
+        bannerCtl = null
+        binding.frBanner.removeAllViews()
+        when {
+            config == null -> binding.frBanner.visibility = android.view.View.GONE
+            config.type.startsWith("native") -> {
+                AdsManager.loadNativeBottom(this, binding.frBanner, config, config.type)
+                nativeRefresh.start(config) { AdsManager.loadNativeBottom(this, binding.frBanner, config, config.type) }
+            }
+            else -> bannerCtl = BannerController.attach(this, config, R.id.fr_banner)
+        }
     }
 
     /** Opened again with EXTRA_SHOW_HOME (e.g. "Create Now" on My Works): jump to the Home tab. */
@@ -205,6 +311,12 @@ class HomeActivity : AdScreenActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         if (intent.getBooleanExtra(EXTRA_SHOW_HOME, false)) selectTab(TAB_HOME)
+        com.ai.kiss.videomz.generator.view.NotifReward.capture(this, intent)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (OnboardingRepo.isAgeConfirmed(this)) com.ai.kiss.videomz.generator.view.NotifReward.showPending(this)
     }
 
     private fun selectTab(tab: String) {
@@ -217,13 +329,14 @@ class HomeActivity : AdScreenActivity() {
         else transaction.show(target)
         transaction.commit()
         currentTab = tab
+        applyBanner()
+        placeBanner()
         updateNav()
     }
 
     private fun createFragment(tab: String): Fragment = when (tab) {
         TAB_REELS -> ReelsFragment()
         TAB_TOOLS -> AiToolsFragment()
-        TAB_SETTINGS -> SettingFragment()
         else -> HomeFragment()
     }
 

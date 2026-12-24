@@ -61,6 +61,8 @@
     <string name="ai_tool_gloss_sub">Blink rooi lippe met een tik</string>
     <string name="ai_tool_butt">KI Boude-verbetering</string>
     <string name="ai_tool_butt_sub">Verbeter en vorm krommes</string>
+    <string name="ai_tool_breast">KI Borsvorm-verbetering</string>
+    <string name="ai_tool_breast_sub">Natuurlike volumeverbetering</string>
     <string name="ai_tool_body">KI Liggaamsvorm</string>
     <string name="ai_tool_body_sub">Fynstel jou vorm</string>
     <string name="ai_tool_try_on">Pas Klere Aan Pro</string>
@@ -311,8 +313,8 @@
     <string name="generate_confirm_body">Dit sal %1$d krediete gebruik. Jy sal %2$d oor hê.</string>
     <string name="generate_confirm_button">Skep (%1$d krediete)</string>
     <string name="notif_channel_name">Herinnerings</string>
-    <string name="notif_exit_title">Gaan al weg? 💋</string>
-    <string name="notif_exit_text">Jou volgende soenvideo is net een tik weg. Kom terug en skep dit!</string>
+    <string name="notif_exit_title">Gaan al weg?</string>
+    <string name="notif_exit_text">Jou volgende KI-video is net een tik weg. Kom terug en skep dit!</string>
     <string name="push_channel">Aankondigings</string>
     <string name="tool_top_head">Bokant (opsionele foto van \'n bokant)</string>
     <string name="tool_bottom_head">Onderkant (opsioneel)</string>
@@ -338,4 +340,28 @@
     <string name="trend_photos_rejected">Die bediener kon nie hierdie foto\'s gebruik nie. Gebruik \'n duidelike foto met een volwasse gesig wat vorentoe kyk in elke gleuf en probeer weer.</string>
     <string name="my_works_processing">Skep tans jou video…</string>
     <string name="my_works_processing_percent">Skep tans jou video… %1$d%%</string>
+    <!-- Get Coins popup + Watch & Earn -->
+    <string name="setting_reward_title">Kyk &amp; verdien munte</string>
+    <string name="setting_reward_desc">+%1$d munte per advertensie · %2$d/%3$d vandag</string>
+    <string name="setting_reward_watch">Kyk</string>
+    <string name="setting_reward_done">Volgende advertensie oor %1$s</string>
+    <string name="setting_reward_limit">Jy het vandag al %1$d advertensies gekyk. Volgende advertensie oor %2$s.</string>
+    <string name="setting_reward_earned">Jy het %1$d munte verdien!</string>
+    <string name="reward_next_in">Volgende advertensie oor %1$s</string>
+    <string name="reward_claim_failed_title">Munte nog nie bygevoeg nie</string>
+    <string name="reward_claim_failed_body">Jy het die advertensie gekyk, maar ons kon nie jou munte byvoeg nie. Kontroleer jou internet en tik Probeer weer.</string>
+    <string name="setting_reward_failed">Advertensie is nie nou beskikbaar nie. Probeer later weer.</string>
+    <string name="home_earn_back">Terug</string>
+    <string name="get_coins_title">Kry munte</string>
+    <string name="get_coins_available">%1$d munte beskikbaar</string>
+    <string name="get_coins_sub">Kyk \'n kort advertensie of koop munte om aan te hou skep.</string>
+    <string name="get_coins_earn_line">Verdien %1$d munte vir elke advertensie wat jy kyk</string>
+    <string name="get_coins_today">Vandag se verdienste</string>
+    <string name="get_coins_today_value">%1$d / %2$d munte</string>
+    <string name="get_coins_ads_watched">Advertensies gekyk: %1$d / %2$d</string>
+    <string name="get_coins_watch">KYK ADVERTENSIE vir +%1$d MUNTE</string>
+    <string name="get_coins_resets">Daaglikse limiet word om middernag herstel</string>
+    <string name="get_coins_or">OF</string>
+    <string name="get_coins_purchase">Koop munte</string>
+    <string name="get_coins_purchase_sub">Muntpakke · Kiss AI Pro-planne</string>
 </resources>

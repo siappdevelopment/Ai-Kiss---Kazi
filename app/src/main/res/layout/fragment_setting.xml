@@ -27,17 +27,31 @@
             android:layout_height="wrap_content"
             android:paddingHorizontal="12dp">
 
+            <ImageView
+                android:id="@+id/btnBack"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_circle_card"
+                android:contentDescription="@string/language_back"
+                android:padding="12dp"
+                android:src="@drawable/ic_d_back"
+                app:layout_constraintBottom_toBottomOf="@id/tvTitle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/tvTitle"
+                app:tint="@color/app_fg" />
+
             <TextView
                 android:id="@+id/tvTitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:paddingTop="8dp"
                 android:paddingBottom="12dp"
                 android:text="@string/setting_title"
                 android:textColor="@color/app_fg"
                 android:textFontWeight="800"
                 android:textSize="24sp"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintStart_toEndOf="@id/btnBack"
                 app:layout_constraintTop_toTopOf="parent" />
 
             <!-- Watch an ad, collect coins card -->
@@ -93,11 +107,11 @@
                     android:id="@+id/btnJoinPro"
                     android:layout_width="wrap_content"
                     android:layout_height="38dp"
-                    android:background="@drawable/bg_purchase_pill"
+                    android:background="@drawable/bg_pink_pill"
                     android:gravity="center"
                     android:paddingHorizontal="16dp"
                     android:text="@string/setting_reward_watch"
-                    android:textColor="@color/app_color_on"
+                    android:textColor="@color/white"
                     android:textSize="13sp"
                     android:textStyle="bold"
                     app:layout_constraintBottom_toBottomOf="parent"
@@ -224,31 +238,13 @@
                     app:layout_constraintTop_toBottomOf="@id/rowPrivacy" />
 
                 <include
-                    android:id="@+id/rowTerms"
-                    layout="@layout/item_setting_row"
-                    android:layout_width="0dp"
-                    android:layout_height="52dp"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/divider3" />
-
-                <View
-                    android:id="@+id/divider4"
-                    android:layout_width="0dp"
-                    android:layout_height="1dp"
-                    android:background="@color/app_border"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/rowTerms" />
-
-                <include
                     android:id="@+id/rowRate"
                     layout="@layout/item_setting_row"
                     android:layout_width="0dp"
                     android:layout_height="52dp"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@id/divider4" />
+                    app:layout_constraintTop_toBottomOf="@id/divider3" />
 
                 <View
                     android:id="@+id/divider5"

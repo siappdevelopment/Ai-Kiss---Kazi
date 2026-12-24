@@ -1,6 +1,7 @@
 package com.ai.kiss.videomz.generator.repo
 
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.api.KissApi
 import com.ai.kiss.videomz.generator.api.MyTrendApi
 import com.ai.kiss.videomz.generator.api.RemoteTemplate
 import com.ai.kiss.videomz.generator.model.HeroBanner
@@ -56,10 +57,41 @@ object HomeRepo {
      * GET /api/mytrend/templates. No answer or an empty list = an exception (Home shows its error + Retry).
      */
     fun loadCategories(): List<TemplateCategory> {
+        val images = KissApi.imageTemplates(
+            null,
+            // an install from an ad campaign sees the "paid" templates, a Play Store install the "unpaid" ones
+            if (com.ai.kiss.videomz.generator.ads.AdsPrefs.isPaidUser) "paid" else "unpaid"
+        )
+        if (images.isEmpty()) throw IllegalStateException("No image templates from the server")
+        return imageCategories(images).also { cached = it }
+    }
+
+    /** Reels: the video templates of GET /api/mytrend/templates (Home no longer shows them). Blocking. */
+    @Volatile
+    private var trendCached: List<TemplateCategory>? = null
+
+    fun loadTrendCategories(): List<TemplateCategory> {
+        trendCached?.let { return it }
         val remote = MyTrendApi.templates()
         if (remote.isEmpty()) throw IllegalStateException("No templates from the server")
-        return remoteCategories(remote).also { cached = it }
+        return remoteCategories(remote).also { trendCached = it }
     }
+
+    /** The still-image templates of GET /api/images, one Home row per API category. */
+    private fun imageCategories(list: List<KissApi.ImageTemplate>): List<TemplateCategory> =
+        list.groupBy { it.category }.entries.mapIndexed { i, (cat, items) ->
+            TemplateCategory(
+                id = "images_$i",
+                title = cat.split('_', '-').filter { it.isNotEmpty() }.joinToString(" ") { w -> w.replaceFirstChar { c -> c.uppercase() } },
+                templates = items.map {
+                    Template(
+                        id = it.id, name = it.name, thumbnailUrl = it.previewUrl,
+                        isVideo = false, isPro = it.isPaid, twoPhotos = it.numInputs >= 2,
+                        endpoint = it.endpoint, cost = it.cost, apiFields = it.fields
+                    )
+                }
+            )
+        }
 
     /** Groups the API templates by their category (one row when the API sends none). */
     private fun remoteCategories(list: List<RemoteTemplate>): List<TemplateCategory> =

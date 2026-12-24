@@ -19,3 +19,7 @@ keystore.properties
 *.jks
 *.keystore
 !debug.keystore
+
+
+# R8 mapping files (over GitHub 100 MB limit)
+mapping.txt

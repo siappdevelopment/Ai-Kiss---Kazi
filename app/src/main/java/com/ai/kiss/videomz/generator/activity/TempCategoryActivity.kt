@@ -57,7 +57,7 @@ class TempCategoryActivity : AdScreenActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.categoryRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(left = bars.left, right = bars.right)
-            binding.topBar.updatePadding(top = bars.top + (8 * density).toInt())
+            binding.topBar.updatePadding(top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (8 * density).toInt())
             binding.rvTemplates.updatePadding(bottom = bars.bottom + (11 * density).toInt())
             insets
         }

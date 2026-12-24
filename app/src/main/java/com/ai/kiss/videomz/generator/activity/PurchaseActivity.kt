@@ -3,7 +3,9 @@ package com.ai.kiss.videomz.generator.activity
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.animation.ValueAnimator
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -19,6 +21,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import com.ai.kiss.videomz.generator.R
+import com.ai.kiss.videomz.generator.ads.RemoteConfigUtils
 import com.ai.kiss.videomz.generator.databinding.ActivityPurchaseBinding
 import com.ai.kiss.videomz.generator.databinding.ItemBenefitBinding
 import com.ai.kiss.videomz.generator.databinding.ItemPurchasePlanBinding
@@ -53,11 +56,11 @@ class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             // Design: content starts 150dp from the top, 24dp at the bottom
             binding.content.updatePadding(
-                top = bars.top + (150 * density).toInt(),
+                top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (150 * density).toInt(),
                 bottom = bars.bottom + (24 * density).toInt()
             )
             binding.btnClose.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = bars.top + (8 * density).toInt()
+                topMargin = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (8 * density).toInt()
                 marginStart = bars.left + (12 * density).toInt()
             }
             binding.btnRestore.updateLayoutParams<ViewGroup.MarginLayoutParams> {
@@ -138,11 +141,22 @@ class PurchaseActivity : AppCompatActivity(), BillingRepo.Listener {
         binding.btnContinue.setOnClickListener {
             BillingRepo.buyPlan(this, viewModel.selectedPlanId)
         }
-        val linkClick = View.OnClickListener {
+        // Terms of Use and Privacy Policy links come from Firebase Remote Config
+        binding.tvUserAgreement.setOnClickListener { openLink(RemoteConfigUtils.getTermsOfUseUrl()) }
+        binding.tvPrivacy.setOnClickListener { openLink(RemoteConfigUtils.getPrivacyPolicyUrl()) }
+    }
+
+    /** Opens [url] in the browser; a blank Remote Config value shows "Link not available yet". */
+    private fun openLink(url: String) {
+        if (url.isBlank()) {
+            Toast.makeText(this, R.string.purchase_link_unavailable, Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (e: ActivityNotFoundException) {
             Toast.makeText(this, R.string.purchase_link_unavailable, Toast.LENGTH_SHORT).show()
         }
-        binding.tvUserAgreement.setOnClickListener(linkClick)
-        binding.tvPrivacy.setOnClickListener(linkClick)
     }
 
     override fun onStart() {

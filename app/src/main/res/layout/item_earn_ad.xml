@@ -4,6 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginTop="10dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:background="@drawable/bg_setting_pro_card"
     android:paddingHorizontal="12dp"
     android:paddingVertical="12dp">
@@ -57,4 +59,22 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
+
+    <TextView
+        android:id="@+id/tvAdLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_ad_label"
+        android:letterSpacing="0.05"
+        android:paddingHorizontal="7dp"
+        android:paddingVertical="1dp"
+        android:text="@string/ad_label"
+        android:textColor="#FF1A1A1A"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:translationX="3dp"
+        android:translationY="-5dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="@id/btnAd"
+        app:layout_constraintTop_toTopOf="@id/btnAd" />
 </androidx.constraintlayout.widget.ConstraintLayout>

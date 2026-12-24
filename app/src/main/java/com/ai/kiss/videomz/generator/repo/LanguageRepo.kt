@@ -48,16 +48,8 @@ object LanguageRepo {
         return languages.firstOrNull { it.code.equals(tag, ignoreCase = true) }?.code ?: DEFAULT_CODE
     }
 
-    /**
-     * The supported language that best matches the device language (exact tag first, then same
-     * language), or null when the device language is not supported. Shown as "Suggested".
-     */
-    fun suggestedCode(): String? {
-        val device = java.util.Locale.getDefault()
-        val tag = device.toLanguageTag()
-        return languages.firstOrNull { it.code.equals(tag, ignoreCase = true) }?.code
-            ?: languages.firstOrNull { it.code.substringBefore('-').equals(device.language, ignoreCase = true) }?.code
-    }
+    /** The language shown first and tagged "Suggested": always English, whatever the device or app language. */
+    fun suggestedCode(): String? = DEFAULT_CODE
 
     fun apply(code: String) {
         AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(code))

@@ -46,10 +46,13 @@ object CreditsRepo {
         server = p.getInt(KEY_BALANCE, 0)
         pending = p.getInt(KEY_PENDING, 0)
         localSpent = p.getInt(KEY_LOCAL, 0)
-        balance = (server + pending - localSpent).coerceAtLeast(0)
+        balance = shown()
         _live.postValue(balance)
         isPremium = p.getBoolean(KEY_PREMIUM, false)
     }
+
+    /** The balance the app shows: the server's coins + unverified purchases - coins taken locally. */
+    private fun shown(): Int = (server + pending - localSpent).coerceAtLeast(0)
 
     /** True when the balance was never saved yet (first launch). */
     fun isFresh(): Boolean = prefs?.contains(KEY_BALANCE) != true
@@ -102,7 +105,7 @@ object CreditsRepo {
     }
 
     private fun save() {
-        balance = (server + pending - localSpent).coerceAtLeast(0)
+        balance = shown()
         _live.postValue(balance)
         prefs?.edit()?.putInt(KEY_BALANCE, server)?.putInt(KEY_PENDING, pending)?.putInt(KEY_LOCAL, localSpent)?.apply()
     }

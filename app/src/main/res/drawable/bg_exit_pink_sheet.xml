@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Exit sheet base: pink gradient (fixed colors, same in light and dark; dark text on it) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="270"
+        android:endColor="#FFFFE3EF"
+        android:startColor="#FFFFB8D8" />
+    <corners android:topLeftRadius="28dp" android:topRightRadius="28dp" />
+</shape>

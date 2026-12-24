@@ -38,7 +38,7 @@ class WatchEarnActivity : AdScreenActivity() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.earnRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(left = bars.left, top = bars.top, right = bars.right)
+            v.updatePadding(left = bars.left, top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top, right = bars.right)
             // without a bottom ad the base class leaves the navigation bar room to us
             if (findViewById<android.view.View>(R.id.fr_banner) == null) v.updatePadding(bottom = bars.bottom)
             insets

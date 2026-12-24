@@ -35,7 +35,7 @@ class WorkViewerActivity : AdScreenActivity() {
         ViewCompat.setOnApplyWindowInsetsListener(binding.viewerRoot) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             binding.btnBack.updateLayoutParams<android.widget.FrameLayout.LayoutParams> {
-                topMargin = bars.top + (12 * resources.displayMetrics.density).toInt()
+                topMargin = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (12 * resources.displayMetrics.density).toInt()
             }
             insets
         }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Ad" badge on the Watch button: amber gradient pill with a card-colored ring so it looks cut out -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:angle="0"
+        android:endColor="#FFFF9800"
+        android:startColor="#FFFFC107" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/app_card" />
+    <corners android:radius="100dp" />
+</shape>

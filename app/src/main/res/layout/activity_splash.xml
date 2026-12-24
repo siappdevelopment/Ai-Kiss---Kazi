@@ -74,4 +74,16 @@
         app:trackCornerRadius="2dp"
         app:trackThickness="3dp" />
 
+    <!-- Note under the progress line -->
+    <TextView
+        android:id="@+id/tvAdsNotice"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="56dp"
+        android:alpha="0"
+        android:text="@string/splash_ads_notice"
+        android:textColor="@color/app_text_secondary"
+        android:textSize="12sp" />
+
 </FrameLayout>

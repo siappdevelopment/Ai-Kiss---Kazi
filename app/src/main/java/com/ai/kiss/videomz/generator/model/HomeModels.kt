@@ -21,7 +21,13 @@ data class Template(
     /** True for a template from the free mytrend API: real generation, no coins. */
     val remote: Boolean = false,
     /** Who goes in each photo slot ("Person on the left"...), from the API. */
-    val slotLabels: List<String> = emptyList()
+    val slotLabels: List<String> = emptyList(),
+    /** Still-image template of GET /api/images: the generate endpoint (null for the other kinds). */
+    val endpoint: String? = null,
+    /** Coin cost from the API (0 = use the screen's default). */
+    val cost: Int = 0,
+    /** Extra form fields the API lists for this template (style_title, style_desc, ...). */
+    val apiFields: List<String> = emptyList()
 )
 
 /** A named group of templates shown as one horizontal row. */

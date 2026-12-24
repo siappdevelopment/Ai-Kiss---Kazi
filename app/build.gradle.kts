@@ -28,6 +28,19 @@ android {
     }
 
 
+    flavorDimensions += "env"
+    productFlavors {
+        create("prod") {
+            dimension = "env"
+        }
+        create("qa") {
+            dimension = "env"
+            versionNameSuffix = "-qa"
+            // The ads profile is read from the Remote Config parameter "Authenticator_<versionCode>": QA reads Authenticator_0
+            versionCode = 0
+        }
+    }
+
     val keystoreFile = rootProject.file("keystore.properties")
     val keystoreProps = Properties()
     if (keystoreFile.exists()) keystoreFile.inputStream().use { keystoreProps.load(it) }
@@ -56,6 +69,22 @@ android {
                 }
             }
             isShrinkResources = true
+            isDebuggable = false
+            isJniDebuggable = false
+            isPseudoLocalesEnabled = false
+
+            // Size: ship only the CPU types real phones use (ad-SDK native libs are the bulk of the APK).
+            // The AAB is split per ABI by Play anyway; this mainly shrinks the release APK.
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
+            // Size: keep only the languages the app ships (values-* folders); drops ad-SDK strings for other languages.
+            androidResources {
+                localeFilters += listOf(
+                    "en", "en-rGB", "af", "de", "el", "es", "fil", "fr", "hi", "id",
+                    "it", "ja", "ko", "nl", "pt-rBR", "pt-rPT", "ru", "th", "tr", "zh"
+                )
+            }
         }
     }
 
@@ -109,8 +138,10 @@ dependencies {
     implementation("com.android.installreferrer:installreferrer:2.2")
     implementation("com.facebook.shimmer:shimmer:0.5.0")
     // Ad mediation adapters
-    implementation("com.google.ads.mediation:facebook:6.21.0.3")
-    implementation("com.google.ads.mediation:vungle:7.8.0.0")
+    implementation("com.google.ads.mediation:facebook:6.22.1.0")
+    implementation("com.google.ads.mediation:vungle:7.8.1.0") // Liftoff Monetize (Vungle)
+    implementation("com.google.ads.mediation:pangle:8.5.0.2.0") // Pangle
+    implementation("com.google.ads.mediation:inmobi:11.6.0.0") // InMobi
     implementation("com.google.ads.mediation:unity:4.19.0.1")
     implementation("com.facebook.android:facebook-android-sdk:18.2.3")
     implementation("androidx.multidex:multidex:2.0.1")
@@ -118,4 +149,8 @@ dependencies {
     implementation("com.google.firebase:firebase-messaging")
     implementation("androidx.lifecycle:lifecycle-process:2.9.0")
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.9.0")
+    // WorkManager 2.7.0 (pulled in by the ad SDKs) uses Room 2.2.5, which crashes on the newer SQLite that other libraries bring in
+    // (Unable to get provider InitializationProvider -> Failed to create WorkDatabase). Pin a WorkManager that uses a matching Room.
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
 }
+

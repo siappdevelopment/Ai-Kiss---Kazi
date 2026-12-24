@@ -15,9 +15,21 @@
         <item name="colorOutline">@color/app_border2</item>
         <item name="android:colorBackground">@color/app_bg</item>
         <item name="android:windowBackground">@color/app_bg</item>
+        <!-- one touch target at a time: two fingers cannot open two popups at once -->
+        <item name="android:windowEnableSplitTouch">false</item>
+        <item name="android:splitMotionEvents">false</item>
+        <!-- every screen draws into the camera cutout / status bar area too; otherwise some devices show the screen behind (e.g. Home) as a strip there -->
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
     </style>
 
     <style name="Theme.KissHugVideo" parent="Base.Theme.KissHugVideo" />
+
+    <!-- AdMob AdActivity: translucent for the library, but black behind the ad and into the camera cutout, so a screen
+         opened under an interstitial (Language button ad) does not show above it -->
+    <style name="Theme.KissHugVideo.Ad" parent="@android:style/Theme.Translucent.NoTitleBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="o_mr1">shortEdges</item>
+    </style>
 
     <!-- Slide transition for onboarding: forward and back, opaque windows (no fade / no black gap) -->
     <style name="Animation.KissHugVideo.Slide" parent="@android:style/Animation.Activity">

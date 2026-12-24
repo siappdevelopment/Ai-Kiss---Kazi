@@ -88,9 +88,9 @@ class ReelsFragment : Fragment() {
             // The reel ends where the bottom bar starts (68dp bar + 6dp padding + system bar)
             v.updatePadding(bottom = bars.bottom + (74 * density).toInt())
             binding.tvReelsTitle.updateLayoutParams<ViewGroup.MarginLayoutParams> {
-                topMargin = bars.top + (14 * density).toInt()
+                topMargin = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (14 * density).toInt()
             }
-            binding.scrimTop.updateLayoutParams { height = bars.top + (120 * density).toInt() }
+            binding.reelsBar.updateLayoutParams { height = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (56 * density).toInt() }
             insets
         }
 
@@ -139,6 +139,14 @@ class ReelsFragment : Fragment() {
         ad.setPlaying(isPlaying())
         ad.activate(requireContext(), viewModel.pos)
         binding.vpReels.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            // the whole card (video + name, actions, Generate...) scrolls with the page, not only the video
+            override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
+                val b = _binding ?: return
+                val ty = (viewModel.pos - (position + positionOffset)) * b.vpReels.height
+                listOf(b.scrimBottom, b.actions, b.btnMute, b.tvReelName, b.reelProgress, b.btnGenerate)
+                    .forEach { it.translationY = ty }
+            }
+
             override fun onPageSelected(position: Int) {
                 if (position == viewModel.pos) return
                 viewModel.pos = position
@@ -188,9 +196,15 @@ class ReelsFragment : Fragment() {
     private fun renderOverlays() {
         val vis = if (onAdPage() || viewModel.reels.isEmpty()) View.GONE else View.VISIBLE
         listOf(
-            binding.scrimBottom, binding.actions, binding.btnMute, binding.tvReelName, binding.tvReelCategory,
+            binding.scrimBottom, binding.actions, binding.btnMute, binding.tvReelName,
             binding.reelProgress, binding.btnGenerate
         ).forEach { it.visibility = vis }
+        // a photo has no seekbar, title or sound
+        if (vis == View.VISIBLE && current().videoUrl.isNullOrBlank()) {
+            binding.tvReelName.visibility = View.GONE
+            binding.reelProgress.visibility = View.GONE
+            binding.btnMute.visibility = View.GONE
+        }
     }
 
     private fun current(): Reel = viewModel.reels[viewModel.index]
@@ -214,7 +228,6 @@ class ReelsFragment : Fragment() {
         if (viewModel.reels.isEmpty()) return
         val reel = current()
         binding.tvReelName.text = reel.name
-        binding.tvReelCategory.text = reel.category
         renderActions()
         renderMute()
         renderPlay()
@@ -243,7 +256,8 @@ class ReelsFragment : Fragment() {
     }
 
     private fun renderPlay() {
-        binding.ivPlay.visibility = if (viewModel.playing || onAdPage()) View.GONE else View.VISIBLE
+        val photo = viewModel.reels.isNotEmpty() && current().videoUrl.isNullOrBlank()
+        binding.ivPlay.visibility = if (viewModel.playing || onAdPage() || photo) View.GONE else View.VISIBLE
     }
 
     private fun renderProgress() {

@@ -71,6 +71,37 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
 
     private val askNotifications = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { granted ->
         com.ai.kiss.videomz.generator.analytics.Track.permissionResult(android.Manifest.permission.POST_NOTIFICATIONS, granted, "splash")
+        notifAsking = false
+        runAfterDialog()
+    }
+
+    // ---- the splash ad / next screen wait while the notification permission or the GDPR dialog is on screen ----
+    private var notifAsking = false
+    private var afterDialog: (() -> Unit)? = null
+
+    /**
+     * Only the two real dialogs block: the notification permission (until its answer) and the GDPR form
+     * (consent not answered yet and the form holds the focus). Home (paused) or the notification shade
+     * (focus lost, consent not pending) do not block, so the app moves on in the background as before.
+     */
+    private fun dialogOpen(): Boolean =
+        notifAsking || (consentHandler?.isAsking == true && !hasWindowFocus() && !paused)
+
+    /** A dialog is open: keep [action] for when it closes. */
+    private fun waitForDialog(action: () -> Unit): Boolean {
+        if (!dialogOpen()) return false
+        afterDialog = action
+        return true
+    }
+
+    private fun runAfterDialog() {
+        if (dialogOpen()) return
+        afterDialog?.let { afterDialog = null; it() }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) runAfterDialog()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,8 +111,10 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
             !com.ai.kiss.videomz.generator.notify.ExitNotification.canNotify(this) && savedInstanceState == null
         ) {
             com.ai.kiss.videomz.generator.analytics.Track.permissionAsked(android.Manifest.permission.POST_NOTIFICATIONS, "splash")
+            notifAsking = true
             askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
         }
+        com.ai.kiss.videomz.generator.view.NotifReward.capture(this, intent) // notification reward campaign (shown on Home)
         enableEdgeToEdge()
         binding = ActivitySplashBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -92,6 +125,9 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
             // only the progress line keeps clear of the bars
             binding.progressBar.updateLayoutParams<FrameLayout.LayoutParams> {
                 bottomMargin = bars.bottom + (PROGRESS_BOTTOM_DP * density).toInt()
+            }
+            binding.tvAdsNotice.updateLayoutParams<FrameLayout.LayoutParams> {
+                bottomMargin = bars.bottom + (56 * density).toInt()
             }
             insets
         }
@@ -115,6 +151,7 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
         RemoteConfigUtils.init(this, this)
         stage = "consent"
         consentHandler = ConsentHandler(activity = this, onConsentFlowCompleted = { loadingRemoteConfig() })
+        consentHandler?.onAnswered = { runAfterDialog() }
         if (!AdsPrefs.isConfirmConsent && !AdsPrefs.isUserGlobal && hasInternet()) consentHandler?.requestConsent()
         else loadingRemoteConfig()
     }
@@ -182,6 +219,7 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
     /** Splash_Screen "Splash_Ad": "app_open" (App Open ad), "inter" (interstitial) or "none". Any failure goes straight on. */
     private fun showSplashAd() {
         if (adStarted || navigated || isFinishing || isDestroyed) return
+        if (waitForDialog { showSplashAd() }) return
         splashAd = AdRemoteConfig.getInstance().unit("splash_ad").type.ifEmpty { "app_open" }
         val splashInter = AdRemoteConfig.inter_splash
         val splashOpen = AdRemoteConfig.getInstance().unit("appopen_splash")
@@ -232,6 +270,7 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
         binding.textBlock.animate().alpha(1f).translationY(0f).setStartDelay(250).setDuration(500).start()
 
         binding.progressBar.animate().alpha(1f).setStartDelay(300).setDuration(400).start()
+        binding.tvAdsNotice.animate().alpha(1f).setStartDelay(300).setDuration(400).start()
         progressAnimator = ValueAnimator.ofInt(0, 100).apply {
             startDelay = 400
             duration = PROGRESS_MS
@@ -244,6 +283,8 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
 
     private fun openNextScreen() {
         if (navigated || isFinishing || isDestroyed) return
+        // after the splash ad nothing else is open; before it, wait for the permission / GDPR dialog to close
+        if (!adStarted && waitForDialog { openNextScreen() }) return
         navigated = true
         getSharedPreferences("track", MODE_PRIVATE).edit().remove("splash_stage").apply()
         com.ai.kiss.videomz.generator.analytics.Track.splashDone(
@@ -286,6 +327,7 @@ class SplashActivity : AppCompatActivity(), RemoteConfigUtils.Listener {
     override fun onPause() {
         paused = true
         super.onPause()
+        runAfterDialog() // Home while something was waiting for the GDPR form: go on in the background, as before
     }
 
     override fun onDestroy() {

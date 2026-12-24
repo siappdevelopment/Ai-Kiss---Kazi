@@ -70,7 +70,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- "tap here" hint on the first language while nothing is selected -->
+    <!-- "tap here" hint on the first language while nothing is selected; centred in the row and shifted down, so it never makes the card taller -->
     <TextView
         android:id="@+id/tvHand"
         android:layout_width="wrap_content"
@@ -78,9 +78,11 @@
         android:importantForAccessibility="no"
         android:text="👆"
         android:textSize="24sp"
+        android:translationY="24dp"
         android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="@id/ivCheck"
         app:layout_constraintStart_toStartOf="@id/ivCheck"
-        app:layout_constraintTop_toBottomOf="@id/ivCheck" />
+        app:layout_constraintTop_toTopOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

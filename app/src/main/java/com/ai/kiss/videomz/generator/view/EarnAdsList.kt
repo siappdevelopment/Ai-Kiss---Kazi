@@ -25,9 +25,6 @@ object EarnAdsList {
         }
         // Watch & Earn screen only: earned today / still to earn / daily max, in coins
         val per = RewardRepo.coins
-        root.findViewById<TextView>(R.id.tvStatEarned)?.text = "+" + s.watched * per
-        root.findViewById<TextView>(R.id.tvStatLeft)?.text = (s.remaining.coerceAtLeast(0) * per).toString()
-        root.findViewById<TextView>(R.id.tvStatMax)?.text = (s.limit * per).toString()
     }
 
     fun renderRows(list: LinearLayout, s: RewardRepo.State, loading: Boolean, onWatch: () -> Unit) {
@@ -41,13 +38,14 @@ object EarnAdsList {
         for (i in 0 until total) {
             val row = ItemEarnAdBinding.bind(list.getChildAt(i))
             val claimed = i < s.watched
-            row.tvAdTitle.text = c.getString(R.string.earn_ad_n, i + 1)
+            row.tvAdTitle.text = c.getString(R.string.earn_plus_coins, RewardRepo.coins)
             row.ivState.setImageResource(if (claimed) R.drawable.ic_d_check else R.drawable.ic_d_play)
             row.ivState.setBackgroundResource(if (claimed) R.drawable.bg_earn_state_on else R.drawable.bg_earn_state_off)
             row.ivState.imageTintList = android.content.res.ColorStateList.valueOf(c.getColor(if (claimed) R.color.app_color_on else R.color.app_fg))
-            row.tvAdCoins.text = if (claimed) c.getString(R.string.earn_coins_earned, RewardRepo.coins) else c.getString(R.string.earn_reward_line, RewardRepo.coins)
+            row.tvAdCoins.setText(R.string.earn_watch_to_earn)
             row.btnAd.setText(if (claimed) R.string.earn_claimed else R.string.setting_reward_watch)
             row.btnAd.minWidth = 0
+            row.tvAdLabel.visibility = if (claimed) android.view.View.GONE else android.view.View.VISIBLE
             if (claimed) {
                 row.btnAd.background = null
                 row.btnAd.setPadding(0, 0, 0, 0)
@@ -57,9 +55,9 @@ object EarnAdsList {
                 row.btnAd.alpha = 1f
             } else {
                 val d = c.resources.displayMetrics.density
-                row.btnAd.setBackgroundResource(R.drawable.bg_purchase_pill)
+                row.btnAd.setBackgroundResource(R.drawable.bg_pink_pill)
                 row.btnAd.setPadding((16 * d).toInt(), (8 * d).toInt(), (16 * d).toInt(), (8 * d).toInt())
-                row.btnAd.setTextColor(c.getColor(R.color.app_color_on))
+                row.btnAd.setTextColor(c.getColor(R.color.white))
                 row.btnAd.setOnClickListener { onWatch() }
                 row.btnAd.alpha = if (loading || limitReached) 0.5f else 1f
             }

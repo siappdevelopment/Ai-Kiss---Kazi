@@ -44,7 +44,26 @@ object NavigationBarHider : Application.ActivityLifecycleCallbacks {
         }
     }
 
+    /**
+     * Full-screen ads (rewarded, interstitial, app open) run in the ad SDK's own translucent activity. By default such a window
+     * stops below the status bar / camera cutout, and the screen behind it shows through there as a bright strip.
+     * Letting every window that is not ours reach into the cutout makes the ad cover the whole screen.
+     */
+    private fun fillCutout(a: Activity) {
+        if (a.javaClass.name.startsWith("com.ai.kiss.videomz.generator")) return
+        try {
+            val lp = a.window.attributes
+            if (lp.layoutInDisplayCutoutMode != android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS) {
+                lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                a.window.attributes = lp
+            }
+        } catch (_: Exception) {}
+    }
+
+    override fun onActivityPreCreated(a: Activity, savedInstanceState: Bundle?) = fillCutout(a)
+
     override fun onActivityCreated(a: Activity, savedInstanceState: Bundle?) {
+        fillCutout(a)
         // the bar comes back after the keyboard, a dialog or the share sheet: hide it again whenever the screen gets focus
         a.window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(object : ViewTreeObserver.OnWindowFocusChangeListener {
             override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -53,7 +72,10 @@ object NavigationBarHider : Application.ActivityLifecycleCallbacks {
         })
     }
 
-    override fun onActivityResumed(a: Activity) = hide(a.window)
+    override fun onActivityResumed(a: Activity) {
+        fillCutout(a)
+        hide(a.window)
+    }
 
     override fun onActivityStarted(a: Activity) {}
     override fun onActivityPaused(a: Activity) {}

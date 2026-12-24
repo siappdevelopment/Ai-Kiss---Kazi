@@ -14,6 +14,6 @@ data class AdUnitConfig(
     val type: String = "",
     val bannerId: String = "",
     val nativeId: String = "",
-    /** Reels_Screen only: "preload" (default) = the ad is requested before the user reaches it; "load" = only when its page appears. */
+    /** Reels_Screen / Carousel_Screen: "preload" (default) = the ad is requested before the user reaches it; "load" = only when its page appears. */
     val adsShow: String = "",
 )

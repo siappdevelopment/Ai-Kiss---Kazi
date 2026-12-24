@@ -59,7 +59,6 @@ class HeroSlideAdapter(
         fun bind(banner: HeroBanner) {
             current = banner
             b.tvHeroTitle.setText(banner.titleRes)
-            b.tvHeroDesc.setText(banner.descriptionRes)
             bindPhoto(banner)
         }
 
@@ -75,10 +74,8 @@ class HeroSlideAdapter(
             val res = b.root.resources
             if (hasPhoto) {
                 b.tvHeroTitle.setTextColor(Color.WHITE)
-                b.tvHeroDesc.setTextColor(0xE6FFFFFF.toInt())
             } else {
                 b.tvHeroTitle.setTextColor(ResourcesCompat.getColor(res, R.color.app_fg, b.root.context.theme))
-                b.tvHeroDesc.setTextColor(ResourcesCompat.getColor(res, R.color.app_text_secondary2, b.root.context.theme))
             }
             if (!hasPhoto) return
             b.ivHeroPhoto.setImageResource(banner.photoRes)

@@ -18,13 +18,13 @@
     public static int d(...);
     public static int i(...);
 }
--assumenosideeffects class kotlin.jvm.internal.Intrinsics {
-    public static void checkNotNull(...);
-    public static void checkNotNullParameter(...);
-    public static void checkNotNullExpressionValue(...);
-    public static void checkParameterIsNotNull(...);
-    public static void checkExpressionValueIsNotNull(...);
-}
+# Kept on purpose: Kotlin's Intrinsics null-checks stay in the release build. Removing them (assumenosideeffects)
+# would let null values from outside code pass silently into the app, which is a security weakening.
+
+# Room creates its generated database classes by reflection (WorkManager's WorkDatabase_Impl): without this R8 removes
+# their constructors and the app crashes at start (InitializationProvider -> NoSuchMethodException WorkDatabase_Impl.<init>).
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
+-keep class androidx.work.impl.WorkDatabase_Impl { <init>(); }
 
 # Kotlin metadata is only needed for reflection (the app uses none); dropping it hides Kotlin names/signatures.
 -dontwarn kotlin.Metadata

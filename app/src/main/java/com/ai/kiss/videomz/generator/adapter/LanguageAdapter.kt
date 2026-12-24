@@ -64,7 +64,7 @@ class LanguageAdapter(
                 b.tvHand.visibility = android.view.View.VISIBLE
                 if (bob?.isRunning != true) {
                     val d = b.root.resources.displayMetrics.density
-                    bob = android.animation.ObjectAnimator.ofFloat(b.tvHand, android.view.View.TRANSLATION_Y, 0f, -8 * d).apply {
+                    bob = android.animation.ObjectAnimator.ofFloat(b.tvHand, android.view.View.TRANSLATION_Y, 24 * d, 16 * d).apply {
                         duration = 500
                         repeatCount = android.animation.ValueAnimator.INFINITE
                         repeatMode = android.animation.ValueAnimator.REVERSE
@@ -73,7 +73,7 @@ class LanguageAdapter(
                 }
             } else {
                 bob?.cancel(); bob = null
-                b.tvHand.translationY = 0f
+                b.tvHand.translationY = 24 * b.root.resources.displayMetrics.density
                 b.tvHand.visibility = android.view.View.GONE
             }
         }

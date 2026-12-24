@@ -15,7 +15,7 @@ import com.google.android.gms.ads.LoadAdError
  * preload: the ad of the next slot is requested before the user gets there, so it is ready when the page appears.
  * load: nothing is requested ahead; the ad is requested when its page appears (a shimmer shows until it is ready).
  */
-class ReelAdLoader(private val activity: Activity) {
+class ReelAdLoader(private val activity: Activity, private val screenKey: String = "Reels_Screen", private val cardLook: Boolean = false) {
 
     private val loaded = HashMap<Int, ApNativeAd>()
     private val failed = HashSet<Int>()
@@ -25,7 +25,7 @@ class ReelAdLoader(private val activity: Activity) {
     private val config: com.ai.kiss.videomz.generator.ads.AdUnitConfig? = runCatching {
         val cfg = AdRemoteConfig.getInstance()
         // a config without Reels_Screen still shows the ads (every 2 reels, full-screen layout); ads_show / premium stay the master switches
-        val own = cfg.ads["Reels_Screen"]
+        val own = cfg.ads[screenKey]
         val master = cfg.unit("bottom_default").isEnable
         val base = cfg.ads["bottom_default"]
         val id = own?.id.orEmpty().ifEmpty { base?.nativeId.orEmpty() }
@@ -47,8 +47,9 @@ class ReelAdLoader(private val activity: Activity) {
     val every: Int get() = (config?.everyCount ?: 2).coerceAtLeast(1)
 
     // the reels always use the full-screen native layout (media on top, title, Ad badge, text, big button)
-    private val adLayout = com.ai.kiss.videomz.generator.R.layout.ads_layout_native_full
-    private val shimmerLayout = com.ai.kiss.videomz.generator.R.layout.ads_layout_shimmer_native_full
+    // (cardLook = the simple photo-card look of the carousel)
+    private val adLayout = if (cardLook) com.ai.kiss.videomz.generator.R.layout.ads_layout_native_card else com.ai.kiss.videomz.generator.R.layout.ads_layout_native_full
+    private val shimmerLayout = if (cardLook) com.ai.kiss.videomz.generator.R.layout.ads_layout_shimmer_native_card else com.ai.kiss.videomz.generator.R.layout.ads_layout_shimmer_native_full
 
     /** "ads_show" of Reels_Screen: "load" = request an ad only when its page appears; anything else ("preload", missing) = request it ahead. */
     private val loadOnDemand: Boolean get() = config?.adsShow == "load"
@@ -57,7 +58,7 @@ class ReelAdLoader(private val activity: Activity) {
         // anything but "load" / "preload" / missing is a typo in the config: say so, the ad then runs as "preload"
         val mode = config?.adsShow.orEmpty()
         if (mode.isNotEmpty() && mode != "load" && mode != "preload") {
-            android.util.Log.w("KissReelAd", "Reels_Screen ads_show=\"$mode\" is not \"load\" or \"preload\": using \"preload\"")
+            android.util.Log.w("KissReelAd", "$screenKey ads_show=\"$mode\" is not \"load\" or \"preload\": using \"preload\"")
         }
     }
 
@@ -103,7 +104,12 @@ class ReelAdLoader(private val activity: Activity) {
         fun show(ad: ApNativeAd?) {
             frame.post {
                 if (activity.isFinishing || activity.isDestroyed) return@post
-                if (ad == null) onFail() else populateNativeAdView(activity, ad, frame, shimmer)
+                if (ad == null) onFail() else {
+                    populateNativeAdView(activity, ad, frame, shimmer)
+                    // the media fills the whole rounded card (pictures are cropped to it, not letterboxed)
+                    val fill = { (frame.findViewById<android.view.View>(com.ai.kiss.videomz.generator.R.id.ad_media) as? com.google.android.gms.ads.nativead.MediaView)?.setImageScaleType(android.widget.ImageView.ScaleType.CENTER_CROP) }
+                    fill(); frame.post { fill() }
+                }
             }
         }
         when {

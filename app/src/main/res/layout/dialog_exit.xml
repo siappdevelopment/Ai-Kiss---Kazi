@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_exit_sheet"
+    android:background="@drawable/bg_exit_pink_sheet"
     android:orientation="vertical">
 
     <!-- text + buttons keep the side room; the ad below has none (full width) -->
@@ -21,7 +21,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/exit_title"
-            android:textColor="@color/app_fg"
+            android:textColor="@color/app_chip_on"
             android:textSize="20sp"
             android:textStyle="bold" />
 
@@ -31,7 +31,7 @@
             android:layout_marginTop="6dp"
             android:gravity="center"
             android:text="@string/exit_message"
-            android:textColor="@color/app_text_secondary"
+            android:textColor="#FF3F3F46"
             android:textSize="14sp" />
 
         <LinearLayout
@@ -45,10 +45,10 @@
                 android:layout_width="0dp"
                 android:layout_height="50dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_gen_btn_outline"
+                android:background="@drawable/bg_exit_stay"
                 android:gravity="center"
                 android:text="@string/exit_stay"
-                android:textColor="@color/app_fg"
+                android:textColor="#FFFF2D87"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -58,10 +58,10 @@
                 android:layout_height="50dp"
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_gen_btn_solid"
+                android:background="@drawable/bg_pink_pill"
                 android:gravity="center"
                 android:text="@string/exit_confirm"
-                android:textColor="@color/app_color_on"
+                android:textColor="#FFFFFFFF"
                 android:textSize="15sp"
                 android:textStyle="bold" />
         </LinearLayout>

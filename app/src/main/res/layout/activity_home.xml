@@ -29,6 +29,17 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
+    <!-- Collapsible native ad: above the bottom bar on the AI Tools / Settings tabs (see HomeActivity) -->
+    <FrameLayout
+        android:id="@+id/fr_coll_native"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/app_bg"
+        android:visibility="gone"
+        app:layout_constraintBottom_toTopOf="@id/navBar"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent" />
+
     <!--
         Bottom navigation as in the design: a full-width bar, icon above a label for each tab.
         The selected tab (isSelected on the tab view) turns icon + label to the accent color.

@@ -7,6 +7,7 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.ai.kiss.videomz.generator.analytics.Track
 import com.ai.kiss.videomz.generator.databinding.DialogConfirmSheetBinding
 import com.ai.kiss.videomz.generator.databinding.ItemSheetOptionBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -82,6 +83,7 @@ object ConfirmSheet {
         if (messageText != null) b.tvMessage.text = messageText else b.tvMessage.setText(message)
         b.btnSecondary.setText(secondary)
         b.btnSecondary.setOnClickListener {
+            Track.dialogButton(Track.currentScreen, "negative")
             dialog.dismiss()
             onSecondary?.invoke()
         }
@@ -92,6 +94,7 @@ object ConfirmSheet {
         } else {
             if (primaryText != null) b.btnPrimary.text = primaryText else b.btnPrimary.setText(primary!!)
             b.btnPrimary.setOnClickListener {
+                Track.dialogButton(Track.currentScreen, "positive")
                 dialog.dismiss()
                 onPrimary()
             }
@@ -124,6 +127,8 @@ object ConfirmSheet {
         dialog.behavior.skipCollapsed = true
         onDismiss?.let { callback -> dialog.setOnDismissListener { callback() } }
         dialog.show()
+        // a dialog brings the navigation bar back, which pushes the screen behind it (its Generate button) up
+        dialog.window?.let { com.ai.kiss.videomz.generator.utils.NavigationBarHider.hide(it) }
         return dialog
     }
 }

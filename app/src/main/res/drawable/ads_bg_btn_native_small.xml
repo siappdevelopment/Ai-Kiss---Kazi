@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- the CTA button of every native ad: the same look as the buttons of the app (intro_blue, fully rounded) -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="@color/intro_blue" />
-    <corners android:radius="100dp" />
-</shape>
+<!-- the CTA button of every native ad: brand pink gradient pill (same as bg_pink_pill), ripple clipped to the shape -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33FFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:endColor="#FFFF4D6D"
+                android:startColor="#FFFF2D87" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+    <item android:id="@android:id/mask">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/white" />
+            <corners android:radius="100dp" />
+        </shape>
+    </item>
+</ripple>

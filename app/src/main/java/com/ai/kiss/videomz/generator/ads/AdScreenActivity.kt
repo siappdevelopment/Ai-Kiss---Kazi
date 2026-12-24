@@ -158,7 +158,7 @@ abstract class AdScreenActivity : AppCompatActivity() {
             val unit = cfg.unit(key)
             val base = cfg.unit("bottom_default")
             val type = unit.type.ifEmpty { "banner" }
-            if (!unit.isEnable || type !in AdsManager.BANNER_TYPES + setOf("native", "native_50", "native_100", "native_200", "native_300")) return null
+            if (!unit.isEnable || type !in AdsManager.BANNER_TYPES + setOf("native", "native_50", "native_100", "native_200", "native_300", "native_coll")) return null
             val isNative = type.startsWith("native")
             val id = if (isNative) unit.nativeId.ifEmpty { base.nativeId } else unit.bannerId.ifEmpty { base.bannerId }
             if (id.isBlank()) return null

@@ -31,7 +31,7 @@ class TemplateAdapter(
             val placeholder = if (local != 0) local
             else if (template.thumbRes != 0) template.thumbRes
             else PLACEHOLDERS[abs(template.id.hashCode()) % PLACEHOLDERS.size]
-            if (template.remote) {
+            if (template.remote || template.thumbnailUrl != null) {
                 com.ai.kiss.videomz.generator.view.RemoteImage.load(b.ivThumb, template.thumbnailUrl, template.videoUrl, placeholder)
             } else {
                 b.ivThumb.setImageResource(placeholder)

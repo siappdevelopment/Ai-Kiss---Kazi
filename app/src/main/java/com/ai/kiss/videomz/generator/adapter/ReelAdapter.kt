@@ -107,7 +107,7 @@ class ReelAdapter(
                 h.stop()
                 h.url = t.videoUrl
                 if (t.thumbRes != 0) h.binding.ivReel.setImageResource(t.thumbRes)
-                else RemoteImage.load(h.binding.ivReel, t.thumbnailUrl, t.videoUrl, android.R.color.black)
+                else RemoteImage.load(h.binding.ivReel, t.thumbnailUrl, t.videoUrl, android.R.color.black, dark = true)
                 if (position == activePos) h.start()
             }
             is ReelPage.Ad -> bindAd((holder as AdHolder).frame, page.slot)

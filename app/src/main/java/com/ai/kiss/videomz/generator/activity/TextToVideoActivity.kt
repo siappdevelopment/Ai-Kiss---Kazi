@@ -61,7 +61,7 @@ class TextToVideoActivity : AdScreenActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
             v.updatePadding(left = bars.left, right = bars.right)
-            binding.topBar.updatePadding(top = bars.top + (8 * density).toInt())
+            binding.topBar.updatePadding(top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (8 * density).toInt())
             // Keeps the Generate button above the keyboard while typing
             binding.ctaBar.updatePadding(bottom = maxOf(bars.bottom, ime.bottom) + (16 * density).toInt())
             insets

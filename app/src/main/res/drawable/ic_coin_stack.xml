@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Gold coin stack (reward dialog) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:fillColor="#FFB8730E" android:pathData="M10,44 a22,9 0 1 0 44,0 v6 a22,9 0 1 1 -44,0 z" />
+    <path android:fillColor="#FFF2B31F" android:pathData="M10,44 m0,0 a22,9 0 1 1 44,0 a22,9 0 1 1 -44,0 z" />
+    <path android:fillColor="#FFB8730E" android:pathData="M10,32 a22,9 0 1 0 44,0 v6 a22,9 0 1 1 -44,0 z" />
+    <path android:fillColor="#FFFFD04A" android:pathData="M10,32 a22,9 0 1 1 44,0 a22,9 0 1 1 -44,0 z" />
+    <path android:fillColor="#FFB8730E" android:pathData="M10,20 a22,9 0 1 0 44,0 v6 a22,9 0 1 1 -44,0 z" />
+    <path android:fillColor="#FFFFE27A" android:pathData="M10,20 a22,9 0 1 1 44,0 a22,9 0 1 1 -44,0 z" />
+    <path android:fillColor="#FFE9A416" android:pathData="M18,20 a14,5 0 1 1 28,0 a14,5 0 1 1 -28,0 z" />
+</vector>

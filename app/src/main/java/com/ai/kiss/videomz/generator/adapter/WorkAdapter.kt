@@ -33,7 +33,7 @@ class WorkAdapter(
     inner class Holder(private val b: ItemWorkBinding) : RecyclerView.ViewHolder(b.root) {
 
         fun bind(item: WorkItem) {
-            b.ivThumb.setImageDrawable(null)
+            b.ivThumb.setImageDrawable(com.ai.kiss.videomz.generator.view.RemoteImage.shimmer())
             b.ivBroken.visibility = View.GONE
             b.ivType.setImageResource(if (item.isVideo) R.drawable.ic_d_video else R.drawable.ic_d_image)
             b.tvType.setText(if (item.isVideo) R.string.my_works_type_video else R.string.my_works_type_photo)
@@ -42,7 +42,6 @@ class WorkAdapter(
                 item.createdAt, System.currentTimeMillis(), DateUtils.DAY_IN_MILLIS
             )
             b.root.setOnClickListener { onClick(item) }
-            b.btnDownload.setOnClickListener { onDownload(item) }
             b.btnDelete.setOnClickListener { onDelete(item) }
 
             // The tag guards against a recycled holder receiving a result meant for its old item
@@ -50,12 +49,17 @@ class WorkAdapter(
             val density = b.root.resources.displayMetrics.density
             WorkThumbnails.load(item, Size((180 * density).toInt(), (170 * density).toInt())) { bitmap ->
                 if (b.ivThumb.tag != item.path) return@load
-                if (bitmap != null) b.ivThumb.setImageBitmap(bitmap) else b.ivBroken.visibility = View.VISIBLE
+                if (bitmap != null) com.ai.kiss.videomz.generator.view.RemoteImage.setBitmap(b.ivThumb, bitmap)
+                else {
+                    b.ivThumb.setImageDrawable(null)
+                    b.ivBroken.visibility = View.VISIBLE
+                }
             }
         }
 
         fun clear() {
             b.ivThumb.tag = null
+            (b.ivThumb.drawable as? com.facebook.shimmer.ShimmerDrawable)?.stopShimmer()
             b.ivThumb.setImageDrawable(null)
         }
     }

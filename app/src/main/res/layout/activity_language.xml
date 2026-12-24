@@ -33,21 +33,20 @@
 
         <!-- Fixed 44dp row height (same as the Back button) so it never collapses when Back is hidden -->
         <TextView
+            android:textSize="22sp"
+            android:ellipsize="end"
             android:id="@+id/tvTitle"
             android:layout_width="0dp"
             android:layout_height="44dp"
             android:layout_marginStart="12dp"
             android:layout_marginEnd="12dp"
-            android:autoSizeMaxTextSize="22sp"
-            android:autoSizeMinTextSize="14sp"
-            android:autoSizeTextType="uniform"
             android:gravity="center_vertical"
             android:letterSpacing="-0.02"
             android:maxLines="1"
             android:text="@string/language_title"
             android:textColor="@color/app_fg"
             android:textStyle="bold"
-            app:layout_constraintEnd_toStartOf="@id/btnContinue"
+            app:layout_constraintEnd_toStartOf="@id/titleEndBarrier"
             app:layout_constraintStart_toEndOf="@id/btnBack"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_goneMarginStart="0dp" />
@@ -67,6 +66,27 @@
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- First run: shown instead of Continue once a language is picked (tap = continue) -->
+        <ImageView
+            android:id="@+id/btnTick"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_language_button"
+            android:contentDescription="@string/language_continue"
+            android:padding="11dp"
+            android:src="@drawable/ic_d_check"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/app_color_on" />
+
+        <androidx.constraintlayout.widget.Barrier
+            android:id="@+id/titleEndBarrier"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:barrierDirection="start"
+            app:constraint_referenced_ids="btnContinue,btnTick" />
 
         <TextView
             android:id="@+id/tvSubtitle"

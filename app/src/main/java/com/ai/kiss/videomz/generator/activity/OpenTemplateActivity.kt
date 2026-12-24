@@ -41,6 +41,11 @@ class OpenTemplateActivity : AdScreenActivity() {
     private var remote = false
     private var templateId: String? = null
 
+    /** Set for a still-image template of GET /api/images: generated on the server through this endpoint (it charges the coins). */
+    private var endpoint: String? = null
+    private var apiCost = 0
+    private var apiFields: List<String> = emptyList()
+
     private val pickPhoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         val slot = viewModel.pendingSlot
         viewModel.pendingSlot = -1
@@ -63,6 +68,7 @@ class OpenTemplateActivity : AdScreenActivity() {
     private var previewUri: android.net.Uri? = null
 
     private fun setupPreviewVideo() {
+        if (!isVideo) return
         previewUri = intent.getStringExtra(EXTRA_VIDEO_URL)?.takeIf { it.isNotBlank() }?.let { android.net.Uri.parse(it) }
             ?: templateId?.let { id ->
                 resources.getIdentifier("mytrend_" + id.lowercase(), "raw", packageName)
@@ -143,12 +149,15 @@ class OpenTemplateActivity : AdScreenActivity() {
         isVideo = intent.getBooleanExtra(EXTRA_IS_VIDEO, true)
         remote = intent.getBooleanExtra(EXTRA_REMOTE, false)
         templateId = intent.getStringExtra(EXTRA_TEMPLATE_ID)
+        endpoint = intent.getStringExtra(EXTRA_ENDPOINT)
+        apiCost = intent.getIntExtra(EXTRA_COST, 0)
+        apiFields = intent.getStringArrayListExtra(EXTRA_API_FIELDS).orEmpty()
 
         val density = resources.displayMetrics.density
         ViewCompat.setOnApplyWindowInsetsListener(binding.templateRoot) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.updatePadding(left = bars.left, right = bars.right)
-            binding.topBar.updatePadding(top = bars.top + (8 * density).toInt())
+            binding.topBar.updatePadding(top = insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.systemBars()).top + (8 * density).toInt())
             binding.ctaBar.updatePadding(bottom = bars.bottom + (16 * density).toInt())
             insets
         }
@@ -157,22 +166,28 @@ class OpenTemplateActivity : AdScreenActivity() {
         com.ai.kiss.videomz.generator.view.EarnChip.bind(binding.btnCredits, binding.tvCredits, binding.tvEarn)
         intent.getIntExtra(EXTRA_THUMB_RES, 0).takeIf { it != 0 }?.let {
             binding.ivPreview.setImageResource(it)
+            binding.ivPreviewBg.setImageResource(it)
             binding.ivPhotoC.setImageResource(it)
         }
+        setupPreviewBlur()
         if (remote) {
             templateId?.let { com.ai.kiss.videomz.generator.view.RemoteImage.localThumb(this, it) }?.takeIf { it != 0 }?.let {
                 binding.ivPreview.setImageResource(it)
+                binding.ivPreviewBg.setImageResource(it)
                 binding.ivPhotoC.setImageResource(it)
             }
         }
-        if (remote && (intent.getStringExtra(EXTRA_THUMB_URL) != null || intent.getStringExtra(EXTRA_VIDEO_URL) != null)) {
+        if ((remote || endpoint != null) && (intent.getStringExtra(EXTRA_THUMB_URL) != null || intent.getStringExtra(EXTRA_VIDEO_URL) != null)) {
             val thumb = intent.getStringExtra(EXTRA_THUMB_URL)
             val video = intent.getStringExtra(EXTRA_VIDEO_URL)
             com.ai.kiss.videomz.generator.view.RemoteImage.load(binding.ivPreview, thumb, video, R.drawable.template_thumb_1)
+            com.ai.kiss.videomz.generator.view.RemoteImage.load(binding.ivPreviewBg, thumb, video, R.drawable.template_thumb_1)
             com.ai.kiss.videomz.generator.view.RemoteImage.load(binding.ivPhotoC, thumb, video, R.drawable.template_thumb_1)
         }
 
+        savedStyleIndex = savedInstanceState?.getInt(STATE_STYLE, 0) ?: 0
         setupSlots()
+        setupStyle()
         setupPreviewVideo()
         binding.btnBack.setOnClickListener { finish() }
         binding.btnPlay.setOnClickListener { togglePreview() }
@@ -207,6 +222,45 @@ class OpenTemplateActivity : AdScreenActivity() {
 
         bindSlotClicks(first, 0)
         bindSlotClicks(second, 1)
+    }
+
+    /** The card sides behind the (fitted) preview show a blurred copy of it. */
+    private fun setupPreviewBlur() {
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            binding.ivPreviewBg.setRenderEffect(
+                android.graphics.RenderEffect.createBlurEffect(48f, 48f, android.graphics.Shader.TileMode.CLAMP)
+            )
+        } else binding.ivPreviewBg.alpha = 0.4f
+    }
+
+    private var styleIndex = 0
+
+    /** Style chips + a free description, shown only when the API lists style_title / style_desc for this template. */
+    private fun setupStyle() {
+        if ("style_title" !in apiFields && "style_desc" !in apiFields) return
+        styleIndex = savedStyleIndex.coerceIn(0, STYLES.size - 1)
+        val inflater = android.view.LayoutInflater.from(this)
+        val chips = ArrayList<View>()
+        STYLES.forEachIndexed { index, res ->
+            val chip = com.ai.kiss.videomz.generator.databinding.ItemStyleChipBinding.inflate(inflater, binding.styleChips, false).root
+            chip.id = View.generateViewId()
+            chip.setText(res)
+            chip.isSelected = index == styleIndex
+            chip.setOnClickListener {
+                styleIndex = index
+                chips.forEachIndexed { i, c -> c.isSelected = i == index }
+            }
+            binding.styleChips.addView(chip)
+            chips.add(chip)
+        }
+        binding.styleFlow.referencedIds = chips.map { it.id }.toIntArray()
+    }
+
+    private var savedStyleIndex = 0
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_STYLE, styleIndex)
     }
 
     private fun bindSlotClicks(slot: ViewPhotoSlotBinding, index: Int) {
@@ -317,6 +371,7 @@ class OpenTemplateActivity : AdScreenActivity() {
     // ---- preview --------------------------------------------------------------------------
 
     private fun togglePreview() {
+        if (!isVideo) return
         val video = binding.previewVideo
         val real = previewUri != null
         if (viewModel.previewPlaying) {
@@ -337,12 +392,20 @@ class OpenTemplateActivity : AdScreenActivity() {
     }
 
     private fun renderPreview() {
+        if (!isVideo) {
+            binding.btnPlay.visibility = View.GONE
+            binding.previewProgress.visibility = View.GONE
+            binding.tvPreviewLabel.visibility = View.GONE
+            binding.previewFade.visibility = View.GONE
+            return
+        }
         binding.previewProgress.setProgressCompat(viewModel.previewProgress, false)
         binding.btnPlay.setImageResource(if (viewModel.previewPlaying) R.drawable.ic_d_pause else R.drawable.ic_d_play)
     }
 
     override fun onResume() {
         super.onResume()
+        if (!isVideo) return
         // The timer is stopped while the screen is not visible; continue if it was playing
         if (viewModel.previewPlaying) {
             if (previewUri != null) binding.previewVideo.start()
@@ -352,15 +415,17 @@ class OpenTemplateActivity : AdScreenActivity() {
     }
 
     override fun onPause() {
-        binding.root.removeCallbacks(previewTick)
-        if (previewUri != null && binding.previewVideo.isPlaying) binding.previewVideo.pause()
+        if (isVideo) {
+            binding.root.removeCallbacks(previewTick)
+            if (previewUri != null && binding.previewVideo.isPlaying) binding.previewVideo.pause()
+        }
         super.onPause()
     }
 
     // ---- generate --------------------------------------------------------------------------
 
     /** Every video costs coins, the kissing templates of the mytrend API too. */
-    private val cost: Int get() = if (isVideo) VIDEO_COST else PHOTO_COST
+    private val cost: Int get() = if (apiCost > 0) apiCost else if (isVideo) VIDEO_COST else PHOTO_COST
 
     private fun renderCta() {
         binding.btnGenerate.isSelected = viewModel.isValid(twoPhotos)
@@ -375,6 +440,9 @@ class OpenTemplateActivity : AdScreenActivity() {
             !viewModel.isValid(twoPhotos) ->
                 Toast.makeText(this, R.string.tpl_need_photos, Toast.LENGTH_SHORT).show()
             viewModel.credits < cost -> showNotEnoughCredits()
+            endpoint != null -> ConfirmSheet.confirmGenerate(this, cost, viewModel.credits, onDismiss = { reloadBottomAd() }) {
+                startImageGeneration()
+            }
             remote -> ConfirmSheet.confirmGenerate(this, cost, viewModel.credits, onDismiss = { reloadBottomAd() }, localOnly = true) {
                 startFreeGeneration()
             }
@@ -382,6 +450,26 @@ class OpenTemplateActivity : AdScreenActivity() {
                 startActivity(GenerationActivity.newIntent(this, isVideo = isVideo, input = viewModel.photoA))
             }
         }
+    }
+
+    /**
+     * POST <endpoint> (multipart): device_id is added by the API layer, the photos go as `image` (sent twice for two photos).
+     * style_title / style_desc are sent only when the template lists them (no preset prompt on the server).
+     */
+    private fun startImageGeneration() {
+        val files = LinkedHashMap<String, String>()
+        viewModel.photoA?.let { files["image"] = it.toString() }
+        if (twoPhotos) viewModel.photoB?.let { files["image#2"] = it.toString() }
+        android.util.Log.d("KissUpload", "GENERATE template=$templateId endpoint=$endpoint twoPhotos=$twoPhotos photoA=${viewModel.photoA} photoB=${viewModel.photoB} files=${files.keys}")
+        val fields = HashMap<String, String>()
+        val title = getString(STYLES[styleIndex.coerceIn(0, STYLES.size - 1)])
+        val typed = binding.etStyleDesc.text?.toString()?.trim().orEmpty()
+        if ("style_title" in apiFields) fields["style_title"] = title
+        if ("style_desc" in apiFields) fields["style_desc"] = if (typed.isNotEmpty()) typed else "$title style. $DEFAULT_STYLE_DESC"
+        val request = com.ai.kiss.videomz.generator.repo.ToolRequest(
+            toolId = templateId ?: "ai_photography", endpoint = endpoint.orEmpty(), files = HashMap(files), fields = fields, cost = cost
+        )
+        startActivity(GenerationActivity.newToolIntent(this, request, viewModel.photoA, isVideo = false))
     }
 
     /** mytrend API: the coins were taken by the confirm sheet (app side only); the on-screen notice (continuing = confirming) becomes age_confirmed / rights_confirmed. */
@@ -412,6 +500,15 @@ class OpenTemplateActivity : AdScreenActivity() {
         private const val EXTRA_THUMB_URL = "extra_thumb_url"
         private const val EXTRA_VIDEO_URL = "extra_video_url"
         private const val EXTRA_SLOT_LABELS = "extra_slot_labels"
+        private const val STATE_STYLE = "state_style"
+        private val STYLES = intArrayOf(
+            R.string.ai_style_vintage, R.string.ai_style_dreamy, R.string.ai_style_cinematic,
+            R.string.ai_style_realistic, R.string.ai_style_anime, R.string.ai_style_fashion
+        )
+        private const val EXTRA_ENDPOINT = "extra_endpoint"
+        private const val EXTRA_COST = "extra_cost"
+        private const val EXTRA_API_FIELDS = "extra_api_fields"
+        private const val DEFAULT_STYLE_DESC = "Professional high quality photo, natural lighting, sharp details, realistic skin, flattering pose"
         private const val TICK_MS = 200L
         private const val VIDEO_COST = 30
         private const val PHOTO_COST = 20
@@ -423,7 +520,10 @@ class OpenTemplateActivity : AdScreenActivity() {
                 .putExtra(EXTRA_TWO_PHOTOS, template.twoPhotos)
                 .putExtra(EXTRA_IS_VIDEO, template.isVideo)
                 .putExtra(EXTRA_REMOTE, template.remote)
-                .putExtra(EXTRA_TEMPLATE_ID, template.id.takeIf { template.remote })
+                .putExtra(EXTRA_TEMPLATE_ID, template.id.takeIf { template.remote || template.endpoint != null })
+                .putExtra(EXTRA_ENDPOINT, template.endpoint)
+                .putExtra(EXTRA_COST, template.cost)
+                .putStringArrayListExtra(EXTRA_API_FIELDS, ArrayList(template.apiFields))
                 .putExtra(EXTRA_THUMB_URL, template.thumbnailUrl)
                 .putExtra(EXTRA_VIDEO_URL, template.videoUrl)
                 .putStringArrayListExtra(EXTRA_SLOT_LABELS, ArrayList(template.slotLabels))

@@ -61,6 +61,8 @@
     <string name="ai_tool_gloss_sub">एक टैप में चमकदार लाल होंठ</string>
     <string name="ai_tool_butt">AI बट एन्हांसमेंट</string>
     <string name="ai_tool_butt_sub">कर्व्स को निखारें और आकार दें</string>
+    <string name="ai_tool_breast">AI बस्ट रीशेप</string>
+    <string name="ai_tool_breast_sub">प्राकृतिक रूप से उभार बढ़ाएं</string>
     <string name="ai_tool_body">AI बॉडी शेप</string>
     <string name="ai_tool_body_sub">अपना आकार बारीकी से सुधारें</string>
     <string name="ai_tool_try_on">ट्राई ऑन क्लोथ्स प्रो</string>
@@ -311,8 +313,8 @@
     <string name="generate_confirm_body">इसमें %1$d क्रेडिट लगेंगे। आपके पास %2$d बचेंगे।</string>
     <string name="generate_confirm_button">बनाएं (%1$d क्रेडिट)</string>
     <string name="notif_channel_name">रिमाइंडर</string>
-    <string name="notif_exit_title">इतनी जल्दी जा रहे हैं? 💋</string>
-    <string name="notif_exit_text">आपका अगला किस वीडियो बस एक टैप दूर है। वापस आएं और बनाएं!</string>
+    <string name="notif_exit_title">इतनी जल्दी जा रहे हैं?</string>
+    <string name="notif_exit_text">आपका अगला AI वीडियो बस एक टैप दूर है। वापस आएं और बनाएं!</string>
     <string name="push_channel">घोषणाएं</string>
     <string name="tool_top_head">टॉप (टॉप की वैकल्पिक फ़ोटो)</string>
     <string name="tool_bottom_head">बॉटम (वैकल्पिक)</string>
@@ -338,4 +340,28 @@
     <string name="trend_photos_rejected">सर्वर इन फ़ोटो का उपयोग नहीं कर सका। हर स्लॉट में एक वयस्क के साफ़, सामने से ली गई चेहरे वाली फ़ोटो लगाएं और फिर से प्रयास करें।</string>
     <string name="my_works_processing">आपका वीडियो बन रहा है…</string>
     <string name="my_works_processing_percent">आपका वीडियो बन रहा है… %1$d%%</string>
+    <!-- Get Coins popup + Watch & Earn -->
+    <string name="setting_reward_title">विज्ञापन देखें और सिक्के कमाएं</string>
+    <string name="setting_reward_desc">हर विज्ञापन पर +%1$d सिक्के · आज %2$d/%3$d</string>
+    <string name="setting_reward_watch">देखें</string>
+    <string name="setting_reward_done">अगला विज्ञापन %1$s में</string>
+    <string name="setting_reward_limit">आपने आज के सभी %1$d विज्ञापन देख लिए हैं। अगला विज्ञापन %2$s में।</string>
+    <string name="setting_reward_earned">आपने %1$d सिक्के कमाए!</string>
+    <string name="reward_next_in">अगला विज्ञापन %1$s में</string>
+    <string name="reward_claim_failed_title">सिक्के अभी नहीं जुड़े</string>
+    <string name="reward_claim_failed_body">आपने विज्ञापन देख लिया, लेकिन हम आपके सिक्के नहीं जोड़ पाए। अपना इंटरनेट जांचें और फिर से प्रयास करें पर टैप करें।</string>
+    <string name="setting_reward_failed">अभी कोई विज्ञापन उपलब्ध नहीं है। बाद में फिर से प्रयास करें।</string>
+    <string name="home_earn_back">वापस</string>
+    <string name="get_coins_title">सिक्के पाएं</string>
+    <string name="get_coins_available">%1$d सिक्के उपलब्ध</string>
+    <string name="get_coins_sub">बनाते रहने के लिए एक छोटा विज्ञापन देखें या सिक्के खरीदें।</string>
+    <string name="get_coins_earn_line">हर विज्ञापन देखने पर %1$d सिक्के कमाएं</string>
+    <string name="get_coins_today">आज की कमाई</string>
+    <string name="get_coins_today_value">%1$d / %2$d सिक्के</string>
+    <string name="get_coins_ads_watched">देखे गए विज्ञापन: %1$d / %2$d</string>
+    <string name="get_coins_watch">विज्ञापन देखें, +%1$d सिक्के पाएं</string>
+    <string name="get_coins_resets">दैनिक सीमा आधी रात को रीसेट होती है</string>
+    <string name="get_coins_or">या</string>
+    <string name="get_coins_purchase">सिक्के खरीदें</string>
+    <string name="get_coins_purchase_sub">सिक्का पैक · Kiss AI Pro प्लान</string>
 </resources>

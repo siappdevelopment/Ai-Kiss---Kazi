@@ -9,8 +9,8 @@
     <!-- shimmer blocks: lighter than the ad background so the skeleton is visible -->
     <color name="adx_shimmer">#FF333333</color>
     <color name="adx_badge">#FF7BC47F</color>
-    <color name="adx_bg_50">#FF1C1C1C</color>
-    <color name="adx_bg_100">#FF1C1C1C</color>
-    <color name="adx_shimmer_100">#FF333333</color>
-    <color name="adx_stroke_50">#FF303030</color>
+    <color name="adx_bg_50">#FF24171D</color>
+    <color name="adx_bg_100">#FF2B1A22</color>
+    <color name="adx_shimmer_100">#FF3D2831</color>
+    <color name="adx_stroke_50">#FF4A2A38</color>
 </resources>

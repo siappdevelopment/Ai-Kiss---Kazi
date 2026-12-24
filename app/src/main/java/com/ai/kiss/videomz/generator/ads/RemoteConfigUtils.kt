@@ -12,15 +12,21 @@ object RemoteConfigUtils {
     var completed = false
     private const val TAG = "AdsRemoteConfig"
     private const val ON_SHOW_DIALOG_CONSENT = "on_show_dialog_consent"
+    private const val REWARD_WATCH_ANOTHER_DELAY_SEC = "reward_watch_another_delay_sec"
     private const val DELAY_SHOW_LANGUAGE_DONE_BUTTON = "delay_button_done_language"
     private const val TIME_DELAY_SHOW_LANGUAGE_DONE_BUTTON = "time_delay_show_language_done_button"
+    private const val PRIVACY_POLICY_URL = "privacy_policy_url"
+    private const val TERMS_OF_USE_URL = "terms_of_use_url"
     // the ad list: one Remote Config parameter per version code (release versionCode 1 = KissVideo_1)
     private val AD_REMOTE_CONFIG = "KissVideo_${BuildConfig.VERSION_CODE}"
 
     private val defaultsForSwitches: HashMap<String, Any> = hashMapOf(
         ON_SHOW_DIALOG_CONSENT to true,
+        REWARD_WATCH_ANOTHER_DELAY_SEC to 30L,
         DELAY_SHOW_LANGUAGE_DONE_BUTTON to true,
         TIME_DELAY_SHOW_LANGUAGE_DONE_BUTTON to AdsConstants.DEFAULT_TIME_DELAY_SHOW_LANGUAGE_DONE_BUTTON,
+        PRIVACY_POLICY_URL to "",
+        TERMS_OF_USE_URL to "",
     )
 
     private const val AD_REMOTE_CONFIG_FILE = "ad_config.json"
@@ -78,11 +84,32 @@ object RemoteConfigUtils {
         defaultValue
     }
 
+    private fun getString(key: String): String = try {
+        if (!completed) "" else remoteConfig?.getString(key).orEmpty()
+    } catch (ex: Exception) {
+        ""
+    }
+
+    /**
+     * Settings → Privacy Policy link from Firebase Remote Config ("" = not set yet). The value is "privacy_policy_url" in the
+     * ad list JSON (KissVideo_N); the separate Remote Config key of the same name is the fallback.
+     */
+    fun getPrivacyPolicyUrl(): String {
+        val fromAdList = runCatching { AdRemoteConfig.getInstance().privacyPolicyUrl }.getOrNull()?.trim().orEmpty()
+        return fromAdList.ifBlank { getString(PRIVACY_POLICY_URL).trim() }
+    }
+
+    /** Settings → Terms of Use link from Firebase Remote Config ("" = not set yet). */
+    fun getTermsOfUseUrl(): String = getString(TERMS_OF_USE_URL).trim()
+
     private fun getLong(key: String, defaultValue: Long = 0): Long = try {
         if (!completed) defaultValue else remoteConfig?.getLong(key) ?: defaultValue
     } catch (ex: Exception) {
         defaultValue
     }
+
+    /** Seconds the "Watch another ad" button stays locked in the Reward Claimed dialog (0 = no wait). */
+    fun getRewardWatchAnotherDelaySec(): Long = getLong(REWARD_WATCH_ANOTHER_DELAY_SEC, 30L).coerceAtLeast(0L)
 
     fun getOnShowDialogConsent(): Boolean = getBoolean(ON_SHOW_DIALOG_CONSENT, true)
 

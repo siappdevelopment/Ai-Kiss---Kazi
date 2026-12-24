@@ -6,7 +6,7 @@
     android:id="@+id/shimmer_native_full"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/adx_bg"
+    android:background="#FF0E0E12"
     app:shimmer_base_alpha="1"
     app:shimmer_colored="false"
     app:shimmer_direction="left_to_right"
@@ -28,16 +28,16 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/adx_shimmer" />
+            android:background="#FF22222A" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            app:cardBackgroundColor="@color/adx_bg"
+            app:cardBackgroundColor="#FF0E0E12"
             app:cardCornerRadius="20dp"
             app:cardElevation="0dp"
-            app:strokeColor="@color/adx_stroke"
+            app:strokeColor="#26FFFFFF"
             app:strokeWidth="1dp">
 
             <LinearLayout

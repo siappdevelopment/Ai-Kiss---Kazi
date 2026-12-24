@@ -41,7 +41,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        app:layout_constraintGuide_end="206dp" />
+        app:layout_constraintGuide_end="226dp" />
 
     <!-- Media: black backdrop, poster / photo (pages 2 and 3), the video on top -->
     <View
@@ -274,23 +274,10 @@
         android:textColor="@color/app_fg"
         android:textSize="28sp"
         android:textStyle="bold"
-        app:layout_constraintBottom_toTopOf="@id/guideTitle"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        tools:text="Turn Photos Into Romantic Moments" />
-
-    <TextView
-        android:id="@+id/tvDescription"
-        android:layout_width="0dp"
-        android:layout_marginHorizontal="24dp"
-        android:layout_height="wrap_content"
-        android:lineSpacingMultiplier="1.2"
-        android:textColor="@color/app_text_secondary"
-        android:textSize="15sp"
         app:layout_constraintBottom_toTopOf="@id/guideDesc"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        tools:text="Create beautiful kiss and hug videos with the power of AI." />
+        tools:text="Turn Photos Into Romantic Moments" />
 
     <!-- Dots (6dp high, 6dp apart, centered) and the 54dp button, 16dp apart -->
     <TextView
@@ -298,9 +285,9 @@
         android:layout_width="0dp"
         android:layout_marginHorizontal="24dp"
         android:layout_height="54dp"
-        android:background="@drawable/bg_purchase_pill"
+        android:background="@drawable/bg_intro_next_pill"
         android:gravity="center"
-        android:textColor="@color/app_color_on"
+        android:textColor="@android:color/white"
         android:textSize="16sp"
         android:textStyle="bold"
         app:layout_constraintBottom_toTopOf="@id/guideButton"

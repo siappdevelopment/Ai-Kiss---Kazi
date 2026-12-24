@@ -1,13 +1,11 @@
 package com.ai.kiss.videomz.generator.view
 
-import android.graphics.Matrix
 import android.net.Uri
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
-import com.ai.kiss.videomz.generator.R
 import com.ai.kiss.videomz.generator.databinding.ItemT2vOptionBinding
 import com.ai.kiss.videomz.generator.databinding.ViewPhotoSlotBinding
 
@@ -40,11 +38,15 @@ object CreateForm {
         val filled = uri != null
         slot.root.isSelected = filled
         slot.ivPhoto.visibility = if (filled) View.VISIBLE else View.GONE
+        slot.ivBlur.visibility = if (filled) View.VISIBLE else View.GONE
         if (filled) {
+            // the whole photo, centred; a blurred copy of it fills the space left on the sides
+            slot.ivPhoto.scaleType = ImageView.ScaleType.FIT_CENTER
             slot.ivPhoto.setImageURI(uri)
-            applyTopCrop(slot.ivPhoto)
+            slot.ivBlur.setImageBitmap(blurSource(slot.ivBlur, uri!!))
         } else {
             slot.ivPhoto.setImageDrawable(null)
+            slot.ivBlur.setImageDrawable(null)
         }
         val emptyState = if (filled) View.GONE else View.VISIBLE
         slot.ivPlus.visibility = emptyState
@@ -55,28 +57,21 @@ object CreateForm {
         slot.btnRemove.visibility = buttons
     }
 
-    /** centerCrop that keeps the TOP of the photo (same behaviour as the template detail slots). */
-    private fun applyTopCrop(view: ImageView) {
-        view.scaleType = ImageView.ScaleType.MATRIX
-        val update = {
-            val drawable = view.drawable
-            val vw = view.width - view.paddingLeft - view.paddingRight
-            val vh = view.height - view.paddingTop - view.paddingBottom
-            if (drawable != null && vw > 0 && vh > 0 &&
-                drawable.intrinsicWidth > 0 && drawable.intrinsicHeight > 0
-            ) {
-                val scale = maxOf(vw / drawable.intrinsicWidth.toFloat(), vh / drawable.intrinsicHeight.toFloat())
-                view.imageMatrix = Matrix().apply {
-                    setScale(scale, scale)
-                    postTranslate((vw - drawable.intrinsicWidth * scale) / 2f, 0f)
-                }
+    /**
+     * A tiny copy of the photo (scaled up by centerCrop it is already soft); Android 12+ also blurs the view.
+     * Null when the photo cannot be read: the blurred background is just left empty.
+     */
+    fun blurSource(view: ImageView, uri: Uri): android.graphics.Bitmap? {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            view.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(30f, 30f, android.graphics.Shader.TileMode.CLAMP))
+        }
+        return runCatching {
+            val source = android.graphics.ImageDecoder.createSource(view.context.contentResolver, uri)
+            android.graphics.ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                val w = 48
+                decoder.setTargetSize(w, maxOf(1, w * info.size.height / maxOf(1, info.size.width)))
             }
-        }
-        update()
-        if (view.getTag(R.id.ivPhoto) == null) {
-            view.setTag(R.id.ivPhoto, true)
-            view.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> update() }
-        }
+        }.getOrNull()
     }
 
     /** Sound switch: the knob travels 20dp (3dp -> 23dp inside the 48dp track). */
